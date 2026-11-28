@@ -29,6 +29,18 @@
   letter-spacing: 0.04em;
 }
 
+.githubLink {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  color: var(--pg-text-secondary);
+  transition: color 0.2s ease;
+}
+
+.githubLink:hover {
+  color: var(--pg-text);
+}
+
 .ganttWrapper {
   position: relative;
   flex: 1;
