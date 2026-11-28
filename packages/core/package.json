@@ -1,6 +1,6 @@
 {
   "name": "@arktikum/gantt-core",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Core engine for Gantt Charts — a virtualized Gantt chart library.",
   "type": "module",
   "license": "MIT",
