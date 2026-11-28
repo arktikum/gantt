@@ -1,0 +1,45 @@
+{
+  "name": "@evergantt/react",
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev:pckg": "NODE_ENV=development vite build",
+    "build": "nx build:pckg @evergantt/react",
+    "build:pckg": "NODE_ENV=production vite build",
+    "test": "nx test:pckg @evergantt/react",
+    "test:pckg": "vitest run",
+    "lint": "eslint . --fix",
+    "lint:check": "eslint ."
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "module": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "@evergantt/core": "workspace:*",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@evergantt/core": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-checker": "catalog:",
+    "vite-plugin-dts": "catalog:",
+    "vitest": "catalog:"
+  }
+}

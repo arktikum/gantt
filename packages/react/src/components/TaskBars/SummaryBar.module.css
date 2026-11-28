@@ -1,0 +1,57 @@
+.bar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  border-radius: var(--gantt-radius);
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+.bar:hover {
+  box-shadow: var(--gantt-shadow);
+}
+
+.bar.selected {
+  outline: 2px solid var(--gantt-selection-border);
+  outline-offset: 1px;
+}
+
+.bar.critical {
+  background: var(--gantt-bar-critical) !important;
+}
+
+.bar.connectionTarget {
+  outline: 2px solid var(--gantt-connector-color);
+  outline-offset: 2px;
+  box-shadow: var(--gantt-glow);
+}
+
+.summaryBar {
+  background: var(--gantt-bar-summary);
+  height: 8px !important;
+  border-radius: 0;
+}
+
+.summaryBar::before,
+.summaryBar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+
+.summaryBar::before {
+  left: 0;
+  border-width: 0 6px 6px 0;
+  border-color: transparent var(--gantt-bar-summary) transparent transparent;
+  transform: translateX(-6px);
+}
+
+.summaryBar::after {
+  right: 0;
+  border-width: 6px 6px 0 0;
+  border-color: var(--gantt-bar-summary) transparent transparent transparent;
+  transform: translateX(6px);
+}

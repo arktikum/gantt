@@ -1,0 +1,63 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--gantt-bg);
+  border-bottom: 1px solid var(--gantt-border);
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  background: var(--gantt-bg);
+  border: 1px solid var(--gantt-border);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--gantt-text);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.button:hover {
+  background: var(--gantt-selection-bg);
+  border-color: var(--gantt-selection-border);
+}
+
+.button:active {
+  background: var(--gantt-grid-line);
+}
+
+.label {
+  font-size: 12px;
+  color: var(--gantt-text-secondary);
+  margin-right: 4px;
+}
+
+.select {
+  height: 32px;
+  padding: 0 8px;
+  background: var(--gantt-bg);
+  border: 1px solid var(--gantt-border);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--gantt-text);
+  cursor: pointer;
+}
+
+.separator {
+  width: 1px;
+  height: 24px;
+  background: var(--gantt-border);
+  margin: 0 8px;
+}

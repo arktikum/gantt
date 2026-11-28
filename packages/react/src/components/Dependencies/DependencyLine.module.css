@@ -1,0 +1,24 @@
+.path {
+  fill: none;
+  stroke: var(--gantt-dependency-color);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.path.critical {
+  stroke: var(--gantt-dependency-critical);
+  stroke-width: 2;
+}
+
+.path.selected {
+  stroke: var(--gantt-selection-border);
+  stroke-width: 2.5;
+}
+
+.hitArea {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+  cursor: pointer;
+}

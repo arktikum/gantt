@@ -1,0 +1,36 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--pg-bg);
+  color: var(--pg-text);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px 0 12px;
+  background: var(--pg-surface);
+  border-bottom: 1px solid var(--pg-border);
+}
+
+.logo {
+  width: 32px;
+  height: 32px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.ganttWrapper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}

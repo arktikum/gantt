@@ -1,0 +1,33 @@
+{
+  "name": "@evergantt/core",
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev:pckg": "NODE_ENV=development vite build",
+    "build": "nx build:pckg @evergantt/core",
+    "build:pckg": "NODE_ENV=production vite build",
+    "test": "nx test:pckg @evergantt/core",
+    "test:pckg": "vitest run",
+    "lint": "eslint . --fix",
+    "lint:check": "eslint ."
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "module": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-checker": "catalog:",
+    "vite-plugin-dts": "catalog:",
+    "vitest": "catalog:"
+  }
+}

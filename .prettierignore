@@ -1,0 +1,8 @@
+node_modules
+package-lock.json
+*.d.ts
+*.yaml
+*.yml
+*.md
+docker
+docs

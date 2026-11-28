@@ -1,0 +1,124 @@
+import type { DependencyType, GanttController, TaskId } from '@evergantt/core'
+import type { ReactNode } from 'react'
+
+import { TaskStore } from '@evergantt/core'
+
+import type { DependenciesProps } from '@/components/Dependencies/index.ts'
+import type { GridProps } from '@/components/Grid/index.ts'
+import type { ScrollContainerProps } from '@/components/ScrollContainer/index.ts'
+import type { TaskBarsProps } from '@/components/TaskBars/index.ts'
+import type { TaskListProps } from '@/components/TaskList/index.ts'
+import type { TimelineHeaderProps } from '@/components/TimelineHeader/index.ts'
+import type { ToolbarProps } from '@/components/Toolbar/index.ts'
+import type { GanttComponents } from '@/types/components.ts'
+
+import { Dependencies } from '@/components/Dependencies/index.ts'
+import { Grid } from '@/components/Grid/index.ts'
+import { ScrollContainer } from '@/components/ScrollContainer/index.ts'
+import { TaskBars } from '@/components/TaskBars/index.ts'
+import { TaskList } from '@/components/TaskList/index.ts'
+import { TimelineHeader } from '@/components/TimelineHeader/index.ts'
+import { Toolbar } from '@/components/Toolbar/index.ts'
+import { CONNECTOR_CSS_VARS } from '@/connector.ts'
+import { ConnectionDragProvider, GanttProvider, useGanttContext } from '@/context/index.ts'
+
+import type { GanttChartProps } from './GanttChart.tsx'
+import type { GanttContainerProps } from './GanttContainer.tsx'
+
+import styles from './Gantt.module.css'
+import { GanttChart } from './GanttChart.tsx'
+import { GanttContainer } from './GanttContainer.tsx'
+
+export interface GanttProps {
+  controller: GanttController
+  taskStore: TaskStore
+  children?: ReactNode
+  className?: string
+  components?: GanttComponents
+  onTaskClick?: (taskId: TaskId) => void
+  onTaskDoubleClick?: (taskId: TaskId) => void
+  onConnectionCreated?: (predecessorId: TaskId, successorId: TaskId, type: DependencyType) => void
+}
+
+export function Gantt({ controller, taskStore, children, className, components, onConnectionCreated }: GanttProps) {
+  return (
+    <GanttProvider
+      controller={controller}
+      taskStore={taskStore}
+      components={components}
+    >
+      <ConnectionDragProvider onConnectionCreated={onConnectionCreated}>
+        <div
+          className={`evg-gantt ${styles.gantt} ${className ?? ''}`}
+          style={CONNECTOR_CSS_VARS}
+        >
+          {children}
+        </div>
+      </ConnectionDragProvider>
+    </GanttProvider>
+  )
+}
+
+function SlottedContainer(props: GanttContainerProps) {
+  const { components } = useGanttContext()
+  const Comp = components?.Container ?? GanttContainer
+  return <Comp {...props} />
+}
+
+function SlottedChart(props: GanttChartProps) {
+  const { components } = useGanttContext()
+  const Comp = components?.Chart ?? GanttChart
+  return <Comp {...props} />
+}
+
+function SlottedToolbar(props: ToolbarProps) {
+  const { components } = useGanttContext()
+  const Comp = components?.Toolbar ?? Toolbar
+  return <Comp {...props} />
+}
+
+function SlottedTaskList(props: TaskListProps) {
+  const { components } = useGanttContext()
+  const Comp = components?.TaskList ?? TaskList
+  return <Comp {...props} />
+}
+
+function SlottedTimelineHeader(props: TimelineHeaderProps) {
+  const { components } = useGanttContext()
+  const Comp = components?.TimelineHeader ?? TimelineHeader
+  return <Comp {...props} />
+}
+
+function SlottedScrollContainer(props: ScrollContainerProps) {
+  const { components } = useGanttContext()
+  const Comp = components?.ScrollContainer ?? ScrollContainer
+  return <Comp {...props} />
+}
+
+function SlottedGrid(props: GridProps) {
+  const { components } = useGanttContext()
+  const Comp = components?.Grid ?? Grid
+  return <Comp {...props} />
+}
+
+function SlottedTaskBars(props: TaskBarsProps) {
+  const { components } = useGanttContext()
+  const Comp = components?.TaskBars ?? TaskBars
+  return <Comp {...props} />
+}
+
+function SlottedDependencies(props: DependenciesProps) {
+  const { components } = useGanttContext()
+  const Comp = components?.Dependencies ?? Dependencies
+  return <Comp {...props} />
+}
+
+Gantt.Container = SlottedContainer
+Gantt.Chart = SlottedChart
+Gantt.Toolbar = SlottedToolbar
+Gantt.TaskList = SlottedTaskList
+Gantt.TimelineHeader = SlottedTimelineHeader
+Gantt.ScrollContainer = SlottedScrollContainer
+Gantt.Grid = SlottedGrid
+Gantt.TaskBars = SlottedTaskBars
+Gantt.Dependencies = SlottedDependencies

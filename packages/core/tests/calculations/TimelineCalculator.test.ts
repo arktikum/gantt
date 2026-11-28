@@ -1,0 +1,288 @@
+import assert from 'node:assert/strict'
+import { describe, test, beforeEach } from 'vitest'
+
+import { TimelineCalculator } from '@/calculations'
+
+describe('TimelineCalculator', () => {
+  let calculator: TimelineCalculator
+
+  beforeEach(() => {
+    calculator = new TimelineCalculator({
+      startDate: new Date('2024-01-01'),
+      endDate: new Date('2024-03-31'),
+      unit: 'day',
+      pixelsPerUnit: 40,
+      workingDays: [1, 2, 3, 4, 5], // Mon-Fri
+      holidays: [new Date('2024-01-15')], // MLK Day
+    })
+  })
+
+  describe('dateToPixel()', () => {
+    test('should convert start date to 0', () => {
+      const pixel = calculator.dateToPixel(new Date('2024-01-01'))
+      assert.equal(pixel, 0)
+    })
+
+    test('should convert dates to pixels based on pixelsPerUnit', () => {
+      // 10 days at 40px/day = 400px
+      const pixel = calculator.dateToPixel(new Date('2024-01-11'))
+      assert.equal(pixel, 400)
+    })
+
+    test('should handle dates before start', () => {
+      const pixel = calculator.dateToPixel(new Date('2023-12-31'))
+      assert.ok(pixel < 0)
+    })
+  })
+
+  describe('pixelToDate()', () => {
+    test('should convert 0 pixels to start date', () => {
+      const date = calculator.pixelToDate(0)
+      assert.deepEqual(date, new Date('2024-01-01'))
+    })
+
+    test('should convert pixels back to date', () => {
+      // 400px at 40px/day = 10 days
+      const date = calculator.pixelToDate(400)
+      assert.deepEqual(date, new Date('2024-01-11'))
+    })
+
+    test('should handle fractional units', () => {
+      // 20px at 40px/day = 0.5 days = 12 hours
+      const date = calculator.pixelToDate(20)
+      assert.deepEqual(date, new Date('2024-01-01T12:00:00.000Z'))
+    })
+
+    test('should roundtrip with dateToPixel', () => {
+      const original = new Date('2024-02-15T08:30:00.000Z')
+      const pixel = calculator.dateToPixel(original)
+      const result = calculator.pixelToDate(pixel)
+      // Allow up to 1 pixel worth of time (dateToPixel floors intermediate pixels)
+      // At 40px/day, 1 pixel = 86400000ms / 40 = 2160000ms (~36 min)
+      const msPerPixel = (24 * 60 * 60 * 1000) / calculator.config.pixelsPerUnit
+      assert.ok(Math.abs(result.getTime() - original.getTime()) < msPerPixel)
+    })
+  })
+
+  describe('getTotalWidth()', () => {
+    test('should return total width based on date range', () => {
+      const width = calculator.getTotalWidth()
+      // Jan 1 to Mar 31 = 90 days at 40px/day = 3600px
+      assert.equal(width, 90 * 40)
+    })
+  })
+
+  describe('getUnitCountBetween()', () => {
+    test('should return exact count for whole units', () => {
+      const count = calculator.getUnitCountBetween(
+        new Date('2024-01-01'),
+        new Date('2024-01-11')
+      )
+      assert.equal(count, 10)
+    })
+
+    test('should floor partial units', () => {
+      // 1.5 days should return 1 (complete units only)
+      const start = new Date('2024-01-01T00:00:00')
+      const end = new Date('2024-01-02T12:00:00')
+      const count = calculator.getUnitCountBetween(start, end)
+      assert.equal(count, 1)
+    })
+
+    test('should return 0 for same date', () => {
+      const date = new Date('2024-01-15')
+      const count = calculator.getUnitCountBetween(date, date)
+      assert.equal(count, 0)
+    })
+
+    test('should work with hour unit', () => {
+      const hourCalculator = new TimelineCalculator({
+        startDate: new Date('2024-01-01'),
+        endDate: new Date('2024-01-02'),
+        unit: 'hour',
+        pixelsPerUnit: 20,
+      })
+      const count = hourCalculator.getUnitCountBetween(
+        new Date('2024-01-01T00:00:00'),
+        new Date('2024-01-01T05:00:00')
+      )
+      assert.equal(count, 5)
+    })
+
+    test('should work with week unit', () => {
+      const weekCalculator = new TimelineCalculator({
+        startDate: new Date('2024-01-01'),
+        endDate: new Date('2024-03-31'),
+        unit: 'week',
+        pixelsPerUnit: 100,
+      })
+      const count = weekCalculator.getUnitCountBetween(
+        new Date('2024-01-01'),
+        new Date('2024-01-22')
+      )
+      assert.equal(count, 3)
+    })
+
+    test('should work with month unit using calendar months', () => {
+      const monthCalculator = new TimelineCalculator({
+        startDate: new Date('2024-01-01'),
+        endDate: new Date('2024-12-31'),
+        unit: 'month',
+        pixelsPerUnit: 100,
+      })
+      // Jan to Mar = 2 complete months between them
+      const count = monthCalculator.getUnitCountBetween(
+        new Date('2024-01-15'),
+        new Date('2024-03-10')
+      )
+      assert.equal(count, 2)
+    })
+
+    test('should work with month unit across years', () => {
+      const monthCalculator = new TimelineCalculator({
+        startDate: new Date('2023-01-01'),
+        endDate: new Date('2024-12-31'),
+        unit: 'month',
+        pixelsPerUnit: 100,
+      })
+      // Nov 2023 to Feb 2024 = 3 complete months
+      const count = monthCalculator.getUnitCountBetween(
+        new Date('2023-11-01'),
+        new Date('2024-02-01')
+      )
+      assert.equal(count, 3)
+    })
+
+    test('should work with quarter unit', () => {
+      const quarterCalculator = new TimelineCalculator({
+        startDate: new Date('2024-01-01'),
+        endDate: new Date('2024-12-31'),
+        unit: 'quarter',
+        pixelsPerUnit: 200,
+      })
+      // Q1 to Q3 = 2 complete quarters between them
+      const count = quarterCalculator.getUnitCountBetween(
+        new Date('2024-01-15'),
+        new Date('2024-09-15')
+      )
+      assert.equal(count, 2)
+    })
+
+    test('should return 0 for dates within same quarter', () => {
+      const quarterCalculator = new TimelineCalculator({
+        startDate: new Date('2024-01-01'),
+        endDate: new Date('2024-12-31'),
+        unit: 'quarter',
+        pixelsPerUnit: 200,
+      })
+      // Jan to Mar are all in Q1 = 0 complete quarters between them
+      const count = quarterCalculator.getUnitCountBetween(
+        new Date('2024-01-15'),
+        new Date('2024-03-15')
+      )
+      assert.equal(count, 0)
+    })
+
+    test('should work with year unit', () => {
+      const yearCalculator = new TimelineCalculator({
+        startDate: new Date('2020-01-01'),
+        endDate: new Date('2030-12-31'),
+        unit: 'year',
+        pixelsPerUnit: 300,
+      })
+      // 2022 to 2024 = 2 complete years between them
+      const count = yearCalculator.getUnitCountBetween(
+        new Date('2022-06-15'),
+        new Date('2024-03-10')
+      )
+      assert.equal(count, 2)
+    })
+  })
+
+  describe('isWorkingDay()', () => {
+    test('should return true for weekday', () => {
+      // 2024-01-08 is Monday
+      assert.equal(calculator.isWorkingDay(new Date('2024-01-08')), true)
+    })
+
+    test('should return false for weekend', () => {
+      // 2024-01-06 is Saturday
+      assert.equal(calculator.isWorkingDay(new Date('2024-01-06')), false)
+    })
+
+    test('should return false for holiday', () => {
+      // 2024-01-15 is a holiday
+      assert.equal(calculator.isWorkingDay(new Date('2024-01-15')), false)
+    })
+  })
+
+  describe('isWeekend()', () => {
+    test('should return true for Saturday', () => {
+      assert.equal(calculator.isWeekend(new Date('2024-01-06')), true)
+    })
+
+    test('should return true for Sunday', () => {
+      assert.equal(calculator.isWeekend(new Date('2024-01-07')), true)
+    })
+
+    test('should return false for weekday', () => {
+      assert.equal(calculator.isWeekend(new Date('2024-01-08')), false)
+    })
+  })
+
+  describe('isHoliday()', () => {
+    test('should return true for holiday', () => {
+      assert.equal(calculator.isHoliday(new Date('2024-01-15')), true)
+    })
+
+    test('should return false for non-holiday', () => {
+      assert.equal(calculator.isHoliday(new Date('2024-01-16')), false)
+    })
+  })
+
+  describe('addUnit()', () => {
+    test('should add days', () => {
+      const result = calculator.addUnit(new Date('2024-01-01'), 'day', 5)
+      assert.deepEqual(result, new Date('2024-01-06'))
+    })
+
+    test('should add weeks', () => {
+      const result = calculator.addUnit(new Date('2024-01-01'), 'week', 2)
+      assert.deepEqual(result, new Date('2024-01-15'))
+    })
+
+    test('should add months', () => {
+      const result = calculator.addUnit(new Date('2024-01-15'), 'month', 1)
+      assert.deepEqual(result, new Date('2024-02-15'))
+    })
+  })
+
+  describe('formatDate()', () => {
+    test('should format day', () => {
+      const label = calculator.formatDate(new Date('2024-01-15'), 'day')
+      assert.ok(label.includes('15'))
+    })
+
+    test('should format week', () => {
+      const label = calculator.formatDate(new Date('2024-01-15'), 'week')
+      assert.ok(label.startsWith('W'))
+    })
+
+    test('should format month', () => {
+      const label = calculator.formatDate(new Date('2024-01-15'), 'month')
+      assert.ok(label.toLowerCase().includes('jan'))
+    })
+  })
+
+  describe('updateConfig()', () => {
+    test('should update configuration', () => {
+      calculator.updateConfig({ pixelsPerUnit: 60 })
+      assert.equal(calculator.config.pixelsPerUnit, 60)
+    })
+
+    test('should preserve other config values', () => {
+      calculator.updateConfig({ pixelsPerUnit: 60 })
+      assert.equal(calculator.config.unit, 'day')
+    })
+  })
+})

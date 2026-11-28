@@ -1,0 +1,189 @@
+import type { TaskId } from '@evergantt/core'
+import type { ReactNode } from 'react'
+
+import { Fragment, useCallback, useRef } from 'react'
+
+import type { ConnectionSide } from '@/hooks/useConnectionDrag.ts'
+
+import { useConnectionDragContext } from '@/context/index.ts'
+import { useDrag, useGantt, useLayout, useSelection, useTaskCreation, useViewport } from '@/hooks/index.ts'
+import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
+
+import type { MilestoneMarkerProps } from './MilestoneMarker.tsx'
+import type { SummaryBarProps } from './SummaryBar.tsx'
+import type { TaskBarProps } from './TaskBar.tsx'
+
+import { MilestoneMarker } from './MilestoneMarker.tsx'
+import { SummaryBar } from './SummaryBar.tsx'
+import { TaskBar } from './TaskBar.tsx'
+import styles from './TaskBars.module.css'
+
+export interface TaskBarsProps {
+  className?: string
+  onTaskClick?: (taskId: TaskId) => void
+  onTaskDoubleClick?: (taskId: TaskId) => void
+  onTaskDragEnd?: (taskId: TaskId, startDate: Date, endDate: Date) => void
+  renderTaskBar?: (props: TaskBarProps) => ReactNode
+  renderSummaryBar?: (props: SummaryBarProps) => ReactNode
+  renderMilestone?: (props: MilestoneMarkerProps) => ReactNode
+}
+
+export function TaskBars({
+  className,
+  onTaskClick,
+  onTaskDoubleClick,
+  onTaskDragEnd,
+  renderTaskBar,
+  renderSummaryBar,
+  renderMilestone,
+}: TaskBarsProps) {
+  const controller = useGantt()
+  const visibleTasks = useVisibleTasks()
+  const layout = useLayout()
+  const { viewport } = useViewport()
+  const { selectTask, selectedTaskIds } = useSelection()
+  const { dragState, startDrag } = useDrag(onTaskDragEnd)
+  const connectionDrag = useConnectionDragContext()
+  const { createTaskAtPosition } = useTaskCreation()
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  const offsetX = viewport.x * layout.scaleX
+  const offsetY = viewport.y * layout.scaleY
+
+  const handleClick = useCallback(
+    (taskId: TaskId, e: React.MouseEvent) => {
+      selectTask(taskId, e.ctrlKey || e.metaKey)
+      onTaskClick?.(taskId)
+    },
+    [selectTask, onTaskClick]
+  )
+
+  const handleDoubleClick = useCallback(
+    (taskId: TaskId) => {
+      onTaskDoubleClick?.(taskId)
+      controller.startEditing(taskId)
+    },
+    [onTaskDoubleClick, controller]
+  )
+
+  const handleContainerDoubleClick = useCallback(
+    (e: React.MouseEvent) => {
+      if (!containerRef.current) return
+      const rect = containerRef.current.getBoundingClientRect()
+      const chartX = e.clientX - rect.left + layout.offsetX
+      const chartY = e.clientY - rect.top + layout.offsetY
+      createTaskAtPosition(chartX, chartY)
+    },
+    [layout.offsetX, layout.offsetY, createTaskAtPosition]
+  )
+
+  const handleConnectionDragStart = useCallback(
+    (taskId: TaskId, side: ConnectionSide, clientX: number, clientY: number) => {
+      connectionDrag?.startConnectionDrag(taskId, side, clientX, clientY)
+    },
+    [connectionDrag]
+  )
+
+  const handleTargetEnter = useCallback(
+    (taskId: TaskId, side: ConnectionSide) => {
+      connectionDrag?.setConnectionTarget(taskId, side)
+    },
+    [connectionDrag]
+  )
+
+  const handleTargetLeave = useCallback(() => {
+    connectionDrag?.setConnectionTarget(null, null)
+  }, [connectionDrag])
+
+  const isConnectionDragging = connectionDrag?.isConnectionDragging ?? false
+  const connectionTargetId = connectionDrag?.connectionDragState?.targetTaskId ?? null
+
+  return (
+    <div
+      ref={containerRef}
+      className={`${styles.taskBars} ${className ?? ''}`}
+      onDoubleClick={handleContainerDoubleClick}
+    >
+      {visibleTasks.map((visibleTask) => {
+        const task = visibleTask.task
+        const isBeingDragged = dragState?.taskId === task.id
+        const isTarget = connectionTargetId === task.id
+        const isSelected = selectedTaskIds.has(task.id)
+
+        if (task.type == 'milestone') {
+          const props: MilestoneMarkerProps = {
+            task: visibleTask,
+            offsetX,
+            offsetY,
+            isSelected,
+            isDragging: isBeingDragged,
+            onClick: handleClick,
+            onDoubleClick: handleDoubleClick,
+            onDragStart: startDrag,
+            onConnectionDragStart: handleConnectionDragStart,
+            isConnectionTarget: isTarget,
+            isConnectionDragging,
+            onTargetEnter: handleTargetEnter,
+            onTargetLeave: handleTargetLeave,
+          }
+          return renderMilestone ? (
+            <Fragment key={task.id}>{renderMilestone(props)}</Fragment>
+          ) : (
+            <MilestoneMarker
+              key={task.id}
+              {...props}
+            />
+          )
+        }
+
+        if (task.type == 'summary') {
+          const props: SummaryBarProps = {
+            task: visibleTask,
+            offsetX,
+            offsetY,
+            isSelected,
+            onClick: handleClick,
+            onDoubleClick: handleDoubleClick,
+            onConnectionDragStart: handleConnectionDragStart,
+            isConnectionTarget: isTarget,
+            isConnectionDragging,
+            onTargetEnter: handleTargetEnter,
+            onTargetLeave: handleTargetLeave,
+          }
+          return renderSummaryBar ? (
+            <Fragment key={task.id}>{renderSummaryBar(props)}</Fragment>
+          ) : (
+            <SummaryBar
+              key={task.id}
+              {...props}
+            />
+          )
+        }
+
+        const props: TaskBarProps = {
+          task: visibleTask,
+          offsetX,
+          offsetY,
+          isSelected,
+          onClick: handleClick,
+          onDoubleClick: handleDoubleClick,
+          onDragStart: startDrag,
+          isDragging: isBeingDragged,
+          onConnectionDragStart: handleConnectionDragStart,
+          isConnectionTarget: isTarget,
+          isConnectionDragging,
+          onTargetEnter: handleTargetEnter,
+          onTargetLeave: handleTargetLeave,
+        }
+        return renderTaskBar ? (
+          <Fragment key={task.id}>{renderTaskBar(props)}</Fragment>
+        ) : (
+          <TaskBar
+            key={task.id}
+            {...props}
+          />
+        )
+      })}
+    </div>
+  )
+}

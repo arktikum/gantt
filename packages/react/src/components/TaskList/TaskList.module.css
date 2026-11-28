@@ -1,0 +1,54 @@
+.taskList {
+  display: flex;
+  flex-direction: column;
+  width: var(--gantt-task-list-width);
+  min-width: var(--gantt-task-list-width);
+  border-right: 1px solid var(--gantt-border);
+  background: var(--gantt-bg);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--gantt-header-height);
+  padding: 0 12px;
+  border-bottom: 1px solid var(--gantt-border);
+  font-weight: 600;
+  color: var(--gantt-text);
+}
+
+.addButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--gantt-border);
+  border-radius: 4px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--gantt-text-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.addButton:hover {
+  background: var(--gantt-selection-bg);
+  border-color: var(--gantt-selection-border);
+  color: var(--gantt-text);
+}
+
+.rows {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.rowsContent {
+  position: relative;
+}

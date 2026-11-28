@@ -1,0 +1,75 @@
+/**
+ * Type exports for @evergantt/core
+ */
+
+// Task types
+export type {
+  TaskId,
+  ITaskBase,
+  ITaskTemporal,
+  ITaskProgress,
+  ITaskHierarchy,
+  ITaskStandard,
+  ITaskSummary,
+  ITaskMilestone,
+  Task,
+  TaskType,
+  ITaskComputed,
+  ITaskInput,
+  ITaskUpdate,
+} from './task.ts'
+
+// Dependency types
+export type {
+  DependencyType,
+  IDependency,
+  IDependencyInput,
+} from './dependency.ts'
+
+// Timeline types
+export type {
+  TimeScaleUnit,
+  ITimelineConfig,
+  ITimelineReader,
+  ITimelineColumn,
+} from './timeline.ts'
+
+// Viewport types
+export type { IViewport, IVirtualizationConfig, IVisibleRow, IVirtualizedResult } from './viewport.ts'
+
+// Layout types
+export type {
+  IBarLayout,
+  ILabelLayout,
+  ITaskLayout,
+  IPoint,
+  IDependencyPath,
+} from './layout.ts'
+
+// Event types
+export type {
+  IGanttEventMap,
+  Unsubscribe,
+  IEventEmitter,
+} from './events.ts'
+
+// Options types
+export type {
+  ITaskComparator,
+  ITaskPredicate,
+  ISortConfig,
+  IFilterConfig,
+  ICriticalPathConfig,
+  IGanttOptions,
+} from './options.ts'
+
+// Default configurations
+export {
+  DEFAULT_TIMELINE_CONFIG,
+  DEFAULT_VIRTUALIZATION_CONFIG,
+  DEFAULT_CRITICAL_PATH_CONFIG,
+  MILESTONE_SIZE,
+  MILESTONE_RADIUS,
+} from './options.ts'
+
+export { DependencyId } from './dependency.ts'

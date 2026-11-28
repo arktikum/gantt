@@ -1,0 +1,51 @@
+/* Default (light) theme — shadcn/Cursor-inspired neutrals with an indigo accent */
+.evg-gantt {
+  /* Surface */
+  --gantt-bg: #ffffff;
+  --gantt-border: #e8e8ea;
+  --gantt-text: #18181b;
+  --gantt-text-secondary: #71717a;
+
+  /* Task bars */
+  --gantt-bar-bg: #6366f1;
+  --gantt-bar-progress: #4f46e5;
+  --gantt-bar-summary: #9ca3af;
+  --gantt-bar-milestone: #f59e0b;
+  --gantt-bar-critical: #ef4444;
+  --gantt-bar-label: #ffffff;
+
+  /* Dependencies */
+  --gantt-dependency-color: #c0c0c8;
+  --gantt-dependency-critical: #ef4444;
+
+  /* Connection drag */
+  --gantt-connector-color: var(--gantt-selection-border);
+  --gantt-z-dependencies: 0;
+  --gantt-z-connector-dot: 2;
+
+  /* Grid */
+  --gantt-grid-line: #f4f4f5;
+  --gantt-weekend-bg: #fafafa;
+  --gantt-today-bg: rgba(99, 102, 241, 0.07);
+  --gantt-holiday-bg: #fef2f2;
+
+  /* Selection */
+  --gantt-selection-bg: rgba(99, 102, 241, 0.08);
+  --gantt-selection-border: #6366f1;
+
+  /* Effects */
+  --gantt-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 2px 6px rgba(16, 24, 40, 0.06);
+  --gantt-glow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+  --gantt-radius: 6px;
+
+  /* Spacing */
+  --gantt-row-height: 36px;
+  --gantt-header-height: 48px;
+  --gantt-bar-padding: 6px;
+  --gantt-indent-width: 20px;
+  --gantt-task-list-width: 250px;
+
+  /* Typography */
+  --gantt-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --gantt-font-size: 13px;
+}

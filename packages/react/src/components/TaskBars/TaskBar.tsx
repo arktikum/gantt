@@ -1,0 +1,122 @@
+import type { TaskId } from '@evergantt/core'
+
+import { ITaskComputed } from '@evergantt/core'
+import { memo } from 'react'
+
+import type { ConnectionSide } from '@/hooks/useConnectionDrag.ts'
+import type { DragType } from '@/hooks/useDrag.ts'
+
+import { CONNECTOR_ANCHOR_CLASS, ConnectorDot } from '@/components/ConnectorDot/index.ts'
+import { useConnectionInteraction } from '@/hooks/useConnectionInteraction.ts'
+
+import styles from './TaskBar.module.css'
+
+export interface TaskBarProps {
+  task: ITaskComputed
+  offsetX: number
+  offsetY: number
+  isSelected: boolean
+  onClick: (taskId: TaskId, e: React.MouseEvent) => void
+  onDoubleClick: (taskId: TaskId) => void
+  onDragStart?: (taskId: TaskId, type: DragType, clientX: number) => void
+  isDragging?: boolean
+  onConnectionDragStart?: (taskId: TaskId, side: ConnectionSide, clientX: number, clientY: number) => void
+  isConnectionTarget?: boolean
+  isConnectionDragging?: boolean
+  onTargetEnter?: (taskId: TaskId, side: ConnectionSide) => void
+  onTargetLeave?: () => void
+}
+
+export const TaskBar = memo(function TaskBar({
+  task,
+  offsetX,
+  offsetY,
+  isSelected,
+  onClick,
+  onDoubleClick,
+  onDragStart,
+  isDragging,
+  onConnectionDragStart,
+  isConnectionTarget,
+  isConnectionDragging,
+  onTargetEnter,
+  onTargetLeave,
+}: TaskBarProps) {
+  const classNames = [styles.bar, styles.taskBar, CONNECTOR_ANCHOR_CLASS]
+  if (task.isCritical) classNames.push(styles.critical)
+  if (isSelected) classNames.push(styles.selected)
+  if (isDragging) classNames.push(styles.dragging)
+  if (isConnectionTarget) classNames.push(styles.connectionTarget)
+
+  const progressClassNames = [styles.progress]
+  if (task.layout.bar.progressWidth >= task.layout.bar.width) progressClassNames.push(styles.full)
+
+  const { handleLeftMouseDown, handleRightMouseDown, handleTargetEnter, handleTargetLeave } = useConnectionInteraction({
+    taskId: task.id,
+    isConnectionDragging,
+    onConnectionDragStart,
+    onTargetEnter,
+    onTargetLeave,
+  })
+
+  const handleMouseDown = (type: DragType) => (e: React.MouseEvent) => {
+    e.stopPropagation()
+    onDragStart?.(task.id, type, e.clientX)
+  }
+
+  return (
+    <div
+      className={classNames.join(' ')}
+      style={{
+        left: task.layout.bar.x - offsetX,
+        top: task.layout.bar.y - offsetY,
+        width: task.layout.bar.width,
+        height: task.layout.bar.height,
+      }}
+      onClick={(e) => onClick(task.id, e)}
+      onDoubleClick={(e) => {
+        e.stopPropagation()
+        onDoubleClick(task.id)
+      }}
+      onMouseDown={handleMouseDown('move')}
+      onMouseEnter={handleTargetEnter}
+      onMouseLeave={handleTargetLeave}
+    >
+      {/* Left resize handle */}
+      <div
+        className={`${styles.resizeHandle} ${styles.left}`}
+        onMouseDown={handleMouseDown('resize-start')}
+      />
+
+      <ConnectorDot
+        side="left"
+        onMouseDown={handleLeftMouseDown}
+      />
+
+      <div
+        className={progressClassNames.join(' ')}
+        style={{ width: task.layout.bar.progressWidth }}
+      />
+      {task.layout.label.position === 'inside' && (
+        <span
+          className={`${styles.label} ${styles.inside}`}
+          style={{ maxWidth: task.layout.label.maxWidth }}
+        >
+          {task.id}
+        </span>
+      )}
+
+      {/* Right connector dot */}
+      <ConnectorDot
+        side="right"
+        onMouseDown={handleRightMouseDown}
+      />
+
+      {/* Right resize handle */}
+      <div
+        className={`${styles.resizeHandle} ${styles.right}`}
+        onMouseDown={handleMouseDown('resize-end')}
+      />
+    </div>
+  )
+})

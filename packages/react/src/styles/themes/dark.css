@@ -1,0 +1,36 @@
+/* Dark theme — shadcn/Cursor-inspired neutrals with an indigo accent.
+   Activate by setting `data-theme="dark"` on any ancestor of the Gantt. */
+[data-theme='dark'] .evg-gantt {
+  /* Surface */
+  --gantt-bg: #0e0e11;
+  --gantt-border: #26262b;
+  --gantt-text: #f4f4f5;
+  --gantt-text-secondary: #9d9da8;
+
+  /* Task bars */
+  --gantt-bar-bg: #6366f1;
+  --gantt-bar-progress: #4f46e5;
+  --gantt-bar-summary: #8b8b94;
+  --gantt-bar-milestone: #fbbf24;
+  --gantt-bar-critical: #f87171;
+  --gantt-bar-label: #ffffff;
+
+  /* Dependencies */
+  --gantt-dependency-color: #6b6b75;
+  --gantt-dependency-critical: #f87171;
+
+  /* Grid */
+  --gantt-grid-line: #1c1c21;
+  --gantt-weekend-bg: rgba(255, 255, 255, 0.03);
+  --gantt-today-bg: rgba(99, 102, 241, 0.16);
+  --gantt-holiday-bg: rgba(248, 113, 113, 0.14);
+
+  /* Selection */
+  --gantt-selection-bg: rgba(99, 102, 241, 0.18);
+  --gantt-selection-border: #818cf8;
+
+  /* Effects */
+  --gantt-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --gantt-glow: 0 0 0 3px rgba(129, 140, 248, 0.3);
+  --gantt-radius: 6px;
+}

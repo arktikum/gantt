@@ -1,0 +1,69 @@
+.row {
+  display: flex;
+  align-items: center;
+  height: var(--gantt-row-height);
+  padding: 0 8px;
+  border-bottom: 1px solid var(--gantt-grid-line);
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.row:hover {
+  background: var(--gantt-selection-bg);
+}
+
+.row.selected {
+  background: var(--gantt-selection-bg);
+}
+
+.expandButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--gantt-text-secondary);
+  transition: transform 0.15s ease;
+}
+
+.expandButton:hover {
+  color: var(--gantt-text);
+}
+
+.expandButton.collapsed {
+  transform: rotate(-90deg);
+}
+
+.expandButton.hidden {
+  visibility: hidden;
+}
+
+.taskName {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.taskName.summary {
+  font-weight: 600;
+}
+
+.taskName.milestone {
+  font-style: italic;
+  color: var(--gantt-bar-milestone);
+}
+
+.editInput {
+  flex: 1;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid var(--gantt-selection-border);
+  border-radius: 3px;
+  font: inherit;
+  outline: none;
+}

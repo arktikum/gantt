@@ -1,0 +1,6 @@
+.previewLine {
+  stroke: var(--gantt-connector-color);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  fill: none;
+}

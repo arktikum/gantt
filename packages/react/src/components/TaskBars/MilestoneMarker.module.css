@@ -1,0 +1,42 @@
+.bar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gantt-radius);
+  cursor: grab;
+  transition: box-shadow 0.15s ease;
+}
+
+.milestone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: var(--gantt-bar-milestone);
+  transform: rotate(45deg);
+}
+
+.bar:hover .milestone::before {
+  box-shadow: var(--gantt-shadow);
+}
+
+.milestone.critical::before {
+  background: var(--gantt-bar-critical);
+}
+
+.milestone.selected::before {
+  outline: 2px solid var(--gantt-selection-border);
+  outline-offset: 1px;
+}
+
+.milestone.connectionTarget::before {
+  outline: 2px solid var(--gantt-connector-color);
+  outline-offset: 2px;
+  box-shadow: var(--gantt-glow);
+}
+
+.bar.dragging {
+  cursor: grabbing;
+  opacity: 0.8;
+}

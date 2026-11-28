@@ -1,0 +1,483 @@
+import assert from 'node:assert/strict'
+import { beforeEach, describe, test } from 'vitest'
+
+import type { TaskId } from '@/types'
+
+import { GanttController } from '@/controller'
+
+describe('GanttController', () => {
+  let gantt: GanttController
+
+  const visibleTask = (id: TaskId) => gantt.visibleTasks.find((task) => task.id === id)
+
+  beforeEach(() => {
+    gantt = new GanttController({
+      timeline: {
+        startDate: new Date('2024-01-01'),
+        endDate: new Date('2024-12-31'),
+        unit: 'day',
+        pixelsPerUnit: 40,
+      },
+      virtualization: {
+        rowHeight: 36,
+        overscan: 5,
+      },
+    })
+  })
+
+  describe('task operations', () => {
+    test('should add a task', () => {
+      const task = gantt.addTask({
+        name: 'Test Task',
+        startDate: new Date('2024-01-10'),
+        endDate: new Date('2024-01-20'),
+      })
+
+      assert.ok(task.id)
+      assert.equal(task.name, 'Test Task')
+      assert.equal(gantt.taskCount, 1)
+    })
+
+    test('should add multiple tasks', () => {
+      const tasks = gantt.addTasks([
+        { name: 'Task 1', startDate: new Date('2024-01-01'), endDate: new Date('2024-01-05') },
+        { name: 'Task 2', startDate: new Date('2024-01-06'), endDate: new Date('2024-01-10') },
+      ])
+
+      assert.equal(tasks.length, 2)
+      assert.equal(gantt.taskCount, 2)
+    })
+
+    test('should update a task', () => {
+      gantt.addTask({ id: 't1', name: 'Original', startDate: new Date(), endDate: new Date() })
+
+      const updated = gantt.updateTask('t1', { name: 'Updated' })
+
+      assert.ok(updated)
+      assert.equal(updated.name, 'Updated')
+    })
+
+    test('should remove a task', () => {
+      gantt.addTask({ id: 't1', name: 'Task', startDate: new Date(), endDate: new Date() })
+
+      const removed = gantt.removeTask('t1')
+
+      assert.equal(removed, true)
+      assert.equal(gantt.taskCount, 0)
+    })
+
+    test('should get computed task', () => {
+      gantt.addTask({
+        id: 't1',
+        name: 'Task',
+        startDate: new Date('2024-01-10'),
+        endDate: new Date('2024-01-20'),
+      })
+
+      const computed = visibleTask('t1')
+
+      assert.ok(computed)
+      assert.equal(computed.task.name, 'Task')
+    })
+  })
+
+  describe('dependency operations', () => {
+    test('should add a dependency', () => {
+      gantt.addTask({ id: 'a', name: 'A', startDate: new Date(), endDate: new Date() })
+      gantt.addTask({ id: 'b', name: 'B', startDate: new Date(), endDate: new Date() })
+
+      const dep = gantt.addDependency({ predecessorId: 'a', successorId: 'b' })
+
+      assert.ok(dep.id)
+      assert.equal(dep.predecessorId, 'a')
+      assert.equal(dep.successorId, 'b')
+      assert.equal(gantt.dependencyCount, 1)
+    })
+
+    test('should remove dependency when task is removed', () => {
+      gantt.addTask({ id: 'a', name: 'A', startDate: new Date(), endDate: new Date() })
+      gantt.addTask({ id: 'b', name: 'B', startDate: new Date(), endDate: new Date() })
+      gantt.addDependency({ predecessorId: 'a', successorId: 'b' })
+
+      gantt.removeTask('a')
+
+      assert.equal(gantt.dependencyCount, 0)
+    })
+
+    test('should get task dependencies', () => {
+      gantt.addTask({ id: 'a', name: 'A', startDate: new Date(), endDate: new Date() })
+      gantt.addTask({ id: 'b', name: 'B', startDate: new Date(), endDate: new Date() })
+      gantt.addTask({ id: 'c', name: 'C', startDate: new Date(), endDate: new Date() })
+      gantt.addDependency({ predecessorId: 'a', successorId: 'b' })
+      gantt.addDependency({ predecessorId: 'b', successorId: 'c' })
+
+      const predecessors = gantt.visibleDependencies.filter((dep) => dep.successorId === 'b')
+      const successors = gantt.visibleDependencies.filter((dep) => dep.predecessorId === 'b')
+
+      assert.equal(predecessors.length, 1)
+      assert.equal(successors.length, 1)
+    })
+
+    test('should compute dependency paths for rendering', () => {
+      // Add tasks with specific dates for predictable pixel positions
+      gantt.addTask({
+        id: 'a',
+        name: 'Task A',
+        startDate: new Date('2024-01-10'),
+        endDate: new Date('2024-01-20'),
+      })
+      gantt.addTask({
+        id: 'b',
+        name: 'Task B',
+        startDate: new Date('2024-01-25'),
+        endDate: new Date('2024-02-05'),
+      })
+      gantt.addDependency({ predecessorId: 'a', successorId: 'b', type: 'FS' })
+
+      // Set viewport to make tasks visible
+      gantt.setViewport({ x: 0, y: 0, width: 2000, height: 600 })
+
+      const paths = gantt.visibleDependencies
+
+      assert.equal(paths.length, 1)
+      assert.equal(paths[0]?.predecessorId, 'a')
+      assert.equal(paths[0]?.successorId, 'b')
+      assert.equal(paths[0]?.type, 'FS')
+      assert.ok(paths[0]?.points.length > 0, 'Path should have points')
+
+      // Verify points have valid coordinates
+      for (const point of paths[0]?.points ?? []) {
+        assert.ok(typeof point.x === 'number' && !isNaN(point.x), 'x should be a valid number')
+        assert.ok(typeof point.y === 'number' && !isNaN(point.y), 'y should be a valid number')
+      }
+    })
+
+    test('should drop dependencies whose endpoint is collapsed away', () => {
+      gantt.addTask({ id: 'summary', name: 'Summary', type: 'summary' })
+      gantt.addTask({ id: 'child', name: 'Child', parentId: 'summary' })
+      gantt.addTask({ id: 'other', name: 'Other' })
+      gantt.addDependency({ predecessorId: 'child', successorId: 'other' })
+
+      gantt.setCollapsed('summary', true)
+
+      assert.equal(gantt.visibleDependencies.length, 0)
+    })
+
+    test('should remove dependencies of cascaded children', () => {
+      gantt.addTask({ id: 'summary', name: 'Summary', type: 'summary' })
+      gantt.addTask({ id: 'child', name: 'Child', parentId: 'summary' })
+      gantt.addTask({ id: 'other', name: 'Other' })
+      gantt.addDependency({ predecessorId: 'child', successorId: 'other' })
+
+      gantt.removeTask('summary')
+
+      assert.equal(gantt.dependencyCount, 0)
+    })
+  })
+
+  describe('hierarchy operations', () => {
+    test('should toggle collapse', () => {
+      gantt.addTask({ id: 'parent', name: 'Parent', type: 'summary' })
+      gantt.addTask({ id: 'child', name: 'Child', parentId: 'parent', startDate: new Date(), endDate: new Date() })
+
+      assert.equal(visibleTask('parent')?.isCollapsed, false)
+
+      gantt.toggleCollapse('parent')
+      assert.equal(visibleTask('parent')?.isCollapsed, true)
+
+      gantt.toggleCollapse('parent')
+      assert.equal(visibleTask('parent')?.isCollapsed, false)
+    })
+
+    test('should expand all', () => {
+      gantt.addTask({ id: 'p1', name: 'Parent 1', type: 'summary' })
+      gantt.addTask({ id: 'p2', name: 'Parent 2', type: 'summary' })
+      gantt.toggleCollapse('p1')
+      gantt.toggleCollapse('p2')
+
+      gantt.expandAll()
+
+      assert.equal(visibleTask('p1')?.isCollapsed, false)
+      assert.equal(visibleTask('p2')?.isCollapsed, false)
+    })
+
+    test('should collapse all summaries', () => {
+      gantt.addTask({ id: 'p1', name: 'Parent 1', type: 'summary' })
+      gantt.addTask({ id: 'p2', name: 'Parent 2', type: 'summary' })
+      gantt.addTask({ id: 'task', name: 'Task', startDate: new Date(), endDate: new Date() })
+
+      gantt.collapseAll()
+
+      assert.equal(visibleTask('p1')?.isCollapsed, true)
+      assert.equal(visibleTask('p2')?.isCollapsed, true)
+    })
+
+    test('should hide children when parent is collapsed', () => {
+      gantt.addTask({ id: 'parent', name: 'Parent', type: 'summary' })
+      gantt.addTask({ id: 'child', name: 'Child', parentId: 'parent', startDate: new Date(), endDate: new Date() })
+
+      assert.ok(visibleTask('child'))
+
+      gantt.toggleCollapse('parent')
+
+      assert.equal(visibleTask('child'), undefined)
+    })
+  })
+
+  describe('viewport operations', () => {
+    test('should set viewport', () => {
+      gantt.setViewport({ x: 100, y: 50, width: 1200, height: 800 })
+
+      assert.equal(gantt.viewport.x, 100)
+      assert.equal(gantt.viewport.y, 50)
+      assert.equal(gantt.viewport.width, 1200)
+      assert.equal(gantt.viewport.height, 800)
+    })
+
+    test('should scroll to task', () => {
+      gantt.addTask({
+        id: 't1',
+        name: 'Task',
+        startDate: new Date('2024-06-15'),
+        endDate: new Date('2024-06-20'),
+      })
+
+      const scrolled = gantt.scrollToTask('t1')
+
+      assert.equal(scrolled, true)
+      // Viewport should have moved to include the task
+    })
+
+    test('should scroll to today', () => {
+      gantt.scrollToToday()
+      // Viewport x should change (unless today is already visible)
+    })
+  })
+
+  describe('layout operations', () => {
+    test('should get virtualized layout', () => {
+      gantt.addTasks([
+        { id: 't1', name: 'Task 1', startDate: new Date('2024-01-01'), endDate: new Date('2024-01-05') },
+        { id: 't2', name: 'Task 2', startDate: new Date('2024-01-06'), endDate: new Date('2024-01-10') },
+      ])
+      gantt.setViewport({ x: 0, y: 0, width: 800, height: 400 })
+
+      const layout = gantt.getLayout()
+
+      assert.ok(layout.visibleRows.length > 0)
+      assert.ok(layout.visibleColumns.length > 0)
+      assert.ok(layout.totalHeight > 0)
+      assert.ok(layout.totalWidth > 0)
+    })
+
+    test('should get task layouts', () => {
+      gantt.addTasks([{ id: 't1', name: 'Task 1', startDate: new Date('2024-01-01'), endDate: new Date('2024-01-10') }])
+      gantt.setViewport({ x: 0, y: 0, width: 800, height: 400 })
+
+      const taskLayouts = gantt.visibleTasks
+
+      assert.ok(taskLayouts.length > 0)
+      const layout = taskLayouts[0]!
+      assert.equal(layout.id, 't1')
+      assert.ok(layout.layout.bar.width > 0)
+    })
+  })
+
+  describe('critical path', () => {
+    test('should calculate critical path', () => {
+      // Contiguous FS chain (each task starts when the previous finishes) so the
+      // chain has zero slack and forms a real critical path.
+      gantt.addTasks([
+        { id: 'a', name: 'A', startDate: new Date('2024-01-01'), endDate: new Date('2024-01-05') },
+        { id: 'b', name: 'B', startDate: new Date('2024-01-05'), endDate: new Date('2024-01-10') },
+        { id: 'c', name: 'C', startDate: new Date('2024-01-10'), endDate: new Date('2024-01-15') },
+      ])
+      gantt.addDependency({ predecessorId: 'a', successorId: 'b' })
+      gantt.addDependency({ predecessorId: 'b', successorId: 'c' })
+
+      assert.deepEqual(
+        gantt.visibleTasks.map((task) => task.isCritical),
+        [true, true, true]
+      )
+    })
+
+    test('should return null for circular dependencies', () => {
+      // Note: addDependency prevents cycles, so this tests the safeguard
+      gantt.addTasks([
+        { id: 'a', name: 'A', startDate: new Date(), endDate: new Date() },
+        { id: 'b', name: 'B', startDate: new Date(), endDate: new Date() },
+      ])
+      gantt.addDependency({ predecessorId: 'a', successorId: 'b' })
+
+      // This should throw when trying to add
+      assert.throws(() => {
+        gantt.addDependency({ predecessorId: 'b', successorId: 'a' })
+      })
+    })
+
+    test('should refresh a summary after its child moves', () => {
+      gantt.addTask({ id: 'summary', name: 'Summary', type: 'summary' })
+      gantt.addTask({
+        id: 'child',
+        name: 'Child',
+        parentId: 'summary',
+        startDate: new Date('2024-01-01'),
+        endDate: new Date('2024-01-03'),
+      })
+      gantt.addTask({ id: 'next', name: 'Next', startDate: new Date('2024-01-10'), endDate: new Date('2024-01-11') })
+      gantt.addDependency({ predecessorId: 'summary', successorId: 'next' })
+      assert.equal(visibleTask('summary')?.isCritical, false)
+
+      // Ending exactly where 'next' starts leaves the summary with zero slack
+      gantt.updateTask('child', { startDate: new Date('2024-01-07'), endDate: new Date('2024-01-10') })
+
+      assert.equal(visibleTask('summary')?.isCritical, true)
+    })
+  })
+
+  describe('timeline operations', () => {
+    test('should set zoom', () => {
+      gantt.setZoom(60)
+      assert.equal(gantt.getTimelineConfig().pixelsPerUnit, 60)
+    })
+
+    test('should set time scale unit', () => {
+      gantt.setTimeScaleUnit('week')
+      assert.equal(gantt.getTimelineConfig().unit, 'week')
+    })
+  })
+
+  describe('selection', () => {
+    test('should select task', () => {
+      gantt.addTask({ id: 't1', name: 'Task', startDate: new Date(), endDate: new Date() })
+
+      gantt.selectTask('t1')
+
+      assert.equal(gantt.getSelectedTaskIds().has('t1'), true)
+      assert.deepEqual(gantt.getSelectedTaskIds(), new Set(['t1']))
+    })
+
+    test('should support multi-select', () => {
+      gantt.addTask({ id: 't1', name: 'Task 1', startDate: new Date(), endDate: new Date() })
+      gantt.addTask({ id: 't2', name: 'Task 2', startDate: new Date(), endDate: new Date() })
+
+      gantt.selectTask('t1')
+      gantt.selectTask('t2', true)
+
+      assert.equal(gantt.getSelectedTaskIds().size, 2)
+    })
+
+    test('should clear selection on single select', () => {
+      gantt.addTask({ id: 't1', name: 'Task 1', startDate: new Date(), endDate: new Date() })
+      gantt.addTask({ id: 't2', name: 'Task 2', startDate: new Date(), endDate: new Date() })
+
+      gantt.selectTask('t1')
+      gantt.selectTask('t2')
+
+      assert.equal(gantt.getSelectedTaskIds().size, 1)
+      assert.equal(gantt.getSelectedTaskIds().has('t2'), true)
+    })
+
+    test('should clear all selection', () => {
+      gantt.addTask({ id: 't1', name: 'Task 1', startDate: new Date(), endDate: new Date() })
+      gantt.selectTask('t1')
+
+      gantt.clearSelection()
+
+      assert.equal(gantt.getSelectedTaskIds().size, 0)
+    })
+  })
+
+  describe('events', () => {
+    test('should emit tasks:added event', () => {
+      let emitted = false
+      gantt.on('tasks:added', () => {
+        emitted = true
+      })
+
+      gantt.addTask({ name: 'Task', startDate: new Date(), endDate: new Date() })
+
+      assert.equal(emitted, true)
+    })
+
+    test('should emit tasks:updated event', () => {
+      let emitted = false
+      gantt.addTask({ id: 't1', name: 'Task', startDate: new Date(), endDate: new Date() })
+      gantt.on('tasks:updated', () => {
+        emitted = true
+      })
+
+      gantt.updateTask('t1', { name: 'Updated' })
+
+      assert.equal(emitted, true)
+    })
+
+    test('should emit tasks:removed event', () => {
+      let emitted = false
+      gantt.addTask({ id: 't1', name: 'Task', startDate: new Date(), endDate: new Date() })
+      gantt.on('tasks:removed', () => {
+        emitted = true
+      })
+
+      gantt.removeTask('t1')
+
+      assert.equal(emitted, true)
+    })
+
+    test('should unsubscribe from events', () => {
+      let count = 0
+      const unsubscribe = gantt.on('tasks:added', () => {
+        count++
+      })
+
+      gantt.addTask({ name: 'Task 1', startDate: new Date(), endDate: new Date() })
+      unsubscribe()
+      gantt.addTask({ name: 'Task 2', startDate: new Date(), endDate: new Date() })
+
+      assert.equal(count, 1)
+    })
+  })
+
+  describe('clear()', () => {
+    test('should clear all data', () => {
+      gantt.addTask({ id: 't1', name: 'Task', startDate: new Date(), endDate: new Date() })
+      gantt.addTask({ id: 't2', name: 'Task 2', startDate: new Date(), endDate: new Date() })
+      gantt.addDependency({ predecessorId: 't1', successorId: 't2' })
+      gantt.selectTask('t1')
+
+      gantt.clear()
+
+      assert.equal(gantt.taskCount, 0)
+      assert.equal(gantt.dependencyCount, 0)
+      assert.equal(gantt.getSelectedTaskIds().size, 0)
+      assert.equal(gantt.visibleTasks.length, 0)
+      assert.equal(gantt.visibleDependencies.length, 0)
+    })
+  })
+
+  test('consistient groupEnd: B→C not critical with/without D', () => {
+    gantt.addTask({ id: 'a', name: 'A', startDate: new Date('2024-01-01'), endDate: new Date('2024-01-05') })
+    gantt.addTask({ id: 'b', name: 'B', startDate: new Date('2024-01-05'), endDate: new Date('2024-01-10') })
+    gantt.addTask({ id: 'c', name: 'C', startDate: new Date('2024-01-10'), endDate: new Date('2024-01-15') })
+    gantt.addTask({ id: 'd', name: 'D', startDate: new Date('2024-01-10'), endDate: new Date('2024-01-12') })
+    gantt.addTask({ id: 'e', name: 'E', startDate: new Date('2024-01-12'), endDate: new Date('2024-01-25') })
+    gantt.addDependency({ predecessorId: 'a', successorId: 'b', type: 'FS' })
+    gantt.addDependency({ predecessorId: 'b', successorId: 'c', type: 'FS' })
+    gantt.addDependency({ predecessorId: 'b', successorId: 'd', type: 'FS' })
+    gantt.addDependency({ predecessorId: 'd', successorId: 'e', type: 'FS' })
+
+    gantt.setViewport({ x: 0, y: 0, width: 800, height: 400 })
+
+    const withC = gantt.visibleDependencies
+    const bcPath = withC.find((p) => p.predecessorId === 'b' && p.successorId === 'c')
+    assert.ok(bcPath)
+    assert.equal(bcPath.isCritical, false, 'B→C should be NOT critical without D')
+
+    gantt.updateTask('a', { name: 'A updated' })
+
+    const withD = gantt.visibleDependencies
+    const bcFinal = withD.find((p) => p.predecessorId === 'b' && p.successorId === 'c')
+    assert.ok(bcFinal)
+    assert.equal(bcFinal.isCritical, false, 'B→C should NOT be critical with D')
+  })
+})

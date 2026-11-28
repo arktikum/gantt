@@ -1,0 +1,1 @@
+export const MAX_SCROLL_AXIS_SIZE = 15_000_000

@@ -1,0 +1,30 @@
+.grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid var(--gantt-grid-line);
+}
+
+.column {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-right: 1px solid var(--gantt-grid-line);
+}
+
+.column.weekend {
+  background: var(--gantt-weekend-bg);
+}
+
+.column.today {
+  background: var(--gantt-today-bg);
+}

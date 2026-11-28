@@ -1,0 +1,86 @@
+.bar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  border-radius: var(--gantt-radius);
+  cursor: grab;
+  user-select: none;
+  transition: box-shadow 0.15s ease;
+}
+
+.bar.dragging {
+  opacity: 0.8;
+  cursor: grabbing;
+}
+
+.bar:hover {
+  box-shadow: var(--gantt-shadow);
+}
+
+.bar.selected {
+  outline: 2px solid var(--gantt-selection-border);
+  outline-offset: 1px;
+}
+
+.bar.critical {
+  background: var(--gantt-bar-critical) !important;
+}
+
+.bar.connectionTarget {
+  outline: 2px solid var(--gantt-connector-color);
+  outline-offset: 2px;
+  box-shadow: var(--gantt-glow);
+}
+
+.taskBar {
+  background: var(--gantt-bar-bg);
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--gantt-bar-progress);
+  border-radius: var(--gantt-radius) 0 0 var(--gantt-radius);
+}
+
+.progress.full {
+  border-radius: var(--gantt-radius);
+}
+
+.label {
+  position: absolute;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.label.inside {
+  color: var(--gantt-bar-label);
+  padding: 0 6px;
+}
+
+.label.outside {
+  color: var(--gantt-text);
+}
+
+.resizeHandle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(10px + var(--gantt-connector-gap));
+  cursor: ew-resize;
+  z-index: 1;
+}
+
+.resizeHandle.left {
+  left: calc(-1 * var(--gantt-connector-gap));
+}
+
+.resizeHandle.right {
+  right: calc(-1 * var(--gantt-connector-gap));
+}
