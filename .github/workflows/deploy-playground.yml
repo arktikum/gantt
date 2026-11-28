@@ -2,14 +2,6 @@ name: Deploy Playground to GitHub Pages
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - 'apps/playground/**'
-      - 'packages/core/**'
-      - 'packages/react/**'
-      - '.github/workflows/deploy-playground.yml'
 
 permissions:
   contents: read
