@@ -67,7 +67,7 @@ export function App() {
       <header className={styles.header}>
         <img
           className={styles.logo}
-          src="/icons/arkticum.svg"
+          src={`${import.meta.env.BASE_URL}icons/arkticum.svg`}
           alt=""
         />
         <h1 className={styles.title}>Arktikum Gantt</h1>
