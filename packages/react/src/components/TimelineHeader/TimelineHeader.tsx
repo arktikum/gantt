@@ -1,11 +1,11 @@
 import type { ITimelineColumn, TimeScaleUnit } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
-
 import { Fragment, useMemo } from 'react'
 
 import { useGantt, useLayout, useViewport } from '@/hooks/index.ts'
 
 import styles from './TimelineHeader.module.css'
+import { LRU } from '@/utils/lru.ts'
 
 export interface TimelineHeaderCellProps {
   column: ITimelineColumn
@@ -30,19 +30,29 @@ interface HeaderGroup {
   endX: number
 }
 
+const LABEL_CACHE = new LRU<string, string>(15)
+
 function getGroup(date: Date, unit: TimeScaleUnit): { key: string; label: string } {
   switch (unit) {
-    case 'hour':
+    case 'hour': {
+      const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
       return {
-        key: `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`,
-        label: date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+        key: key,
+        label: LABEL_CACHE.getOrPutIfAbsent(key, () =>
+          date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+        ),
       }
+    }
     case 'day':
-    case 'week':
+    case 'week': {
+      const key = `${date.getFullYear()}-${date.getMonth()}`
       return {
-        key: `${date.getFullYear()}-${date.getMonth()}`,
-        label: date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
+        key: key,
+        label: LABEL_CACHE.getOrPutIfAbsent(key, () =>
+          date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+        ),
       }
+    }
     case 'month':
     case 'quarter':
       return {

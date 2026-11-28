@@ -30,10 +30,11 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
   const isSyncingRef = useRef(false)
   const rafRef = useRef(0)
 
-  // Sync scroll position with viewport (useLayoutEffect to avoid visible jitter)
+  // Sync scroll position with viewport (useLayoutEffect to avoid visible jitter).
+  // Exact comparison avoids the ~1px quantization jumps during momentum deceleration.
   useLayoutEffect(() => {
     const el = scrollRef.current
-    if (el && Math.abs(el.scrollTop - viewport.y) > 1) {
+    if (el && el.scrollTop !== viewport.y) {
       isSyncingRef.current = true
       el.scrollTop = viewport.y
     }

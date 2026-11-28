@@ -18,13 +18,16 @@ export function ScrollContainer({ children, className }: ScrollContainerProps) {
   const isSyncingRef = useRef(false)
   const rafRef = useRef(0)
 
-  // Sync scroll position with viewport (useLayoutEffect to avoid visible jitter)
+  // Sync scroll position with viewport (useLayoutEffect to avoid visible jitter).
+  // Compare exactly instead of using a >1px dead-zone: the dead-zone quantizes the
+  // follower surface into ~1px steps, which reads as micro-jumps when macOS
+  // momentum scroll decelerates below ~1px/frame.
   useLayoutEffect(() => {
     const el = scrollRef.current
     if (!el) return
 
-    const shouldSyncX = Math.abs(el.scrollLeft - viewport.x) > 1
-    const shouldSyncY = Math.abs(el.scrollTop - viewport.y) > 1
+    const shouldSyncX = el.scrollLeft !== viewport.x
+    const shouldSyncY = el.scrollTop !== viewport.y
 
     if (shouldSyncX || shouldSyncY) {
       isSyncingRef.current = true
