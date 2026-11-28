@@ -1,5 +1,5 @@
-import type { TaskId } from '@arktikum/evergantt-core'
-import { Task } from '@arktikum/evergantt-core'
+import type { TaskId } from '@arktikum/gantt-core'
+import { Task } from '@arktikum/gantt-core'
 
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 

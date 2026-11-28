@@ -1,4 +1,4 @@
 {
-  "name": "@arktikum/evergantt-core",
+  "name": "@arktikum/gantt-core",
   "root": "packages/core"
 }

@@ -92,10 +92,10 @@ importers:
 
   apps/playground:
     dependencies:
-      '@arktikum/evergantt-core':
+      '@arktikum/gantt-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@arktikum/evergantt-react':
+      '@arktikum/gantt-react':
         specifier: workspace:*
         version: link:../../packages/react
       react:
@@ -138,7 +138,7 @@ importers:
 
   packages/react:
     devDependencies:
-      '@arktikum/evergantt-core':
+      '@arktikum/gantt-core':
         specifier: workspace:*
         version: link:../core
       '@types/node':

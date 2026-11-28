@@ -1,4 +1,4 @@
-import type { TaskId } from '@arktikum/evergantt-core'
+import type { TaskId } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
 import { Fragment, useCallback, useRef } from 'react'

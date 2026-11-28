@@ -1,7 +1,7 @@
-import type { GanttController } from '@arktikum/evergantt-core'
+import type { GanttController } from '@arktikum/gantt-core'
 import type { ReactNode, RefObject } from 'react'
 
-import { TaskStore } from '@arktikum/evergantt-core'
+import { TaskStore } from '@arktikum/gantt-core'
 import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 
 import type { GanttComponents } from '@/types/components.ts'

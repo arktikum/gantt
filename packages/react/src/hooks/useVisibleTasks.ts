@@ -1,6 +1,6 @@
 import { useGantt } from '@/hooks/useGantt.ts'
 import { useEffect, useReducer } from 'react'
-import { ITaskComputed } from '@arktikum/evergantt-core'
+import { ITaskComputed } from '@arktikum/gantt-core'
 
 export function useVisibleTasks(): ReadonlyArray<ITaskComputed> {
   const controller = useGantt()

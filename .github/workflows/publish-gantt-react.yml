@@ -1,10 +1,10 @@
-name: Publish @arktikum/evergantt-react
+name: Publish @arktikum/gantt-react
 
 on:
   workflow_dispatch:
   push:
     tags:
-      - 'evergantt-react@*'
+      - 'gantt-react@*'
 
 permissions:
   contents: read
@@ -15,7 +15,7 @@ jobs:
     uses: ./.github/workflows/test.yml
 
   publish:
-    name: Publish @arktikum/evergantt-react
+    name: Publish @arktikum/gantt-react
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -36,7 +36,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: pnpm --filter @arktikum/evergantt-react run build:pckg
+        run: pnpm --filter @arktikum/gantt-react run build:pckg
 
       - name: Publish to npm
         run: pnpm publish --access public --no-git-checks

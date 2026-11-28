@@ -1,4 +1,4 @@
-import type { TimeScaleUnit } from '@arktikum/evergantt-core'
+import type { TimeScaleUnit } from '@arktikum/gantt-core'
 
 import { useCallback } from 'react'
 

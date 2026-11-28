@@ -1,4 +1,4 @@
-import type { ITaskComputed } from '@arktikum/evergantt-core'
+import type { ITaskComputed } from '@arktikum/gantt-core'
 import type { CSSProperties } from 'react'
 
 /**

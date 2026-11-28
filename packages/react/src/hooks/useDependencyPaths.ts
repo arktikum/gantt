@@ -1,4 +1,4 @@
-import type { IDependencyPath } from '@arktikum/evergantt-core'
+import type { IDependencyPath } from '@arktikum/gantt-core'
 
 import { useEffect, useReducer } from 'react'
 

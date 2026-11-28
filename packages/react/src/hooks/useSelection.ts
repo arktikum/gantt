@@ -1,4 +1,4 @@
-import type { TaskId } from '@arktikum/evergantt-core'
+import type { TaskId } from '@arktikum/gantt-core'
 
 import { useCallback, useEffect, useReducer, useRef } from 'react'
 

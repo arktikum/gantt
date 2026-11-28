@@ -1,10 +1,10 @@
-name: Publish @arktikum/evergantt-core
+name: Publish @arktikum/gantt-core
 
 on:
   workflow_dispatch:
   push:
     tags:
-      - 'evergantt-core@*'
+      - 'gantt-core@*'
 
 permissions:
   contents: read
@@ -15,7 +15,7 @@ jobs:
     uses: ./.github/workflows/test.yml
 
   publish:
-    name: Publish @arktikum/evergantt-core
+    name: Publish @arktikum/gantt-core
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -36,7 +36,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: pnpm --filter @arktikum/evergantt-core run build:pckg
+        run: pnpm --filter @arktikum/gantt-core run build:pckg
 
       - name: Publish to npm
         run: pnpm publish --access public --no-git-checks

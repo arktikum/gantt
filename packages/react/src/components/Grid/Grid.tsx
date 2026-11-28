@@ -1,4 +1,4 @@
-import type { ITimelineColumn, IVisibleRow } from '@arktikum/evergantt-core'
+import type { ITimelineColumn, IVisibleRow } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
 import { Fragment } from 'react'

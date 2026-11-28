@@ -1,4 +1,4 @@
-import type { ITimelineColumn, TimeScaleUnit } from '@arktikum/evergantt-core'
+import type { ITimelineColumn, TimeScaleUnit } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
 import { Fragment, useMemo } from 'react'

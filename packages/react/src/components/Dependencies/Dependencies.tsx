@@ -1,4 +1,4 @@
-import type { DependencyId } from '@arktikum/evergantt-core'
+import type { DependencyId } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
 import { Fragment, useCallback, useRef } from 'react'

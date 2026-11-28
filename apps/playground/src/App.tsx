@@ -1,5 +1,5 @@
-import { createGantt, TaskStore } from '@arktikum/evergantt-core'
-import { Gantt } from '@arktikum/evergantt-react'
+import { createGantt, TaskStore } from '@arktikum/gantt-core'
+import { Gantt } from '@arktikum/gantt-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { FloatingToolbar } from '@/components/FloatingToolbar/index.ts'
@@ -7,7 +7,7 @@ import { FloatingToolbar } from '@/components/FloatingToolbar/index.ts'
 import styles from './App.module.css'
 import { generateMockData } from './data/mockData.ts'
 
-import '@arktikum/evergantt-react/styles.css'
+import '@arktikum/gantt-react/styles.css'
 
 export function App() {
   const [sampleSize, setSampleSize] = useState(100)
@@ -70,7 +70,7 @@ export function App() {
           src="/icons/arkticum.svg"
           alt=""
         />
-        <h1 className={styles.title}>EverGantt</h1>
+        <h1 className={styles.title}>Arktikum Gantt</h1>
       </header>
 
       <div className={styles.ganttWrapper}>

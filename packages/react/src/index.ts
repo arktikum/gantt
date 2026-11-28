@@ -1,14 +1,14 @@
 /**
- * @arktikum/evergantt-react - React UI components for Gantt charts
+ * @arktikum/gantt-react - React UI components for Gantt charts
  *
- * A React library wrapping @arktikum/evergantt-core with virtualized rendering,
+ * A React library wrapping @arktikum/gantt-core with virtualized rendering,
  * task bars, dependency lines, and timeline header components.
  *
  * @example
  * ```tsx
- * import { createGantt, TaskStore } from '@arktikum/evergantt-core'
- * import { Gantt } from '@arktikum/evergantt-react'
- * import '@arktikum/evergantt-react/styles.css'
+ * import { createGantt, TaskStore } from '@arktikum/gantt-core'
+ * import { Gantt } from '@arktikum/gantt-react'
+ * import '@arktikum/gantt-react/styles.css'
  *
  * const taskStore = new TaskStore()
  * const gantt = createGantt({ taskStore, ... })
