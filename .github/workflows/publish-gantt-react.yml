@@ -35,7 +35,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
+      - name: Build core
+        run: pnpm --filter @arktikum/gantt-core run build:pckg
+
+      - name: Build react
         run: pnpm --filter @arktikum/gantt-react run build:pckg
 
       - name: Publish to npm
