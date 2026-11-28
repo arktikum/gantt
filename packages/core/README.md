@@ -1,0 +1,86 @@
+# @arktikum/gantt-core
+
+**Headless, zero-dependency Gantt chart engine.**
+
+[![npm](https://img.shields.io/npm/v/%40arktikum%2Fgantt-core?style=flat-square&color=6366f1)](https://www.npmjs.com/package/@arktikum/gantt-core)
+[![License: MIT](https://img.shields.io/badge/license-MIT-6366f1?style=flat-square)](./LICENSE)
+
+`@arktikum/gantt-core` is the complete scheduling engine — tasks, hierarchy, dependencies, critical path, timeline math and virtualization — with **no DOM and no framework**. Use it to build a Gantt UI in React, Vue, Svelte, canvas, SVG or plain TypeScript.
+
+## Features
+
+- **Zero runtime dependencies**
+- **Headless** — framework-agnostic, no DOM access
+- Task hierarchy: standard, summary and milestone tasks
+- Dependencies: `FS`, `SS`, `FF`, `SF` with lag/lead
+- Critical path computation
+- Virtualized layout engine — only visible rows and columns are returned
+- Timeline math from hours to years, with working days and holidays
+- Typed event emitter (`on` / `once`) for reactive, custom UIs
+- Handles **1M+ tasks** without the render cost scaling
+
+## Install
+
+```bash
+pnpm add @arktikum/gantt-core
+# or
+npm install @arktikum/gantt-core
+```
+
+## Quick start
+
+```ts
+import { createGantt, TaskStore } from '@arktikum/gantt-core'
+
+const taskStore = new TaskStore()
+const gantt = createGantt({
+  taskStore,
+  timeline: { startDate: new Date('2024-01-01'), endDate: new Date('2024-06-30'), unit: 'day' },
+  virtualization: { rowHeight: 36, overscan: 5, headerHeight: 48 },
+  criticalPath: { enabled: true, slackThreshold: 0 },
+})
+
+gantt.addTasks([
+  { id: 't1', name: 'Design', startDate: '2024-01-01', endDate: '2024-01-15', progress: 100 },
+  { id: 't2', name: 'Build', startDate: '2024-01-15', endDate: '2024-02-20', progress: 40 },
+  { id: 'm1', name: 'Launch', type: 'milestone', startDate: '2024-02-21' },
+])
+gantt.addDependencies([
+  { predecessorId: 't1', successorId: 't2', type: 'FS' },
+  { predecessorId: 't2', successorId: 'm1', type: 'FS' },
+])
+
+// The virtualized layout only contains what is visible.
+const layout = gantt.getLayout()
+console.log(layout.visibleRows, layout.totalHeight, layout.totalWidth)
+
+// React to engine changes from any UI layer.
+const unsubscribe = gantt.on('tasks:added', ({ tasks }) => {
+  console.log('added', tasks)
+})
+unsubscribe()
+```
+
+## Headless means full control
+
+The core emits plain data and typed events — it makes no rendering assumptions. Bring any renderer:
+
+```ts
+for (const row of gantt.getLayout().visibleRows) {
+  const task = gantt.getTaskAtRow(row.index)
+  // paint the task at `row.y` yourself — DOM, canvas, SVG, WebGL…
+}
+```
+
+## API overview
+
+| Export | Purpose |
+| --- | --- |
+| `createGantt(options)` | Entry point; returns a `GanttController` |
+| `GanttController` | Façade: CRUD, viewport, selection, zoom, events |
+| `TaskStore` | Normalized task storage and hierarchy |
+| `DependencyGraph` | Dependency storage and traversal |
+| `TimelineCalculator` | Date ↔ pixel conversions |
+| `LayoutEngine` / `VirtualizationController` | Row/column virtualization |
+| `CriticalPathAnalyzer` | Critical path analysis |
+| `EventEmitter` | Typed publish/subscribe |
