@@ -1,5 +1,5 @@
-import type { GanttController } from '@evergantt/core'
-import { TaskStore } from '@evergantt/core'
+import type { GanttController } from '@arktikum/evergantt-core'
+import { TaskStore } from '@arktikum/evergantt-core'
 
 import { useGanttContext } from '@/context/index.ts'
 

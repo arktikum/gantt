@@ -1,5 +1,5 @@
-import { createGantt, TaskStore } from '@evergantt/core'
-import { Gantt } from '@evergantt/react'
+import { createGantt, TaskStore } from '@arktikum/evergantt-core'
+import { Gantt } from '@arktikum/evergantt-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { FloatingToolbar } from '@/components/FloatingToolbar/index.ts'
@@ -7,7 +7,7 @@ import { FloatingToolbar } from '@/components/FloatingToolbar/index.ts'
 import styles from './App.module.css'
 import { generateMockData } from './data/mockData.ts'
 
-import '@evergantt/react/styles.css'
+import '@arktikum/evergantt-react/styles.css'
 
 export function App() {
   const [sampleSize, setSampleSize] = useState(100)

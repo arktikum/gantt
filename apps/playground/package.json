@@ -12,8 +12,8 @@
     "lint:check": "eslint ."
   },
   "dependencies": {
-    "@evergantt/core": "workspace:*",
-    "@evergantt/react": "workspace:*",
+    "@arktikum/evergantt-core": "workspace:*",
+    "@arktikum/evergantt-react": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

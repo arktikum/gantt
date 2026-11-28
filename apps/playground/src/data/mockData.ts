@@ -1,4 +1,4 @@
-import type { IDependencyInput, ITaskInput } from '@evergantt/core'
+import type { IDependencyInput, ITaskInput } from '@arktikum/evergantt-core'
 
 const PROJECT_NAMES = ['Project Alpha', 'Project Beta']
 

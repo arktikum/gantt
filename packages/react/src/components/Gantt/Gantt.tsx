@@ -1,7 +1,7 @@
-import type { DependencyType, GanttController, TaskId } from '@evergantt/core'
+import type { DependencyType, GanttController, TaskId } from '@arktikum/evergantt-core'
 import type { ReactNode } from 'react'
 
-import { TaskStore } from '@evergantt/core'
+import { TaskStore } from '@arktikum/evergantt-core'
 
 import type { DependenciesProps } from '@/components/Dependencies/index.ts'
 import type { GridProps } from '@/components/Grid/index.ts'

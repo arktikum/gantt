@@ -1,5 +1,5 @@
 /**
- * Type exports for @evergantt/core
+ * Type exports for @arktikum/evergantt-core
  */
 
 // Task types

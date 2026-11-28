@@ -1,4 +1,4 @@
-import type { GanttController, TimeScaleUnit } from '@evergantt/core'
+import type { GanttController, TimeScaleUnit } from '@arktikum/evergantt-core'
 
 import { type ChangeEvent, useCallback } from 'react'
 

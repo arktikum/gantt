@@ -1,4 +1,4 @@
-import type { DependencyId, IDependencyPath, IPoint } from '@evergantt/core'
+import type { DependencyId, IDependencyPath, IPoint } from '@arktikum/evergantt-core'
 
 import styles from './DependencyLine.module.css'
 

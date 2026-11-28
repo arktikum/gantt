@@ -1,4 +1,4 @@
-import type { IVirtualizedResult } from '@evergantt/core'
+import type { IVirtualizedResult } from '@arktikum/evergantt-core'
 
 import { useEffect, useReducer } from 'react'
 

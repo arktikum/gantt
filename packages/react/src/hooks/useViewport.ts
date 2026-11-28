@@ -1,4 +1,4 @@
-import type { IViewport, TaskId } from '@evergantt/core'
+import type { IViewport, TaskId } from '@arktikum/evergantt-core'
 
 import { useCallback, useEffect, useReducer } from 'react'
 

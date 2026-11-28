@@ -1,4 +1,4 @@
-import type { DependencyId } from '@evergantt/core'
+import type { DependencyId } from '@arktikum/evergantt-core'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 

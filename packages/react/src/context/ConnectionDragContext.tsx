@@ -1,4 +1,4 @@
-import type { DependencyType, TaskId } from '@evergantt/core'
+import type { DependencyType, TaskId } from '@arktikum/evergantt-core'
 import type { ReactNode } from 'react'
 
 import { createContext, useContext, useMemo } from 'react'

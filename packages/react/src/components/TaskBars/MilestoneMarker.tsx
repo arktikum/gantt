@@ -1,6 +1,6 @@
-import type { TaskId } from '@evergantt/core'
+import type { TaskId } from '@arktikum/evergantt-core'
 
-import { ITaskComputed, MILESTONE_SIZE } from '@evergantt/core'
+import { ITaskComputed, MILESTONE_SIZE } from '@arktikum/evergantt-core'
 import { memo } from 'react'
 
 import type { ConnectionSide } from '@/hooks/useConnectionDrag.ts'

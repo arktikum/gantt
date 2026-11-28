@@ -1,12 +1,14 @@
 {
-  "name": "@evergantt/core",
+  "name": "@arktikum/evergantt-core",
   "version": "0.0.1",
+  "description": "Core engine for Evergantt — a virtualized Gantt chart library.",
   "type": "module",
+  "license": "MIT",
   "scripts": {
     "dev:pckg": "NODE_ENV=development vite build",
-    "build": "nx build:pckg @evergantt/core",
+    "build": "nx build:pckg @arktikum/evergantt-core",
     "build:pckg": "NODE_ENV=production vite build",
-    "test": "nx test:pckg @evergantt/core",
+    "test": "nx test:pckg @arktikum/evergantt-core",
     "test:pckg": "vitest run",
     "lint": "eslint . --fix",
     "lint:check": "eslint ."
@@ -21,8 +23,13 @@
       "default": "./dist/index.js"
     }
   },
-  "dependencies": {
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
+  "dependencies": {},
   "devDependencies": {
     "@types/node": "catalog:",
     "vite": "catalog:",

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-import { MILESTONE_RADIUS, MILESTONE_SIZE } from '@evergantt/core'
+import { MILESTONE_RADIUS, MILESTONE_SIZE } from '@arktikum/evergantt-core'
 
 export const CONNECTOR_SIZE = 10
 export const CONNECTOR_GAP = 4
