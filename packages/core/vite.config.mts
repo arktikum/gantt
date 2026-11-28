@@ -31,7 +31,7 @@ export default defineConfig({
       entry: {
         index: resolve(process.cwd(), 'src/index.ts'),
       },
-      name: 'Evergantt',
+      name: 'Gantt',
       fileName: (format, entryName) => `${entryName}.${format}.js`,
       formats: ['es'],
     },

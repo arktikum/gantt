@@ -1,10 +1,10 @@
 {
-  "name": "@evergantt/playground",
+  "name": "@arktikum/playground",
   "version": "0.0.1",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nx dev:pckg @evergantt/playground && vite dev",
+    "dev": "nx dev:pckg @arktikum/playground && vite dev",
     "dev:pckg": "",
     "build": "vite build",
     "preview": "vite preview",

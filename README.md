@@ -9,7 +9,7 @@ Built to handle **1M+ tasks** — virtualized rendering keeps the cost flat no m
 [![@arktikum/gantt-core](https://img.shields.io/npm/v/%40arktikum%2Fgantt-core?style=flat-square&label=%40arktikum%2Fgantt-core&color=6366f1)](https://www.npmjs.com/package/@arktikum/gantt-core)
 [![@arktikum/gantt-react](https://img.shields.io/npm/v/%40arktikum%2Fgantt-react?style=flat-square&label=%40arktikum%2Fgantt-react&color=6366f1)](https://www.npmjs.com/package/@arktikum/gantt-react)
 [![License: MIT](https://img.shields.io/badge/license-MIT-6366f1?style=flat-square)](./LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/arktikum/evergant?style=flat-square&color=6366f1)](https://github.com/arktikum/evergant)
+[![GitHub stars](https://img.shields.io/github/stars/arktikum/gantt?style=flat-square&color=6366f1)](https://github.com/arktikum/gantt)
 
 </div>
 
@@ -43,7 +43,7 @@ Most Gantt libraries are tied to a single framework, pull in heavy runtime depen
 
 ## Live demo
 
-[Playground → arktikum.github.io/evergant](https://arktikum.github.io/evergant/)
+[Playground → arktikum.github.io/gantt](https://arktikum.github.io/gantt/)
 
 ## Quick start
 

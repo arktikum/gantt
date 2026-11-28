@@ -38,7 +38,7 @@ export default defineConfig({
       entry: {
         index: resolve(process.cwd(), 'src/index.ts'),
       },
-      name: 'EverganttReact',
+      name: 'GanttReact',
       fileName: (_format, entryName) => `${entryName}.js`,
       formats: ['es'],
     },
