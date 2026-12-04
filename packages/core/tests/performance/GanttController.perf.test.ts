@@ -49,7 +49,7 @@ function generateTasks(count: number): ITaskInput[] {
 function measureGetCriticalPath(taskCount: number): number {
   const taskStore = new TaskStore()
   const dependencyGraph = new DependencyGraph()
-  const analyzer = new CriticalPathAnalyzer()
+  const analyzer = new CriticalPathAnalyzer(taskStore)
 
   const tasks = generateTasks(taskCount)
   taskStore.addMany(tasks)
@@ -57,7 +57,7 @@ function measureGetCriticalPath(taskCount: number): number {
   const taskIds = new Set(tasks.map(it => it.id!))
 
   const start = performance.now()
-  analyzer.analyze(taskStore.getTimings(), dependencyGraph, taskIds)
+  analyzer.analyze(dependencyGraph, taskIds)
   return performance.now() - start
 }
 
@@ -211,26 +211,26 @@ describe('Performance: GanttController.getCriticalPath()', () => {
     const warmup = generateTasksWithDependencies(1000)
     const warmupTaskStore = new TaskStore()
     const warmupDependencyGraph = new DependencyGraph()
-    const warmupAnalyzer = new CriticalPathAnalyzer({ enabled: true, slackThreshold: 0 })
+    const warmupAnalyzer = new CriticalPathAnalyzer(warmupTaskStore, { enabled: true, slackThreshold: 0 })
     warmupTaskStore.addMany(warmup.tasks)
     warmupDependencyGraph.addMany(warmup.dependencies)
-    warmupAnalyzer.analyze(warmupTaskStore.getTimings(), warmupDependencyGraph, allTaskIds(warmupTaskStore))
+    warmupAnalyzer.analyze(warmupDependencyGraph, allTaskIds(warmupTaskStore))
 
     // Actual test
     const { tasks, dependencies } = generateTasksWithDependencies(100_000)
     const taskStore = new TaskStore()
     const dependencyGraph = new DependencyGraph()
-    const analyzer = new CriticalPathAnalyzer({ enabled: true, slackThreshold: 0 })
+    const analyzer = new CriticalPathAnalyzer(taskStore, { enabled: true, slackThreshold: 0 })
 
     taskStore.addMany(tasks)
     dependencyGraph.addMany(dependencies)
 
     const start = performance.now()
-    const result = analyzer.analyze(taskStore.getTimings(), dependencyGraph, allTaskIds(taskStore))
+    const result = analyzer.analyze(dependencyGraph, allTaskIds(taskStore))
     const elapsed = performance.now() - start
 
     assert.ok(result !== null, 'Critical path result should not be null')
-    assert.ok(result.criticalPath.length > 0, 'Should find tasks on critical path')
+    assert.ok(result.criticalPath.size > 0, 'Should find tasks on critical path')
     assert.ok(
       elapsed <2_000,
       `getCriticalPath with 100k tasks took ${elapsed.toFixed(2)}ms, expected < 10000ms`,

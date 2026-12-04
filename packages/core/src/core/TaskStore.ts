@@ -154,6 +154,17 @@ export class TaskStore {
     return this.timings.get(taskId)
   }
 
+  getParentSummary(taskId: TaskId): TaskId | undefined {
+    const parentIds = this.ancestors(taskId)
+    for (const parentId of parentIds) {
+      const parent = this.tasks.get(parentId)
+      if (parent != null && parent.type === "summary") {
+        return parentId
+      }
+    }
+    return undefined
+  }
+
   toggleCollapse(taskId: TaskId): boolean {
     const subtree = this.tasks.subtree(taskId).slice(1)
     if (this.collapsedIds.has(taskId)) {

@@ -4,36 +4,32 @@ import { beforeEach, describe, test } from 'vitest'
 import type { TaskId } from '@/types'
 
 import { CriticalPathAnalyzer, ICriticalPathResult } from '@/calculations'
-import { DependencyGraph } from '@/core'
-import { ITimeRange } from '@/types/time.ts'
+import { DependencyGraph, TaskStore } from '@/core'
 
 describe('CriticalPathAnalyzer', () => {
   let analyzer: CriticalPathAnalyzer
   let graph: DependencyGraph
-  let taskTimings: Map<TaskId, ITimeRange>
+  let taskStore: TaskStore
 
   const MS_PER_DAY = 24 * 60 * 60 * 1000
 
   function addTiming(id: TaskId, startDays: number, durationDays: number): void {
     const startDate = new Date(Date.UTC(2024, 0, 1 + startDays))
     const endDate = new Date(startDate.getTime() + durationDays * MS_PER_DAY)
-    taskTimings.set(id, {
-      startDate,
-      endDate,
-    })
+    taskStore.add({ id, name: String(id), startDate, endDate })
   }
 
   beforeEach(() => {
-    analyzer = new CriticalPathAnalyzer({ enabled: true, slackThreshold: 0 })
+    taskStore = new TaskStore()
+    analyzer = new CriticalPathAnalyzer(taskStore, { enabled: true, slackThreshold: 0 })
     graph = new DependencyGraph()
-    taskTimings = new Map()
   })
 
   describe('analyze() - basic scenarios', () => {
     test('should handle empty task list', () => {
-      const result = analyzer.analyze(taskTimings, graph, new Set([]))
+      const result = analyzer.analyze(graph, new Set([]))
 
-      assert.deepEqual(result.criticalPath, [])
+      assert.equal(result.criticalPath.size, 0)
     })
 
     test('should identify critical path in linear chain', () => {
@@ -45,12 +41,12 @@ describe('CriticalPathAnalyzer', () => {
       graph.add({ predecessorId: 'a', successorId: 'b', type: 'FS' })
       graph.add({ predecessorId: 'b', successorId: 'c', type: 'FS' })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['a', 'b', 'c']))
+      const result = analyzer.analyze(graph, new Set(['a', 'b', 'c']))
 
-      assert.equal(result.criticalPath.length, 3)
-      assert.ok(result.criticalPath.includes('a'))
-      assert.ok(result.criticalPath.includes('b'))
-      assert.ok(result.criticalPath.includes('c'))
+      assert.equal(result.criticalPath.size, 3)
+      assert.ok(result.criticalPath.has('a'))
+      assert.ok(result.criticalPath.has('b'))
+      assert.ok(result.criticalPath.has('c'))
     })
 
     test('should not depend on the order tasks are given in', () => {
@@ -60,9 +56,22 @@ describe('CriticalPathAnalyzer', () => {
 
       graph.add({ predecessorId: 'a', successorId: 'b', type: 'FS' })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['b', 'a']))
+      const result = analyzer.analyze(graph, new Set(['b', 'a']))
 
       assert.deepEqual([...result.criticalPath].sort(), ['a', 'b'])
+    })
+
+    test('should handle task id 0 as the group root', () => {
+      addTiming(0, 0, 3)
+      addTiming(1, 3, 4)
+
+      graph.add({ predecessorId: 0, successorId: 1, type: 'FS' })
+
+      const result = analyzer.analyze(graph, new Set([0, 1]))
+
+      assert.equal(result.criticalPath.size, 2)
+      assert.ok(result.criticalPath.has(0))
+      assert.ok(result.criticalPath.has(1))
     })
 
     test('should identify critical path with parallel tasks', () => {
@@ -79,12 +88,12 @@ describe('CriticalPathAnalyzer', () => {
       graph.add({ predecessorId: 'b', successorId: 'd', type: 'FS' })
       graph.add({ predecessorId: 'c', successorId: 'd', type: 'FS' })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['a', 'b', 'c', 'd']))
+      const result = analyzer.analyze(graph, new Set(['a', 'b', 'c', 'd']))
 
       // Critical path: A -> C -> D
-      assert.ok(result.criticalPath.includes('a'))
-      assert.ok(result.criticalPath.includes('c'))
-      assert.ok(result.criticalPath.includes('d'))
+      assert.ok(result.criticalPath.has('a'))
+      assert.ok(result.criticalPath.has('c'))
+      assert.ok(result.criticalPath.has('d'))
 
       // B has slack
       const bSlack = result.taskSlack.get('b')
@@ -98,7 +107,7 @@ describe('CriticalPathAnalyzer', () => {
       addTiming('b', 5, 3)
       graph.add({ predecessorId: 'a', successorId: 'b', type: 'FS' })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['a', 'b']))
+      const result = analyzer.analyze(graph, new Set(['a', 'b']))
 
       assert.equal(result.taskSlack.get('a'), 0)
       assert.equal(result.taskSlack.get('b'), 0)
@@ -114,7 +123,7 @@ describe('CriticalPathAnalyzer', () => {
       graph.add({ predecessorId: 'a', successorId: 'c', type: 'FS' })
       graph.add({ predecessorId: 'b', successorId: 'c', type: 'FS' })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['a', 'b', 'c']))
+      const result = analyzer.analyze(graph, new Set(['a', 'b', 'c']))
 
       const bSlack = result.taskSlack.get('b')
       assert.ok(bSlack !== undefined && bSlack > 0)
@@ -127,7 +136,7 @@ describe('CriticalPathAnalyzer', () => {
       addTiming('b', 3, 2)
       graph.add({ predecessorId: 'a', successorId: 'b', type: 'FS' })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['a', 'b']))
+      const result = analyzer.analyze(graph, new Set(['a', 'b']))
 
       // B should start after A finishes
       const bES = result.earliest.get('b')?.startDate
@@ -140,7 +149,7 @@ describe('CriticalPathAnalyzer', () => {
       addTiming('b', 0, 3)
       graph.add({ predecessorId: 'a', successorId: 'b', type: 'SS' })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['a', 'b']))
+      const result = analyzer.analyze(graph, new Set(['a', 'b']))
 
       // B can start when A starts
       const bES = result.earliest.get('b')?.startDate
@@ -155,7 +164,7 @@ describe('CriticalPathAnalyzer', () => {
       addTiming('b', 5, 2) // Starts 2 days after A ends (lag = 2)
       graph.add({ predecessorId: 'a', successorId: 'b', type: 'FS', lag: 2 })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['a', 'b']))
+      const result = analyzer.analyze(graph, new Set(['a', 'b']))
 
       const bES = result.earliest.get('b')?.startDate
       const aEF = result.earliest.get('a')?.endDate
@@ -175,7 +184,7 @@ describe('CriticalPathAnalyzer', () => {
       graph.add({ predecessorId: 'a', successorId: 'c', type: 'FS' })
       graph.add({ predecessorId: 'b', successorId: 'c', type: 'FS' })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['a', 'b', 'c']))
+      const result = analyzer.analyze(graph, new Set(['a', 'b', 'c']))
 
       // Get tasks with slack <= 1 day
       const tasksWithLowSlack: TaskId[] = []
@@ -197,7 +206,7 @@ describe('CriticalPathAnalyzer', () => {
       graph.add({ predecessorId: 'a', successorId: 'b', type: 'FS' })
       graph.add({ predecessorId: 'b', successorId: 'c', type: 'FS' })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['a', 'b', 'c']))
+      const result = analyzer.analyze(graph, new Set(['a', 'b', 'c']))
       const criticalDeps = getCriticalDependencies(result, graph)
 
       assert.equal(criticalDeps.length, 2)
@@ -230,7 +239,7 @@ describe('CriticalPathAnalyzer', () => {
 
   describe('configuration', () => {
     test('should respect slackThreshold', () => {
-      analyzer = new CriticalPathAnalyzer({ slackThreshold: MS_PER_DAY })
+      analyzer = new CriticalPathAnalyzer(taskStore, { slackThreshold: MS_PER_DAY })
 
       addTiming('a', 0, 5)
       addTiming('b', 0, 4) // 1 day slack
@@ -238,10 +247,10 @@ describe('CriticalPathAnalyzer', () => {
       graph.add({ predecessorId: 'a', successorId: 'c', type: 'FS' })
       graph.add({ predecessorId: 'b', successorId: 'c', type: 'FS' })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['a', 'b', 'c']))
+      const result = analyzer.analyze(graph, new Set(['a', 'b', 'c']))
 
       // B should be on critical path due to slack threshold
-      assert.ok(result.criticalPath.includes('b'))
+      assert.ok(result.criticalPath.has('b'))
     })
   })
 
@@ -257,11 +266,11 @@ describe('CriticalPathAnalyzer', () => {
       addTiming('b', 0, 3)
       graph.add({ predecessorId: 'a', successorId: 'b', type: 'SS' })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['a', 'b']))
+      const result = analyzer.analyze(graph, new Set(['a', 'b']))
 
       // A determines project end, so A must be critical (slack = 0)
       assert.equal(result.taskSlack.get('a'), 0, 'A should have zero slack (critical)')
-      assert.ok(result.criticalPath.includes('a'), 'A should be on critical path')
+      assert.ok(result.criticalPath.has('a'), 'A should be on critical path')
 
       // B has slack because it can finish later without affecting project end
       const bSlack = result.taskSlack.get('b')
@@ -276,11 +285,11 @@ describe('CriticalPathAnalyzer', () => {
       addTiming('b', 0, 3)
       graph.add({ predecessorId: 'a', successorId: 'b', type: 'SF' })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['a', 'b']))
+      const result = analyzer.analyze(graph, new Set(['a', 'b']))
 
       // A determines project end, so A must be critical
       assert.equal(result.taskSlack.get('a'), 0, 'A should have zero slack (critical)')
-      assert.ok(result.criticalPath.includes('a'), 'A should be on critical path')
+      assert.ok(result.criticalPath.has('a'), 'A should be on critical path')
     })
 
     test('SS dependency with longer successor should have correct critical path', () => {
@@ -294,11 +303,11 @@ describe('CriticalPathAnalyzer', () => {
       addTiming('b', 0, 5)
       graph.add({ predecessorId: 'a', successorId: 'b', type: 'SS' })
 
-      const result = analyzer.analyze(taskTimings, graph, new Set(['a', 'b']))
+      const result = analyzer.analyze(graph, new Set(['a', 'b']))
 
       // B determines project end, so B must be critical
       assert.equal(result.taskSlack.get('b'), 0, 'B should have zero slack (critical)')
-      assert.ok(result.criticalPath.includes('b'), 'B should be on critical path')
+      assert.ok(result.criticalPath.has('b'), 'B should be on critical path')
 
       // A has slack because it can start later without affecting when B starts
       // (SS only requires A starts before or when B starts, not that A finishes before B)

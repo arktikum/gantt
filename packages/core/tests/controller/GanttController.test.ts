@@ -333,6 +333,25 @@ describe('GanttController', () => {
 
       assert.equal(visibleTask('summary')?.isCritical, true)
     })
+
+    test('should refresh critical path when group root id is 0', () => {
+      gantt.addTask({ id: 0, name: 'A', startDate: new Date('2024-01-01'), endDate: new Date('2024-01-05') })
+      gantt.addTask({ id: 1, name: 'B', startDate: new Date('2024-01-05'), endDate: new Date('2024-01-08') })
+      gantt.addTask({ id: 2, name: 'C', startDate: new Date('2024-01-05'), endDate: new Date('2024-01-12') })
+      gantt.addDependency({ predecessorId: 0, successorId: 1 })
+      gantt.addDependency({ predecessorId: 0, successorId: 2 })
+
+      assert.equal(visibleTask(0)?.isCritical, true)
+      assert.equal(visibleTask(1)?.isCritical, false)
+      assert.equal(visibleTask(2)?.isCritical, true)
+
+      // Shorten the longer terminal task so the other branch becomes the longest path.
+      gantt.updateTask(2, { startDate: new Date('2024-01-05'), endDate: new Date('2024-01-07') })
+
+      assert.equal(visibleTask(0)?.isCritical, true)
+      assert.equal(visibleTask(1)?.isCritical, true)
+      assert.equal(visibleTask(2)?.isCritical, false)
+    })
   })
 
   describe('timeline operations', () => {

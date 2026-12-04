@@ -69,7 +69,7 @@ export class GanttController {
     }
     this.timeline = new TimelineCalculator(timelineConfig)
 
-    this.criticalPathAnalyzer = new CriticalPathAnalyzer({
+    this.criticalPathAnalyzer = new CriticalPathAnalyzer(this.taskStore, {
       ...DEFAULT_CRITICAL_PATH_CONFIG,
       ...options.criticalPath,
     })
@@ -271,13 +271,19 @@ export class GanttController {
 
   private calculateTasks(taskIds: Set<TaskId>): readonly ITaskComputed[] {
     const criticalPath = this.getCriticalPath(taskIds)
-    const criticalTasks = criticalPath ? new Set(criticalPath.criticalPath) : new Set()
+    const criticalTasks = criticalPath?.criticalPath ?? new Set()
+    const delayedTasks = criticalPath?.delayed ?? new Set()
     return [...taskIds]
       .filter((id) => this.taskStore.has(id))
       .map((id) => {
         const task = this.taskStore.get(id)!
         const dates = this.taskStore.getTaskDates(id)!
         const rowIndex = this.taskStore.getIndex(id)
+        const isCritical = criticalTasks.has(id)
+        const isTerminal = isCritical && this.dependencyGraph.getSuccessors(id).length === 0
+        const parentSummary = isTerminal ? this.taskStore.getParentSummary(id) : undefined
+        const parentSummaryDates = parentSummary != null ? this.taskStore.getTaskDates(parentSummary) : undefined
+
         return {
           id,
           task,
@@ -288,6 +294,8 @@ export class GanttController {
           isVisible: this.taskStore.isVisible(id),
           isCollapsed: this.taskStore.isCollapsed(id),
           isCritical: criticalTasks.has(id),
+          isDelayed: delayedTasks.has(id),
+          isTerminal: isTerminal && (parentSummaryDates?.endDate.getTime() ?? 0) <= dates.endDate.getTime(),
           layout: this.layoutEngine.computeTaskLayout(task, rowIndex, dates),
         }
       })
@@ -308,7 +316,7 @@ export class GanttController {
     }
 
     const criticalPath = this.getCriticalPath(depTaskIds)
-    const criticalTasks = new Set(criticalPath?.criticalPath ?? [])
+    const criticalTasks = criticalPath?.criticalPath ?? new Set()
     const paths = new Array<IDependencyPath>()
 
     for (const depId of depIds) {
@@ -359,7 +367,7 @@ export class GanttController {
     }
 
     try {
-      return this.criticalPathAnalyzer.analyze(this.taskStore.getTimings(), this.dependencyGraph, taskIds)
+      return this.criticalPathAnalyzer.analyze(this.dependencyGraph, taskIds)
     } catch {
       // Dangling dependency endpoints (e.g. added before their tasks exist) must not break layout
       return null

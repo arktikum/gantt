@@ -7,16 +7,21 @@
 
 import type { DependencyGraph } from '@/core/DependencyGraph.ts'
 import type { ICriticalPathConfig, TaskId } from '@/types/index.ts'
+
 import { DEFAULT_CRITICAL_PATH_CONFIG } from '@/types/index.ts'
 import { duration, ITimeRange } from '@/types/time.ts'
 
 import { ConstraintResolver } from './ConstraintResolver.ts'
+import { TaskStore } from '@/core'
 
 export interface ICriticalPathResult {
   /**
    * Task IDs on the critical path (in order)
    */
-  readonly criticalPath: readonly TaskId[]
+  readonly criticalPath: ReadonlySet<TaskId>
+
+  readonly delayed: ReadonlySet<TaskId>
+
   /**
    * Total slack (float) for each task in milliseconds
    */
@@ -28,10 +33,13 @@ export interface ICriticalPathResult {
 }
 
 export class CriticalPathAnalyzer {
-  private dependencyTimeTree = new DependencyTimeTree()
   private readonly config: ICriticalPathConfig
+  private readonly taskStore: TaskStore
+  private dependencyTimeTree: DependencyTimeTree
 
-  constructor(config: Partial<ICriticalPathConfig> = {}) {
+  constructor(taskStore: TaskStore, config: Partial<ICriticalPathConfig> = {}) {
+    this.taskStore = taskStore
+    this.dependencyTimeTree = new DependencyTimeTree(this.taskStore)
     this.config = { ...DEFAULT_CRITICAL_PATH_CONFIG, ...config }
   }
 
@@ -40,7 +48,6 @@ export class CriticalPathAnalyzer {
   }
 
   analyze(
-    taskTimings: ReadonlyMap<TaskId, ITimeRange>,
     dependencyGraph: DependencyGraph,
     taskIds: ReadonlySet<TaskId>
   ): ICriticalPathResult {
@@ -48,11 +55,12 @@ export class CriticalPathAnalyzer {
       return this.emptyResult()
     }
 
-    const earliest = this.forwardPass(taskTimings, dependencyGraph, taskIds)
-    const latest = this.backwardPass(taskTimings, dependencyGraph, taskIds)
+    const earliest = this.forwardPass(dependencyGraph, taskIds)
+    const latest = this.backwardPass(dependencyGraph, taskIds)
 
     const taskSlack = new Map<TaskId, number>()
-    const criticalPath: TaskId[] = []
+    const criticalPath = new Set<TaskId>()
+    const delayed = new Set<TaskId>()
 
     for (const taskId of taskIds) {
       const es = earliest.get(taskId)?.startDate
@@ -60,16 +68,23 @@ export class CriticalPathAnalyzer {
 
       if (es && ls) {
         const slack = ls.getTime() - es.getTime()
+        const taskStart = this.taskStore.getTaskDates(taskId)?.startDate ?? es
+
         taskSlack.set(taskId, slack)
 
         if (slack <= this.config.slackThreshold) {
-          criticalPath.push(taskId)
+          criticalPath.add(taskId)
+        }
+
+        if (taskStart.getTime() < es.getTime()) {
+          delayed.add(taskId)
         }
       }
     }
 
     return {
       criticalPath,
+      delayed,
       taskSlack,
       earliest,
       latest,
@@ -81,7 +96,7 @@ export class CriticalPathAnalyzer {
   }
 
   reset(): void {
-    this.dependencyTimeTree = new DependencyTimeTree()
+    this.dependencyTimeTree = new DependencyTimeTree(this.taskStore)
   }
 
   /**
@@ -90,14 +105,13 @@ export class CriticalPathAnalyzer {
    * EF = ES + duration
    */
   private forwardPass(
-    taskTimings: ReadonlyMap<TaskId, ITimeRange>,
     dependencyGraph: DependencyGraph,
     taskIds: Iterable<TaskId>
   ): Map<TaskId, ITimeRange> {
     const earliest = new Map<TaskId, ITimeRange>()
 
     for (const taskId of taskIds) {
-      const time = this.dependencyTimeTree.calculateEarliest(taskId, dependencyGraph, taskTimings)
+      const time = this.dependencyTimeTree.calculateEarliest(taskId, dependencyGraph)
       if (time) {
         earliest.set(taskId, time)
       }
@@ -112,14 +126,13 @@ export class CriticalPathAnalyzer {
    * LS = LF - duration
    */
   private backwardPass(
-    taskTimings: ReadonlyMap<TaskId, ITimeRange>,
     dependencyGraph: DependencyGraph,
     taskIds: Iterable<TaskId>
   ): Map<TaskId, ITimeRange> {
     const latest = new Map<TaskId, ITimeRange>()
 
     for (const taskId of taskIds) {
-      const time = this.dependencyTimeTree.calculateLatest(taskId, dependencyGraph, taskTimings)
+      const time = this.dependencyTimeTree.calculateLatest(taskId, dependencyGraph)
       if (time) {
         latest.set(taskId, time)
       }
@@ -130,7 +143,8 @@ export class CriticalPathAnalyzer {
 
   private emptyResult(): ICriticalPathResult {
     return {
-      criticalPath: [],
+      criticalPath: new Set(),
+      delayed: new Set(),
       taskSlack: new Map(),
       earliest: new Map(),
       latest: new Map(),
@@ -143,10 +157,15 @@ class DependencyTimeTree {
   private readonly _latest = new Map<TaskId | null, Map<TaskId, ITimeRange>>()
   private readonly _groupEnds = new Map<TaskId, Date>()
   private readonly _taskToGroupId = new Map<TaskId, TaskId | null>()
+  private readonly _taskStore: TaskStore
+
+  constructor(taskStore: TaskStore) {
+    this._taskStore = taskStore
+  }
 
   clear(taskId: TaskId): void {
     const groupId = this._taskToGroupId.get(taskId) ?? null
-    if (groupId) {
+    if (groupId !== null) {
       this._earliest.delete(groupId)
       this._latest.delete(groupId)
       this._groupEnds.delete(groupId)
@@ -156,24 +175,16 @@ class DependencyTimeTree {
     }
   }
 
-  calculateEarliest(
-    taskId: TaskId,
-    dependencyGraph: DependencyGraph,
-    taskTimings: ReadonlyMap<TaskId, ITimeRange>
-  ): ITimeRange | null {
+  calculateEarliest(taskId: TaskId, dependencyGraph: DependencyGraph): ITimeRange | null {
     const groupId = dependencyGraph.getTaskGroupId(taskId)
     const dates = this._earliest.get(groupId)?.get(taskId) ?? null
     if (dates) {
       return dates
     }
-    return this.doCalculateEarliestAndGroupEnds(taskId, dependencyGraph, taskTimings)
+    return this.doCalculateEarliestAndGroupEnds(taskId, dependencyGraph)
   }
 
-  private doCalculateEarliestAndGroupEnds(
-    taskId: TaskId,
-    dependencyGraph: DependencyGraph,
-    taskTimings: ReadonlyMap<TaskId, ITimeRange>
-  ): ITimeRange | null {
+  private doCalculateEarliestAndGroupEnds(taskId: TaskId, dependencyGraph: DependencyGraph): ITimeRange | null {
     const groupId = dependencyGraph.getTaskGroupId(taskId)
     if (groupId === null) {
       return null
@@ -183,8 +194,8 @@ class DependencyTimeTree {
     for (const depId of dependencyGraph.getGroup(groupId)) {
       const dep = dependencyGraph.get(depId)
       if (dep) {
-        this.doCalculateEarliestAndGroupEndForTask(dep.successorId, groupId, dependencyGraph, taskTimings)
-        this.doCalculateEarliestAndGroupEndForTask(dep.predecessorId, groupId, dependencyGraph, taskTimings)
+        this.doCalculateEarliestAndGroupEndForTask(dep.successorId, groupId, dependencyGraph)
+        this.doCalculateEarliestAndGroupEndForTask(dep.predecessorId, groupId, dependencyGraph)
       }
     }
 
@@ -194,8 +205,7 @@ class DependencyTimeTree {
   private doCalculateEarliestAndGroupEndForTask(
     taskId: TaskId,
     groupId: TaskId,
-    dependencyGraph: DependencyGraph,
-    taskTimings: ReadonlyMap<TaskId, ITimeRange>
+    dependencyGraph: DependencyGraph
   ): ITimeRange | null {
     postOrderTraversal(
       taskId,
@@ -203,7 +213,7 @@ class DependencyTimeTree {
       (id) => dependencyGraph.getPredecessorIds(id),
       (id) => {
         const predecessors = dependencyGraph.getPredecessors(id)
-        const timing = taskTimings.get(id)!
+        const timing = this._taskStore.getTaskDates(id)!
         const constrainedStart = ConstraintResolver.calculateEarliestStart(
           predecessors,
           this._earliest.get(groupId) ?? new Map(),
@@ -225,24 +235,16 @@ class DependencyTimeTree {
     return this._earliest.get(groupId)?.get(taskId) ?? null
   }
 
-  calculateLatest(
-    taskId: TaskId,
-    dependencyGraph: DependencyGraph,
-    taskTimings: ReadonlyMap<TaskId, ITimeRange>
-  ): ITimeRange | null {
+  calculateLatest(taskId: TaskId, dependencyGraph: DependencyGraph): ITimeRange | null {
     const groupId = dependencyGraph.getTaskGroupId(taskId)
     const dates = this._latest.get(groupId)?.get(taskId) ?? null
     if (dates) {
       return dates
     }
-    return this.doCalculateLatest(taskId, dependencyGraph, taskTimings)
+    return this.doCalculateLatest(taskId, dependencyGraph)
   }
 
-  private doCalculateLatest(
-    taskId: TaskId,
-    dependencyGraph: DependencyGraph,
-    taskTimings: ReadonlyMap<TaskId, ITimeRange>
-  ): ITimeRange | null {
+  private doCalculateLatest(taskId: TaskId, dependencyGraph: DependencyGraph): ITimeRange | null {
     const groupId = dependencyGraph.getTaskGroupId(taskId)
 
     postOrderTraversal(
@@ -251,14 +253,14 @@ class DependencyTimeTree {
       (id) => dependencyGraph.getSuccessorIds(id),
       (id) => {
         const successors = dependencyGraph.getSuccessors(id)
-        const timing = taskTimings.get(id)!
+        const timing = this._taskStore.getTaskDates(id)!
         const constrainedFinish = ConstraintResolver.calculateLatestFinish(
           successors,
           this._latest.get(groupId) ?? new Map(),
           duration(timing)
         )
 
-        const componentEnd = groupId ? this.calculateGroupEnd(groupId, dependencyGraph, taskTimings) : null
+        const componentEnd = groupId !== null ? this.calculateGroupEnd(groupId, dependencyGraph) : null
 
         if (componentEnd) {
           const lf = constrainedFinish
@@ -284,10 +286,9 @@ class DependencyTimeTree {
   private calculateGroupEnd(
     groupId: TaskId,
     dependencyGraph: DependencyGraph,
-    taskTimings: ReadonlyMap<TaskId, ITimeRange>
   ): Date {
     if (!this._groupEnds.has(groupId)) {
-      this.doCalculateEarliestAndGroupEnds(groupId, dependencyGraph, taskTimings)
+      this.doCalculateEarliestAndGroupEnds(groupId, dependencyGraph)
     }
     return this._groupEnds.get(groupId)!
   }

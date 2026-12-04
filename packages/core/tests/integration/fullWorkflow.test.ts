@@ -7,8 +7,8 @@ import type { ICriticalPathResult } from '@/index.ts'
 import { createGantt, CriticalPathAnalyzer, DependencyGraph, TaskStore } from '@/index.ts'
 
 function computeCriticalPath(taskStore: TaskStore, dependencyGraph: DependencyGraph): ICriticalPathResult {
-  const analyzer = new CriticalPathAnalyzer({ enabled: true, slackThreshold: 0 })
-  return analyzer.analyze(taskStore.getTimings(), dependencyGraph, allTaskIds(taskStore))
+  const analyzer = new CriticalPathAnalyzer(taskStore, { enabled: true, slackThreshold: 0 })
+  return analyzer.analyze(dependencyGraph, allTaskIds(taskStore))
 }
 
 describe('Integration: Full Workflow', () => {
@@ -350,10 +350,10 @@ describe('Integration: Critical Path with Simple FS Chains', () => {
     assert.ok(criticalPath, 'Critical path should be calculated')
 
     // All tasks should be on critical path
-    assert.equal(criticalPath.criticalPath.length, 3, 'All 3 tasks should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('a'), 'A should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('b'), 'B should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('c'), 'C should be on critical path')
+    assert.equal(criticalPath.criticalPath.size, 3, 'All 3 tasks should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('a'), 'A should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('b'), 'B should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('c'), 'C should be on critical path')
 
     // All tasks should have zero slack
     assert.equal(criticalPath.taskSlack.get('a'), 0, 'A should have zero slack')
@@ -408,11 +408,11 @@ describe('Integration: Critical Path with Simple FS Chains', () => {
     assert.ok(criticalPath, 'Critical path should be calculated')
 
     // All 4 tasks should be on critical path
-    assert.equal(criticalPath.criticalPath.length, 4, 'All 4 tasks should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('a'), 'A should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('b'), 'B should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('c'), 'C should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('d'), 'D should be on critical path')
+    assert.equal(criticalPath.criticalPath.size, 4, 'All 4 tasks should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('a'), 'A should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('b'), 'B should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('c'), 'C should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('d'), 'D should be on critical path')
 
     // All tasks should have zero slack
     assert.equal(criticalPath.taskSlack.get('a'), 0, 'A should have zero slack')
@@ -474,12 +474,12 @@ describe('Integration: Critical Path with Simple FS Chains', () => {
     assert.ok(criticalPath, 'Critical path should be calculated')
 
     // A, B, C should be on critical path
-    assert.ok(criticalPath.criticalPath.includes('a'), 'A should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('b'), 'B should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('c'), 'C should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('a'), 'A should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('b'), 'B should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('c'), 'C should be on critical path')
 
     // D should NOT be on critical path
-    assert.ok(!criticalPath.criticalPath.includes('d'), 'D should NOT be on critical path')
+    assert.ok(!criticalPath.criticalPath.has('d'), 'D should NOT be on critical path')
 
     // A, B, C should have zero slack
     assert.equal(criticalPath.taskSlack.get('a'), 0, 'A should have zero slack')
@@ -551,8 +551,8 @@ describe('Integration: Critical Path with Nested Hierarchies', () => {
     assert.ok(criticalPath, 'Critical path should be calculated')
 
     // A and C should be on critical path (they form a connected component)
-    assert.ok(criticalPath.criticalPath.includes('a'), 'Task A should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('c'), 'Task C should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('a'), 'Task A should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('c'), 'Task C should be on critical path')
 
     // A and C should have zero slack within their component
     assert.equal(criticalPath.taskSlack.get('a'), 0, 'Task A should have zero slack')
@@ -626,14 +626,14 @@ describe('Integration: Critical Path with Nested Hierarchies', () => {
     // Within each component, all tasks are critical
 
     // Component 1: A -> C (both critical within their component)
-    assert.ok(criticalPath.criticalPath.includes('a'), 'Task A should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('c'), 'Task C should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('a'), 'Task A should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('c'), 'Task C should be on critical path')
     assert.equal(criticalPath.taskSlack.get('a'), 0, 'Task A should have zero slack')
     assert.equal(criticalPath.taskSlack.get('c'), 0, 'Task C should have zero slack')
 
     // Component 2: B -> D (both critical within their component)
-    assert.ok(criticalPath.criticalPath.includes('b'), 'Task B should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('d'), 'Task D should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('b'), 'Task B should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('d'), 'Task D should be on critical path')
     assert.equal(criticalPath.taskSlack.get('b'), 0, 'Task B should have zero slack')
     assert.equal(criticalPath.taskSlack.get('d'), 0, 'Task D should have zero slack')
   })
@@ -684,9 +684,9 @@ describe('Integration: Critical Path with Nested Hierarchies', () => {
     assert.ok(criticalPath, 'Critical path should be calculated')
 
     // All leaf tasks should be on critical path (linear chain)
-    assert.ok(criticalPath.criticalPath.includes('a'), 'Task A should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('b'), 'Task B should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('c'), 'Task C should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('a'), 'Task A should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('b'), 'Task B should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('c'), 'Task C should be on critical path')
 
     // All leaf tasks should have zero slack
     assert.equal(criticalPath.taskSlack.get('a'), 0, 'Task A should have zero slack')
@@ -732,7 +732,7 @@ describe('Integration: Critical Path with Nested Hierarchies', () => {
 
     // A determines project end, so A must be critical
     assert.equal(criticalPath.taskSlack.get('a'), 0, 'Task A should have zero slack (critical)')
-    assert.ok(criticalPath.criticalPath.includes('a'), 'Task A should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('a'), 'Task A should be on critical path')
 
     // B has slack (can slide without affecting project end)
     const bSlack = criticalPath.taskSlack.get('b')
@@ -815,10 +815,10 @@ describe('Integration: Critical Path with Nested Hierarchies', () => {
     assert.ok(criticalPath, 'Critical path should be calculated')
 
     // Critical path: Research -> Mockups -> Backend -> Testing
-    assert.ok(criticalPath.criticalPath.includes('research'), 'Research should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('mockups'), 'Mockups should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('backend'), 'Backend should be on critical path')
-    assert.ok(criticalPath.criticalPath.includes('testing'), 'Testing should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('research'), 'Research should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('mockups'), 'Mockups should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('backend'), 'Backend should be on critical path')
+    assert.ok(criticalPath.criticalPath.has('testing'), 'Testing should be on critical path')
 
     // Frontend has slack (SS from mockups, shorter than backend path)
     const frontendSlack = criticalPath.taskSlack.get('frontend')

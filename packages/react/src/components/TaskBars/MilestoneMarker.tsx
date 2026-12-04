@@ -44,7 +44,7 @@ export const MilestoneMarker = memo(function MilestoneMarker({
   onTargetLeave,
 }: MilestoneMarkerProps) {
   const classNames = [styles.bar, styles.milestone, CONNECTOR_ANCHOR_CLASS]
-  if (task.isCritical) classNames.push(styles.critical)
+  if (task.isCritical && task.isTerminal) classNames.push(styles.critical)
   if (isSelected) classNames.push(styles.selected)
   if (isDragging) classNames.push(styles.dragging)
   if (isConnectionTarget) classNames.push(styles.connectionTarget)
