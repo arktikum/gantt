@@ -4,6 +4,9 @@
   "description": "Core engine for Gantt Charts — a virtualized Gantt chart library.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "url": "https://github.com/arktikum/gantt"
+  },
   "scripts": {
     "dev:pckg": "NODE_ENV=development vite build",
     "build": "nx build:pckg @arktikum/gantt-core",
