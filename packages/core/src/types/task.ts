@@ -88,8 +88,8 @@ export interface ITaskComputed {
   readonly isVisible: boolean // false if ancestor is collapsed
   readonly isCollapsed: boolean
   readonly isCritical: boolean
+  readonly isRelaxedCritical: boolean
   readonly isDelayed: boolean
-  readonly isTerminal: boolean
   readonly layout: ITaskLayout
 }
 

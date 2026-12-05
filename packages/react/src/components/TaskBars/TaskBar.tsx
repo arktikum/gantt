@@ -43,7 +43,7 @@ export const TaskBar = memo(function TaskBar({
   onTargetLeave,
 }: TaskBarProps) {
   const classNames = [styles.bar, styles.taskBar, CONNECTOR_ANCHOR_CLASS]
-  if (task.isCritical && task.isTerminal) classNames.push(styles.critical)
+  if (task.isRelaxedCritical) classNames.push(styles.critical)
   if (isSelected) classNames.push(styles.selected)
   if (isDragging) classNames.push(styles.dragging)
   if (isConnectionTarget) classNames.push(styles.connectionTarget)

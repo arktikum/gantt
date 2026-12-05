@@ -37,10 +37,10 @@ import { LayoutEngine } from '@/layout/LayoutEngine.ts'
 import { VirtualizationController } from '@/layout/VirtualizationController.ts'
 
 export class GanttController {
-  private taskStore: TaskStore
-  private dependencyGraph: DependencyGraph
+  private readonly taskStore: TaskStore
+  private readonly dependencyGraph: DependencyGraph
 
-  private timeline: TimelineCalculator
+  private readonly timeline: TimelineCalculator
   private criticalPathAnalyzer: CriticalPathAnalyzer
 
   private layoutEngine: LayoutEngine
@@ -280,9 +280,7 @@ export class GanttController {
         const dates = this.taskStore.getTaskDates(id)!
         const rowIndex = this.taskStore.getIndex(id)
         const isCritical = criticalTasks.has(id)
-        const isTerminal = isCritical && this.dependencyGraph.getSuccessors(id).length === 0
-        const parentSummary = isTerminal ? this.taskStore.getParentSummary(id) : undefined
-        const parentSummaryDates = parentSummary != null ? this.taskStore.getTaskDates(parentSummary) : undefined
+        const isTerminal = isCritical && this.isCriticalTerminalTask(task.id, criticalPath)
 
         return {
           id,
@@ -293,12 +291,25 @@ export class GanttController {
           rowIndex,
           isVisible: this.taskStore.isVisible(id),
           isCollapsed: this.taskStore.isCollapsed(id),
-          isCritical: criticalTasks.has(id),
+          isCritical: isCritical,
+          isRelaxedCritical: isCritical && (!isTerminal || this.isLastTaskInProject(task.id)),
           isDelayed: delayedTasks.has(id),
-          isTerminal: isTerminal && (parentSummaryDates?.endDate.getTime() ?? 0) <= dates.endDate.getTime(),
           layout: this.layoutEngine.computeTaskLayout(task, rowIndex, dates),
         }
       })
+  }
+
+  private isCriticalTerminalTask(taskId: TaskId, criticalPath: ICriticalPathResult | null): boolean {
+    const groupId = this.dependencyGraph.getTaskGroupId(taskId) ?? taskId
+    const groupCriticalPath = criticalPath?.criticalPathByGroup?.get(groupId) ?? new Set<TaskId>()
+    return this.dependencyGraph.getSuccessors(taskId).length === 0 && groupCriticalPath.size === 1
+  }
+
+  private isLastTaskInProject(taskId: TaskId): boolean {
+    const taskDates = this.taskStore.getTaskDates(taskId)
+    const parentSummary = this.taskStore.getParentSummary(taskId)
+    const parentSummaryDates = parentSummary != null ? this.taskStore.getTaskDates(parentSummary) : undefined
+    return (parentSummaryDates?.endDate.getTime() ?? 0) <= (taskDates?.endDate.getTime() ?? 0)
   }
 
   private recalculateVisibleDependencies(): void {

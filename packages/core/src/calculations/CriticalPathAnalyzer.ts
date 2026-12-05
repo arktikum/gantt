@@ -20,6 +20,8 @@ export interface ICriticalPathResult {
    */
   readonly criticalPath: ReadonlySet<TaskId>
 
+  readonly criticalPathByGroup: ReadonlyMap<TaskId, ReadonlySet<TaskId>>
+
   readonly delayed: ReadonlySet<TaskId>
 
   /**
@@ -58,8 +60,9 @@ export class CriticalPathAnalyzer {
     const earliest = this.forwardPass(dependencyGraph, taskIds)
     const latest = this.backwardPass(dependencyGraph, taskIds)
 
-    const taskSlack = new Map<TaskId, number>()
     const criticalPath = new Set<TaskId>()
+    const criticalPathByGroup = new Map<TaskId, Set<TaskId>>()
+    const taskSlack = new Map<TaskId, number>()
     const delayed = new Set<TaskId>()
 
     for (const taskId of taskIds) {
@@ -67,6 +70,7 @@ export class CriticalPathAnalyzer {
       const ls = latest.get(taskId)?.startDate
 
       if (es && ls) {
+        const groupId = dependencyGraph.getTaskGroupId(taskId) ?? taskId
         const slack = ls.getTime() - es.getTime()
         const taskStart = this.taskStore.getTaskDates(taskId)?.startDate ?? es
 
@@ -74,6 +78,7 @@ export class CriticalPathAnalyzer {
 
         if (slack <= this.config.slackThreshold) {
           criticalPath.add(taskId)
+          criticalPathByGroup.set(groupId, (criticalPathByGroup.get(groupId) ?? new Set<TaskId>()).add(taskId))
         }
 
         if (taskStart.getTime() < es.getTime()) {
@@ -84,6 +89,7 @@ export class CriticalPathAnalyzer {
 
     return {
       criticalPath,
+      criticalPathByGroup,
       delayed,
       taskSlack,
       earliest,
@@ -144,6 +150,7 @@ export class CriticalPathAnalyzer {
   private emptyResult(): ICriticalPathResult {
     return {
       criticalPath: new Set(),
+      criticalPathByGroup: new Map(),
       delayed: new Set(),
       taskSlack: new Map(),
       earliest: new Map(),
