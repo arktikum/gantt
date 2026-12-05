@@ -18,6 +18,7 @@ export function useLayout(): IVirtualizedResult {
     const unsub4 = controller.on('tasks:removed', forceUpdate)
     const unsub5 = controller.on('tasks:updated', forceUpdate)
     const unsub6 = controller.on('timeline:changed', forceUpdate)
+    const unsub7 = controller.on('tasks:moved', forceUpdate)
     return () => {
       unsub1()
       unsub2()
@@ -25,6 +26,7 @@ export function useLayout(): IVirtualizedResult {
       unsub4()
       unsub5()
       unsub6()
+      unsub7()
     }
   }, [controller])
 

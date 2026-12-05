@@ -38,11 +38,21 @@ export class TaskStore {
   private collapsedIds = new Set<TaskId>()
 
   add(input: ITaskInput): Task {
-    return this.insert(input)
+    return this.insertAfter(input)
   }
 
-  insertAfter(input: ITaskInput, afterId: TaskId): Task {
-    return this.insert(input, afterId)
+  insertAfter(input: ITaskInput, afterId?: TaskId): Task {
+    const id = input.id ?? this.generateId()
+    invariant(!this.tasks.has(id), `Task with id "${id}" already exists`)
+    const task = this.createTask(id, input)
+    return this.insertTaskAfter(task, afterId)
+  }
+
+  insertBefore(input: ITaskInput, beforeId?: TaskId): Task {
+    const id = input.id ?? this.generateId()
+    invariant(!this.tasks.has(id), `Task with id "${id}" already exists`)
+    const task = this.createTask(id, input)
+    return this.insertTaskBefore(task, beforeId)
   }
 
   addMany(inputs: readonly ITaskInput[]): readonly Task[] {
@@ -103,6 +113,39 @@ export class TaskStore {
     return removed
   }
 
+  moveTask(taskId: TaskId, parentId: TaskId | null, beforeId: TaskId | null): boolean {
+    const task = this.tasks.get(taskId)
+    if (!task) return false
+
+    if (parentId === taskId) return false
+    if (parentId !== null && !this.tasks.has(parentId)) return false
+    if (parentId !== null && this.tasks.subtree(taskId).includes(parentId)) return false
+    if (beforeId !== null && (beforeId === taskId || this.tasks.get(beforeId)?.parentId !== parentId)) return false
+
+    const subtreeIds = this.tasks.subtree(taskId)
+    const tasks = subtreeIds.map((id) => this.tasks.get(id)!)
+    const collapsed = subtreeIds.filter((id) => this.collapsedIds.has(id))
+
+    this.remove(taskId)
+
+    for (const id of collapsed) {
+      this.collapsedIds.add(id)
+    }
+
+    const rootTask = { ...tasks[0]!, parentId }
+    if (beforeId !== null) {
+      this.insertTaskBefore(rootTask, beforeId)
+    } else {
+      this.insertTaskAfter(rootTask)
+    }
+
+    for (const task of tasks.slice(1)) {
+      this.insertTaskAfter(task)
+    }
+
+    return true
+  }
+
   has(id: TaskId): boolean {
     return this.tasks.has(id)
   }
@@ -124,6 +167,10 @@ export class TaskStore {
 
   getChildren(taskId: TaskId): readonly TaskId[] {
     return this.tasks.getChildren(taskId)
+  }
+
+  getSiblings(taskId: TaskId): readonly TaskId[] {
+    return this.tasks.getSiblings(taskId)
   }
 
   getLevel(taskId: TaskId): number {
@@ -158,7 +205,7 @@ export class TaskStore {
     const parentIds = this.ancestors(taskId)
     for (const parentId of parentIds) {
       const parent = this.tasks.get(parentId)
-      if (parent != null && parent.type === "summary") {
+      if (parent != null && parent.type === 'summary') {
         return parentId
       }
     }
@@ -223,15 +270,17 @@ export class TaskStore {
     return this.flatList.has(taskId)
   }
 
-  private insert(input: ITaskInput, afterId?: TaskId): Task {
-    const id = input.id ?? this.generateId()
-    invariant(!this.tasks.has(id), `Task with id "${id}" already exists`)
-
-    const task = this.createTask(id, input)
-    const relativeId = afterId === undefined ? this.tasks.add(task) : this.tasks.addAfter(task, afterId)
-    this.showTask(task, relativeId)
+  private insertTaskAfter(task: Task, relativeId?: TaskId): Task {
+    const anchor = relativeId === undefined ? this.tasks.add(task) : this.tasks.addAfter(task, relativeId)
+    this.showTask(task, anchor)
     this.updateDates(task)
+    return task
+  }
 
+  private insertTaskBefore(task: Task, relativeId?: TaskId): Task {
+    const anchor = relativeId === undefined ? this.tasks.add(task) : this.tasks.addBefore(task, relativeId)
+    this.showTask(task, anchor)
+    this.updateDates(task)
     return task
   }
 
@@ -245,7 +294,12 @@ export class TaskStore {
       anchor = this.tasks.get(anchor)?.parentId ?? null
     }
 
-    this.flatList.addAfter(anchor ?? undefined, task.id)
+    if (anchor === null) {
+      // No visible predecessor: insert at the very beginning.
+      this.flatList.addAt(0, task.id)
+    } else {
+      this.flatList.addAfter(anchor, task.id)
+    }
   }
 
   private isHidden(taskId: TaskId): boolean {

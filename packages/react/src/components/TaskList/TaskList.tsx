@@ -1,9 +1,10 @@
 import type { TaskId } from '@arktikum/gantt-core'
 import type { ReactNode, UIEvent } from 'react'
 
-import { Fragment, useCallback, useLayoutEffect, useRef } from 'react'
+import { Fragment, useCallback, useLayoutEffect, useRef, useState } from 'react'
 
 import { useGantt, useLayout, useSelection, useTaskCreation, useTaskEditing, useViewport } from '@/hooks/index.ts'
+import { useTaskStore } from '@/hooks/useGantt.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
 import type { TaskListRowProps } from './TaskListRow.tsx'
@@ -20,6 +21,7 @@ export interface TaskListProps {
 
 export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }: TaskListProps) {
   const controller = useGantt()
+  const taskStore = useTaskStore()
   const layout = useLayout()
   const visibleTasks = useVisibleTasks()
   const { viewport, setViewport } = useViewport()
@@ -27,6 +29,8 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
   const { createTaskAtToday } = useTaskCreation()
   const scrollRef = useRef<HTMLDivElement>(null)
+  const [draggedId, setDraggedId] = useState<TaskId | null>(null)
+  const [dropTarget, setDropTarget] = useState<{ taskId: TaskId; position: 'before' | 'after' } | null>(null)
   const isSyncingRef = useRef(false)
   const rafRef = useRef(0)
 
@@ -86,6 +90,62 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
     [controller]
   )
 
+  const handleDragStart = useCallback((taskId: TaskId, e: React.DragEvent<HTMLDivElement>) => {
+    e.dataTransfer.effectAllowed = 'move'
+    e.dataTransfer.setData('text/plain', String(taskId))
+    setDraggedId(taskId)
+  }, [])
+
+  const handleDragOver = useCallback(
+    (taskId: TaskId, e: React.DragEvent<HTMLDivElement>) => {
+      if (draggedId === null || draggedId === taskId) return
+      // Don't allow dropping into the dragged task's own subtree.
+      if (taskStore.ancestors(taskId).includes(draggedId)) return
+
+      e.preventDefault()
+      e.dataTransfer.dropEffect = 'move'
+
+      const rect = e.currentTarget.getBoundingClientRect()
+      const position: 'before' | 'after' = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after'
+      setDropTarget({ taskId, position })
+    },
+    [draggedId, taskStore]
+  )
+
+  const handleDrop = useCallback(
+    (targetId: TaskId, e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault()
+      e.stopPropagation()
+
+      if (draggedId === null || draggedId === targetId) return
+      if (taskStore.ancestors(targetId).includes(draggedId)) return
+
+      const targetTask = taskStore.get(targetId)
+      if (!targetTask) return
+
+      const position = dropTarget?.taskId === targetId ? dropTarget.position : 'before'
+      const parentId = targetTask.parentId
+      let beforeId: TaskId | null = targetId
+
+      if (position === 'after') {
+        const siblings = taskStore.getSiblings(targetId)
+        const index = siblings.indexOf(targetId)
+        beforeId = index >= 0 && index < siblings.length - 1 ? siblings[index + 1]! : null
+      }
+
+      controller.moveTask(draggedId, parentId, beforeId)
+
+      setDraggedId(null)
+      setDropTarget(null)
+    },
+    [draggedId, dropTarget, taskStore, controller]
+  )
+
+  const handleDragEnd = useCallback(() => {
+    setDraggedId(null)
+    setDropTarget(null)
+  }, [])
+
   const handleCommitEdit = useCallback(
     (taskId: TaskId, name: string) => {
       commitEdit(taskId, name)
@@ -99,6 +159,15 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
     },
     [stopEditing]
   )
+
+  const indicatorY = dropTarget
+    ? (() => {
+        const target = visibleTasks.find((row) => row.id === dropTarget.taskId)
+        if (!target) return null
+        const top = target.layout.y - viewport.y * layout.scaleY
+        return dropTarget.position === 'before' ? top : top + controller.getRowHeight()
+      })()
+    : null
 
   return (
     <div className={`${styles.taskList} ${className ?? ''}`}>
@@ -151,6 +220,11 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
               onToggleCollapse: handleToggleCollapse,
               onCommitEdit: handleCommitEdit,
               onCancelEdit: handleCancelEdit,
+              draggable: editingTaskId !== row.id,
+              onDragStart: handleDragStart,
+              onDragOver: handleDragOver,
+              onDrop: handleDrop,
+              onDragEnd: handleDragEnd,
             }
             return renderRow ? (
               <Fragment key={row.id}>{renderRow(rowProps)}</Fragment>
@@ -161,6 +235,12 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
               />
             )
           })}
+          {dropTarget && indicatorY !== null && (
+            <div
+              className={styles.dropIndicator}
+              style={{ top: indicatorY }}
+            />
+          )}
         </div>
       </div>
     </div>

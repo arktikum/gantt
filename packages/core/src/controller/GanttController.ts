@@ -184,6 +184,15 @@ export class GanttController {
     return removed
   }
 
+  moveTask(taskId: TaskId, parentId: TaskId | null, beforeId: TaskId | null): boolean {
+    const moved = this.taskStore.moveTask(taskId, parentId, beforeId)
+    if (moved) {
+      this.recalculate()
+      this.events.emit('tasks:moved', { taskId })
+    }
+    return moved
+  }
+
   addDependency(input: IDependencyInput): IDependency {
     const dep = this.dependencyGraph.add(input)
     this.invalidateDependencyCache(dep)

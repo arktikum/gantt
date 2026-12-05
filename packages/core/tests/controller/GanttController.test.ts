@@ -79,6 +79,49 @@ describe('GanttController', () => {
       assert.ok(computed)
       assert.equal(computed.task.name, 'Task')
     })
+
+    test('should move a task within its siblings', () => {
+      gantt.addTasks([
+        { id: 'a', name: 'A', startDate: new Date(), endDate: new Date() },
+        { id: 'b', name: 'B', startDate: new Date(), endDate: new Date() },
+        { id: 'c', name: 'C', startDate: new Date(), endDate: new Date() },
+      ])
+
+      assert.equal(gantt.moveTask('a', null, 'c'), true)
+      assert.deepEqual(gantt.visibleTasks.map((task) => task.id), ['b', 'a', 'c'])
+    })
+
+    test('should move a task to the start of its siblings', () => {
+      gantt.addTasks([
+        { id: 'a', name: 'A', startDate: new Date(), endDate: new Date() },
+        { id: 'b', name: 'B', startDate: new Date(), endDate: new Date() },
+        { id: 'c', name: 'C', startDate: new Date(), endDate: new Date() },
+      ])
+
+      assert.equal(gantt.moveTask('c', null, 'a'), true)
+      assert.deepEqual(gantt.visibleTasks.map((task) => task.id), ['c', 'a', 'b'])
+    })
+
+    test('should reparent a task', () => {
+      gantt.addTasks([
+        { id: 'p', name: 'Parent', type: 'summary' },
+        { id: 'a', name: 'A', startDate: new Date(), endDate: new Date() },
+        { id: 'b', name: 'B', startDate: new Date(), endDate: new Date() },
+      ])
+
+      assert.equal(gantt.moveTask('a', 'p', null), true)
+      assert.equal(gantt.visibleTasks.find((task) => task.id === 'a')?.task.parentId, 'p')
+      assert.deepEqual(gantt.visibleTasks.map((task) => task.id), ['p', 'a', 'b'])
+    })
+
+    test('should reject moving a task into its own subtree', () => {
+      gantt.addTasks([
+        { id: 'p', name: 'Parent', type: 'summary' },
+        { id: 'a', name: 'A', startDate: new Date(), endDate: new Date(), parentId: 'p' },
+      ])
+
+      assert.equal(gantt.moveTask('p', 'a', null), false)
+    })
   })
 
   describe('dependency operations', () => {

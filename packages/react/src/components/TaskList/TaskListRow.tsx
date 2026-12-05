@@ -1,6 +1,6 @@
 import type { TaskId } from '@arktikum/gantt-core'
-import { Task } from '@arktikum/gantt-core'
 
+import { Task } from '@arktikum/gantt-core'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 
 import styles from './TaskListRow.module.css'
@@ -17,6 +17,11 @@ export interface TaskListRowProps {
   onToggleCollapse: (taskId: TaskId, e: React.MouseEvent) => void
   onCommitEdit: (taskId: TaskId, name: string) => void
   onCancelEdit: (taskId: TaskId) => void
+  draggable?: boolean
+  onDragStart?: (taskId: TaskId, e: React.DragEvent<HTMLDivElement>) => void
+  onDragOver?: (taskId: TaskId, e: React.DragEvent<HTMLDivElement>) => void
+  onDrop?: (taskId: TaskId, e: React.DragEvent<HTMLDivElement>) => void
+  onDragEnd?: () => void
 }
 
 export const TaskListRow = memo(function TaskListRow({
@@ -31,6 +36,11 @@ export const TaskListRow = memo(function TaskListRow({
   onToggleCollapse,
   onCommitEdit,
   onCancelEdit,
+  draggable,
+  onDragStart,
+  onDragOver,
+  onDrop,
+  onDragEnd,
 }: TaskListRowProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [editValue, setEditValue] = useState(task.name)
@@ -86,6 +96,11 @@ export const TaskListRow = memo(function TaskListRow({
         right: 0,
         paddingLeft: 8 + level * 20,
       }}
+      draggable={draggable === true && !isEditing}
+      onDragStart={(e) => onDragStart?.(task.id, e)}
+      onDragOver={(e) => onDragOver?.(task.id, e)}
+      onDrop={(e) => onDrop?.(task.id, e)}
+      onDragEnd={onDragEnd}
       onClick={(e) => onClick(task.id, e)}
     >
       <button

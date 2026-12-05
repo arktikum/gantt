@@ -21,6 +21,9 @@ export interface IGanttEventMap {
   'tasks:removed': {
     readonly taskIds: readonly TaskId[]
   }
+  'tasks:moved': {
+    readonly taskId: TaskId
+  }
   'dependencies:added': {
     readonly dependencies: readonly IDependency[]
   }
