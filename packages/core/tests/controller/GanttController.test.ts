@@ -152,6 +152,31 @@ describe('GanttController', () => {
       }
     })
 
+    test('should leave arrowhead clearance when predecessor ends right of successor (FS overlap)', () => {
+      // 'a' finishes (2024-01-10) to the right of where 'b' starts (2024-01-05),
+      // so the path must route around to enter 'b' from the left.
+      gantt.addTask({ id: 'a', name: 'A', startDate: new Date('2024-01-01'), endDate: new Date('2024-01-10') })
+      gantt.addTask({ id: 'b', name: 'B', startDate: new Date('2024-01-05'), endDate: new Date('2024-01-08') })
+      gantt.addDependency({ predecessorId: 'a', successorId: 'b', type: 'FS' })
+
+      gantt.setViewport({ x: 0, y: 0, width: 2000, height: 600 })
+
+      const path = gantt.visibleDependencies[0]
+      assert.ok(path)
+
+      const points = path.points
+      const last = points[points.length - 1]!
+      const corner = points[points.length - 2]!
+
+      // The final run into the successor must be horizontal and long enough
+      // that the arrowhead does not overlap the corner where the line turns.
+      assert.equal(last.y, corner.y, 'final approach should be horizontal')
+      assert.ok(
+        last.x - corner.x >= 20,
+        `final approach should clear the arrowhead, got ${last.x - corner.x}px`
+      )
+    })
+
     test('should drop dependencies whose endpoint is collapsed away', () => {
       gantt.addTask({ id: 'summary', name: 'Summary', type: 'summary' })
       gantt.addTask({ id: 'child', name: 'Child', parentId: 'summary' })
