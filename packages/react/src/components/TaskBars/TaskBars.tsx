@@ -41,7 +41,7 @@ export function TaskBars({
   const visibleTasks = useVisibleTasks()
   const layout = useLayout()
   const { viewport } = useViewport()
-  const { selectTask, selectedTaskIds } = useSelection()
+  const { selectTask, selectedTaskIds, clearSelection } = useSelection()
   const { dragState, startDrag } = useDrag(onTaskDragEnd)
   const connectionDrag = useConnectionDragContext()
   const { createTaskAtPosition } = useTaskCreation()
@@ -64,6 +64,15 @@ export function TaskBars({
       controller.startEditing(taskId)
     },
     [onTaskDoubleClick, controller]
+  )
+
+  const handleContainerClick = useCallback(
+    (e: React.MouseEvent) => {
+      if (e.target === containerRef.current) {
+        clearSelection()
+      }
+    },
+    [clearSelection]
   )
 
   const handleContainerDoubleClick = useCallback(
@@ -102,6 +111,7 @@ export function TaskBars({
     <div
       ref={containerRef}
       className={`${styles.taskBars} ${className ?? ''}`}
+      onClick={handleContainerClick}
       onDoubleClick={handleContainerDoubleClick}
     >
       {visibleTasks.map((visibleTask) => {

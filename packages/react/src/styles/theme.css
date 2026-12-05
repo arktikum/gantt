@@ -8,15 +8,19 @@
 
   /* Task bars */
   --gantt-bar-bg: #6366f1;
+  --gantt-bar-bg-muted: #c8c9de;
   --gantt-bar-progress: #4f46e5;
+  --gantt-bar-progress-muted: #acaac0;
   --gantt-bar-summary: #9ca3af;
   --gantt-bar-milestone: #f59e0b;
   --gantt-bar-critical: #ef4444;
+  --gantt-bar-critical-muted: #e1bebe;
   --gantt-bar-label: #ffffff;
 
   /* Dependencies */
   --gantt-dependency-color: #c0c0c8;
   --gantt-dependency-critical: #ef4444;
+  --gantt-dependency-critical-muted: #e1bebe;
 
   /* Connection drag */
   --gantt-connector-color: var(--gantt-selection-border);

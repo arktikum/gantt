@@ -10,9 +10,13 @@
   stroke-width: 1.5;
 }
 
+:global(.has-selected-task) .path.critical {
+  stroke: var(--gantt-dependency-critical-muted);
+}
+
 .path.selected {
   stroke: var(--gantt-selection-border);
-  stroke-width: 2.5;
+  stroke-width: 1.5;
 }
 
 .hitArea {

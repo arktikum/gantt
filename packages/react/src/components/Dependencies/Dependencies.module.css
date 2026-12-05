@@ -26,6 +26,10 @@
   fill: var(--gantt-dependency-critical);
 }
 
+:global(.has-selected-task) .arrowHead.critical {
+  fill: var(--gantt-dependency-critical-muted);
+}
+
 .arrowHeadSelected {
   fill: var(--gantt-selection-border);
 }

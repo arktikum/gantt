@@ -23,6 +23,11 @@
 
 .milestone.critical::before {
   background: var(--gantt-bar-critical);
+  transition: background-color .15s ease;
+}
+
+:global(.has-selected-task) .milestone:not(.selected).critical::before {
+  background: var(--gantt-bar-critical-muted);
 }
 
 .milestone.selected::before {

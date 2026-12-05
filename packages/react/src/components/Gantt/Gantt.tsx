@@ -21,6 +21,7 @@ import { TimelineHeader } from '@/components/TimelineHeader/index.ts'
 import { Toolbar } from '@/components/Toolbar/index.ts'
 import { CONNECTOR_CSS_VARS } from '@/connector.ts'
 import { ConnectionDragProvider, GanttProvider, useGanttContext } from '@/context/index.ts'
+import { useSelection } from '@/hooks/index.ts'
 
 import type { GanttChartProps } from './GanttChart.tsx'
 import type { GanttContainerProps } from './GanttContainer.tsx'
@@ -48,14 +49,23 @@ export function Gantt({ controller, taskStore, children, className, components, 
       components={components}
     >
       <ConnectionDragProvider onConnectionCreated={onConnectionCreated}>
-        <div
-          className={`evg-gantt ${styles.gantt} ${className ?? ''}`}
-          style={CONNECTOR_CSS_VARS}
-        >
-          {children}
-        </div>
+        <GanttRoot className={className}>{children}</GanttRoot>
       </ConnectionDragProvider>
     </GanttProvider>
+  )
+}
+
+function GanttRoot({ className, children }: { className?: string; children?: ReactNode }) {
+  const { selectedTaskIds } = useSelection()
+  const hasSelectedTask = selectedTaskIds.size > 0
+
+  return (
+    <div
+      className={`evg-gantt ${styles.gantt} ${hasSelectedTask ? 'has-selected-task' : ''} ${className ?? ''}`}
+      style={CONNECTOR_CSS_VARS}
+    >
+      {children}
+    </div>
   )
 }
 

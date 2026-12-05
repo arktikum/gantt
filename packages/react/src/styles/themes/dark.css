@@ -9,6 +9,7 @@
 
   /* Task bars */
   --gantt-bar-bg: #6366f1;
+  --gantt-bar-bg-critical: #6366f1;
   --gantt-bar-progress: #4f46e5;
   --gantt-bar-summary: #8b8b94;
   --gantt-bar-milestone: #fbbf24;
@@ -18,6 +19,7 @@
   /* Dependencies */
   --gantt-dependency-color: #6b6b75;
   --gantt-dependency-critical: #f87171;
+  --gantt-dependency-critical-muted: #4b4b52;
 
   /* Grid */
   --gantt-grid-line: #1c1c21;
