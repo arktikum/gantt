@@ -7,6 +7,7 @@ import { useGantt } from './useGantt.ts'
 export interface UseSelectionResult {
   selectedTaskIds: ReadonlySet<TaskId>
   selectTask: (taskId: TaskId, multiSelect?: boolean) => void
+  selectRange: (taskId: TaskId) => void
   deselectTask: (taskId: TaskId) => void
   clearSelection: () => void
 }
@@ -21,7 +22,7 @@ export function useSelection(): UseSelectionResult {
   const selectedRef = useRef<ReadonlySet<TaskId>>(new Set())
 
   useEffect(() => {
-    return controller.on('selection:changed', ({}) => {
+    return controller.on('selection:changed', () => {
       selectedRef.current = controller.getSelectedTaskIds()
       forceUpdate()
     })
@@ -51,6 +52,13 @@ export function useSelection(): UseSelectionResult {
     [controller]
   )
 
+  const selectRange = useCallback(
+    (taskId: TaskId) => {
+      controller.selectTaskRange(taskId)
+    },
+    [controller]
+  )
+
   const deselectTask = useCallback(
     (taskId: TaskId) => {
       controller.deselectTask(taskId)
@@ -65,6 +73,7 @@ export function useSelection(): UseSelectionResult {
   return {
     selectedTaskIds: controller.getSelectedTaskIds(),
     selectTask,
+    selectRange,
     deselectTask,
     clearSelection,
   }

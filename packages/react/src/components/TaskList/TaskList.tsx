@@ -23,7 +23,7 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
   const layout = useLayout()
   const visibleTasks = useVisibleTasks()
   const { viewport, setViewport } = useViewport()
-  const { selectTask, selectedTaskIds } = useSelection()
+  const { selectTask, selectRange, selectedTaskIds } = useSelection()
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
   const { createTaskAtToday } = useTaskCreation()
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -59,7 +59,11 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
 
   const handleRowClick = useCallback(
     (taskId: TaskId, e: React.MouseEvent) => {
-      selectTask(taskId, e.ctrlKey || e.metaKey)
+      if (e.shiftKey) {
+        selectRange(taskId)
+      } else {
+        selectTask(taskId, e.ctrlKey || e.metaKey)
+      }
       onTaskClick?.(taskId)
 
       const task = controller.visibleTasks.find((t) => t.id === taskId)
@@ -71,7 +75,7 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
         controller.scrollToTask(taskId)
       }
     },
-    [selectTask, onTaskClick, controller]
+    [selectTask, selectRange, onTaskClick, controller]
   )
 
   const handleToggleCollapse = useCallback(

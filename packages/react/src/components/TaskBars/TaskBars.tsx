@@ -41,7 +41,7 @@ export function TaskBars({
   const visibleTasks = useVisibleTasks()
   const layout = useLayout()
   const { viewport } = useViewport()
-  const { selectTask, selectedTaskIds, clearSelection } = useSelection()
+  const { selectTask, selectRange, selectedTaskIds, clearSelection } = useSelection()
   const { dragState, startDrag } = useDrag(onTaskDragEnd)
   const connectionDrag = useConnectionDragContext()
   const { createTaskAtPosition } = useTaskCreation()
@@ -52,10 +52,14 @@ export function TaskBars({
 
   const handleClick = useCallback(
     (taskId: TaskId, e: React.MouseEvent) => {
-      selectTask(taskId, e.ctrlKey || e.metaKey)
+      if (e.shiftKey) {
+        selectRange(taskId)
+      } else {
+        selectTask(taskId, e.ctrlKey || e.metaKey)
+      }
       onTaskClick?.(taskId)
     },
-    [selectTask, onTaskClick]
+    [selectTask, selectRange, onTaskClick]
   )
 
   const handleDoubleClick = useCallback(

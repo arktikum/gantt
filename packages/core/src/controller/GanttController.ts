@@ -52,6 +52,7 @@ export class GanttController {
   private _editingTaskId: TaskId | null = null
 
   private _selectedTaskIds = new Set<TaskId>()
+  private _selectionAnchor: TaskId | null = null
   private _visibleTasks: readonly ITaskComputed[] = []
   private _visibleDependencies: readonly IDependencyPath[] = []
 
@@ -169,6 +170,9 @@ export class GanttController {
     }
 
     const deselected = removed.filter((id) => this._selectedTaskIds.delete(id))
+    if (this._selectionAnchor !== null && removed.includes(this._selectionAnchor)) {
+      this._selectionAnchor = null
+    }
     if (deselected.length > 0) {
       this.events.emit('selection:changed', {})
     }
@@ -419,6 +423,37 @@ export class GanttController {
     }
 
     this._selectedTaskIds.add(taskId)
+    this._selectionAnchor = taskId
+    this.events.emit('selection:changed', {})
+  }
+
+  selectTaskRange(taskId: TaskId): void {
+    const anchor = this._selectionAnchor
+    if (anchor === null || anchor === taskId) {
+      this.selectTask(taskId)
+      return
+    }
+
+    const anchorIndex = this.taskStore.getIndex(anchor)
+    const targetIndex = this.taskStore.getIndex(taskId)
+
+    // Fall back to a single selection if either task is not in the visible list.
+    if (anchorIndex < 0 || targetIndex < 0) {
+      this.selectTask(taskId)
+      return
+    }
+
+    const from = Math.min(anchorIndex, targetIndex)
+    const to = Math.max(anchorIndex, targetIndex)
+
+    this._selectedTaskIds.clear()
+    for (let index = from; index <= to; index++) {
+      const id = this.taskStore.getAt(index)
+      if (id !== undefined) {
+        this._selectedTaskIds.add(id)
+      }
+    }
+
     this.events.emit('selection:changed', {})
   }
 
@@ -428,6 +463,11 @@ export class GanttController {
     }
 
     this._selectedTaskIds.delete(taskId)
+
+    if (this._selectionAnchor === taskId) {
+      this._selectionAnchor = null
+    }
+
     this.events.emit('selection:changed', {})
   }
 
@@ -437,6 +477,7 @@ export class GanttController {
     }
 
     this._selectedTaskIds.clear()
+    this._selectionAnchor = null
     this.events.emit('selection:changed', {})
   }
 

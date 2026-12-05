@@ -411,6 +411,45 @@ describe('GanttController', () => {
       assert.equal(gantt.getSelectedTaskIds().size, 2)
     })
 
+    test('should select a contiguous range from the anchor', () => {
+      gantt.addTasks([
+        { id: 't1', name: 'Task 1', startDate: new Date(), endDate: new Date() },
+        { id: 't2', name: 'Task 2', startDate: new Date(), endDate: new Date() },
+        { id: 't3', name: 'Task 3', startDate: new Date(), endDate: new Date() },
+        { id: 't4', name: 'Task 4', startDate: new Date(), endDate: new Date() },
+      ])
+
+      gantt.selectTask('t1')
+      gantt.selectTaskRange('t3')
+
+      assert.deepEqual(gantt.getSelectedTaskIds(), new Set(['t1', 't2', 't3']))
+    })
+
+    test('should select a range regardless of direction', () => {
+      gantt.addTasks([
+        { id: 't1', name: 'Task 1', startDate: new Date(), endDate: new Date() },
+        { id: 't2', name: 'Task 2', startDate: new Date(), endDate: new Date() },
+        { id: 't3', name: 'Task 3', startDate: new Date(), endDate: new Date() },
+        { id: 't4', name: 'Task 4', startDate: new Date(), endDate: new Date() },
+      ])
+
+      gantt.selectTask('t3')
+      gantt.selectTaskRange('t1')
+
+      assert.deepEqual(gantt.getSelectedTaskIds(), new Set(['t1', 't2', 't3']))
+    })
+
+    test('should fall back to single selection without an anchor', () => {
+      gantt.addTasks([
+        { id: 't1', name: 'Task 1', startDate: new Date(), endDate: new Date() },
+        { id: 't2', name: 'Task 2', startDate: new Date(), endDate: new Date() },
+      ])
+
+      gantt.selectTaskRange('t2')
+
+      assert.deepEqual(gantt.getSelectedTaskIds(), new Set(['t2']))
+    })
+
     test('should clear selection on single select', () => {
       gantt.addTask({ id: 't1', name: 'Task 1', startDate: new Date(), endDate: new Date() })
       gantt.addTask({ id: 't2', name: 'Task 2', startDate: new Date(), endDate: new Date() })
