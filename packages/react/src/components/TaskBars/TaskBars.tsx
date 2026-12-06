@@ -5,15 +5,16 @@ import { Fragment, useCallback, useRef } from 'react'
 
 import type { ConnectionSide } from '@/hooks/useConnectionDrag.ts'
 
+import { TaskIsland } from '@/components/TaskIsland/TaskIsland.tsx'
 import { useConnectionDragContext } from '@/context/index.ts'
 import { useDrag, useGantt, useLayout, useSelection, useTaskCreation, useViewport } from '@/hooks/index.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
-import type { MilestoneMarkerProps } from './MilestoneMarker.tsx'
+import type { MilestoneMarkerProps } from '@/components'
 import type { SummaryBarProps } from './SummaryBar.tsx'
 import type { TaskBarProps } from './TaskBar.tsx'
 
-import { MilestoneMarker } from './MilestoneMarker.tsx'
+import { MilestoneMarker } from '@/components'
 import { SummaryBar } from './SummaryBar.tsx'
 import { TaskBar } from './TaskBar.tsx'
 import styles from './TaskBars.module.css'
@@ -111,6 +112,10 @@ export function TaskBars({
   const isConnectionDragging = connectionDrag?.isConnectionDragging ?? false
   const connectionTargetId = connectionDrag?.connectionDragState?.targetTaskId ?? null
 
+  const selectedId = selectedTaskIds.size === 1 ? [...selectedTaskIds][0] : null
+  const selectedTask = selectedId != null ? visibleTasks.find((it) => it.id === selectedId) : undefined
+  const showIsland = selectedTask != null && selectedTask.task.type === 'task' && dragState == null && !isConnectionDragging
+
   return (
     <div
       ref={containerRef}
@@ -198,6 +203,16 @@ export function TaskBars({
           />
         )
       })}
+
+      {showIsland && (
+        <TaskIsland
+          task={selectedTask}
+          offsetX={offsetX}
+          offsetY={offsetY}
+          viewportWidth={viewport.width}
+          viewportHeight={viewport.height}
+        />
+      )}
     </div>
   )
 }
