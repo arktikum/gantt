@@ -44,6 +44,15 @@
   background: var(--gantt-bar-bg-muted);
 }
 
+/* Finished tasks override critical/default coloring and render green. */
+.taskBar.finished {
+  background: var(--gantt-bar-finished);
+}
+
+:global(.has-selected-task) .taskBar.finished:not(.selected) {
+  background: var(--gantt-bar-finished-muted);
+}
+
 .progress {
   position: absolute;
   left: 0;

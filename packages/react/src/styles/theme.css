@@ -15,6 +15,8 @@
   --gantt-bar-milestone: #f59e0b;
   --gantt-bar-critical: #ef4444;
   --gantt-bar-critical-muted: #e1bebe;
+  --gantt-bar-finished: #22c55e;
+  --gantt-bar-finished-muted: #c3e9cd;
   --gantt-bar-label: #ffffff;
 
   /* Dependencies */

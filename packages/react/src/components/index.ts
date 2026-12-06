@@ -5,7 +5,7 @@ export { Gantt, GanttChart, GanttContainer } from './Gantt/index.ts'
 export type { GanttChartProps, GanttContainerProps, GanttProps } from './Gantt/index.ts'
 
 export { Grid } from './Grid/index.ts'
-export type { GridColumnProps, GridProps, GridRowProps } from './Grid/index.ts'
+export type { GridProps } from './Grid/index.ts'
 
 export { ScrollContainer } from './ScrollContainer/index.ts'
 export type { ScrollContainerProps } from './ScrollContainer/index.ts'

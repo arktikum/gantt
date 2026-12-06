@@ -14,8 +14,6 @@ export type {
   TaskId,
   TaskType,
   ITaskBase,
-  ITaskTemporal,
-  ITaskProgress,
   ITaskHierarchy,
   ITaskStandard,
   ITaskSummary,

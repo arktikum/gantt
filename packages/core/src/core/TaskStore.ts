@@ -7,11 +7,11 @@
 
 import type { ITaskInput, ITaskUpdate, Task, TaskId, TaskType } from '@/types/index.ts'
 
+import { TaskList } from '@/core/TaskList.ts'
+import { TaskTree } from '@/core/TaskTree.ts'
 import { ITimeRange } from '@/types/time.ts'
 import { MS_PER_DAY } from '@/utils/date.ts'
 import { invariant } from '@/utils/invariant.ts'
-import { TaskTree } from '@/core/TaskTree.ts'
-import { TaskList } from '@/core/TaskList.ts'
 
 function toDate(value: Date | string | number | undefined, fallback: Date): Date {
   if (value === undefined) return fallback
@@ -393,6 +393,7 @@ export class TaskStore {
           startDate,
           endDate,
           progress: clampProgress(input.progress ?? 0),
+          finished: input.finished ?? false,
           parentId: input.parentId ?? null,
         }
       }
@@ -400,7 +401,7 @@ export class TaskStore {
   }
 
   private applyUpdates(task: Task, updates: ITaskUpdate): Task {
-    const { name, startDate, endDate, duration, progress } = updates
+    const { name, startDate, endDate, duration, progress, finished } = updates
 
     switch (task.type) {
       case 'milestone': {
@@ -438,6 +439,7 @@ export class TaskStore {
           startDate: newStartDate,
           endDate: newEndDate,
           progress: progress !== undefined ? clampProgress(progress) : task.progress,
+          finished: finished !== undefined ? finished : task.finished,
         }
       }
     }

@@ -42,7 +42,10 @@ export const TaskBar = memo(function TaskBar({
   onTargetEnter,
   onTargetLeave,
 }: TaskBarProps) {
+  const isFinished = task.task.type === 'task' && task.task.finished
+
   const classNames = [styles.bar, styles.taskBar, CONNECTOR_ANCHOR_CLASS]
+  if (isFinished) classNames.push(styles.finished)
   if (task.isRelaxedCritical) classNames.push(styles.critical)
   if (isSelected) classNames.push(styles.selected)
   if (isDragging) classNames.push(styles.dragging)
@@ -93,10 +96,12 @@ export const TaskBar = memo(function TaskBar({
         onMouseDown={handleLeftMouseDown}
       />
 
-      <div
-        className={progressClassNames.join(' ')}
-        style={{ width: task.layout.bar.progressWidth }}
-      />
+      {!isFinished && (
+        <div
+          className={progressClassNames.join(' ')}
+          style={{ width: task.layout.bar.progressWidth }}
+        />
+      )}
       {task.layout.label.position === 'inside' && (
         <span
           className={`${styles.label} ${styles.inside}`}

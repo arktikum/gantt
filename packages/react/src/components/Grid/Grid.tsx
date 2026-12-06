@@ -1,71 +1,59 @@
-import type { ITimelineColumn, IVisibleRow } from '@arktikum/gantt-core'
-import type { ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 
-import { Fragment } from 'react'
-
-import { useLayout, useViewport } from '@/hooks/index.ts'
+import { useGantt, useLayout, useViewport } from '@/hooks/index.ts'
 
 import styles from './Grid.module.css'
 
-export interface GridColumnProps {
-  column: ITimelineColumn
-  left: number
-  width: number
-}
-
-export interface GridRowProps {
-  row: IVisibleRow
-  top: number
-  height: number
-}
-
 export interface GridProps {
   className?: string
-  renderColumn?: (props: GridColumnProps) => ReactNode
-  renderRow?: (props: GridRowProps) => ReactNode
 }
 
-export function Grid({ className, renderColumn, renderRow }: GridProps) {
+export function Grid({ className }: GridProps) {
   const layout = useLayout()
   const { viewport } = useViewport()
+  const controller = useGantt()
+
+  const cellW = controller.getTimelineConfig().pixelsPerUnit
+  const cellH = controller.getRowHeight()
+
+  // background-position shifts the repeating pattern opposite to the scroll
+  // offset. Modulo keeps the value bounded — scroll positions can reach
+  // 15_000_000px, which degrades background-position precision.
+  const offsetX = cellW > 0 ? -((viewport.x * layout.scaleX) % cellW) : 0
+  const offsetY = cellH > 0 ? -((viewport.y * layout.scaleY) % cellH) : 0
+
+  const style = {
+    '--grid-cell-w': `${cellW}px`,
+    '--grid-cell-h': `${cellH}px`,
+    '--grid-offset-x': `${offsetX}px`,
+    '--grid-offset-y': `${offsetY}px`,
+  } as CSSProperties
 
   return (
-    <div className={`${styles.grid} ${className ?? ''}`}>
+    <div className={`${styles.grid} ${className ?? ''}`} style={style}>
+      {/* Weekend/today tints are calendar-based and can't be expressed in a
+          repeating gradient, so render them as a thin overlay. */}
       {layout.visibleColumns.map((column) => {
-        const classNames = [styles.column]
+        if (!column.isWeekend && !column.isToday) return null
+
+        const classNames = [styles.shade]
         if (column.isWeekend) classNames.push(styles.weekend)
         if (column.isToday) classNames.push(styles.today)
 
         const left = column.x - viewport.x * layout.scaleX
         const width = column.width
 
-        const content = renderColumn ? (
-          renderColumn({ column, left, width })
-        ) : (
+        return (
           <div
+            key={`shade-${column.date.toISOString()}`}
             className={classNames.join(' ')}
             style={{ left, width }}
           />
         )
-
-        return <Fragment key={`col-${column.date.toISOString()}`}>{content}</Fragment>
       })}
 
-      {layout.visibleRows.map((row) => {
-        const top = row.y - viewport.y * layout.scaleY
-        const height = row.height
-
-        const content = renderRow ? (
-          renderRow({ row, top, height })
-        ) : (
-          <div
-            className={styles.row}
-            style={{ top, height }}
-          />
-        )
-
-        return <Fragment key={`row-${row.taskId}`}>{content}</Fragment>
-      })}
+      {/* Gridlines painted once with CSS, above the tints. */}
+      <div className={styles.lines} />
     </div>
   )
 }

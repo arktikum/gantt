@@ -7,24 +7,47 @@
   pointer-events: none;
 }
 
-.row {
+/*
+ * Gridlines are drawn once with two repeating gradients instead of one DOM
+ * element per row/column. Cell size and scroll offset come from CSS custom
+ * properties set by <Grid/>.
+ */
+.lines {
   position: absolute;
+  top: 0;
   left: 0;
   right: 0;
-  border-bottom: 1px solid var(--gantt-grid-line);
+  bottom: 0;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      transparent 0 calc(var(--grid-cell-w) - 1px),
+      var(--gantt-grid-line) calc(var(--grid-cell-w) - 1px) var(--grid-cell-w)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--grid-cell-h) - 1px),
+      var(--gantt-grid-line) calc(var(--grid-cell-h) - 1px) var(--grid-cell-h)
+    );
+  background-position:
+    var(--grid-offset-x, 0px)
+    var(--grid-offset-y, 0px);
 }
 
-.column {
+/*
+ * Non-periodic column tints (weekends / today). These can't be expressed in a
+ * repeating gradient, so they stay as a small overlay under the gridlines.
+ */
+.shade {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-right: 1px solid var(--gantt-grid-line);
 }
 
-.column.weekend {
+.shade.weekend {
   background: var(--gantt-weekend-bg);
 }
 
-.column.today {
+.shade.today {
   background: var(--gantt-today-bg);
 }

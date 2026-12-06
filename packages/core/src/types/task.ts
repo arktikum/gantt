@@ -20,21 +20,6 @@ export interface ITaskBase {
 }
 
 /**
- * Temporal properties for schedulable items
- */
-export interface ITaskTemporal {
-  startDate: Date
-  endDate: Date
-}
-
-/**
- * Progress tracking capability
- */
-export interface ITaskProgress {
-  progress: number // 0-100
-}
-
-/**
  * Hierarchical structure capability
  */
 export interface ITaskHierarchy {
@@ -44,8 +29,12 @@ export interface ITaskHierarchy {
 /**
  * Standard task with duration
  */
-export interface ITaskStandard extends ITaskBase, ITaskTemporal, ITaskProgress, ITaskHierarchy {
+export interface ITaskStandard extends ITaskBase, ITaskHierarchy {
   readonly type: 'task'
+  progress: number // 0-100
+  finished: boolean
+  startDate: Date
+  endDate: Date
 }
 
 /**
@@ -104,6 +93,7 @@ export interface ITaskInput {
   endDate?: Date | string | number
   duration?: number // alternative to endDate (in days)
   progress?: number
+  finished?: boolean
   parentId?: TaskId | null
 }
 
@@ -113,4 +103,5 @@ export type ITaskUpdate = {
   endDate?: Date | string | number
   duration?: number
   progress?: number
+  finished?: boolean
 }

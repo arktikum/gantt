@@ -13,6 +13,7 @@ function task(id: TaskId, parentId: TaskId | null = null): Task {
     startDate: new Date(),
     endDate: new Date(),
     progress: 0,
+    finished: false,
     parentId,
   }
 }
