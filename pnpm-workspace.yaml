@@ -1,6 +1,7 @@
 packages:
   - packages/core
   - packages/react
+  - packages/obsidian
   - apps/*
 
 catalog:
