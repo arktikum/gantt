@@ -31,8 +31,6 @@
 }
 
 .milestone.selected::before {
-  outline: 2px solid var(--gantt-selection-border);
-  outline-offset: 1px;
 }
 
 .milestone.connectionTarget::before {

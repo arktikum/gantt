@@ -8,21 +8,27 @@
 
   /* Task bars */
   --gantt-bar-bg: #6366f1;
-  --gantt-bar-bg-muted: #c8c9de;
+  --gantt-bar-bg-muted: rgb(228 228 228 / 0.87);
   --gantt-bar-progress: #4f46e5;
-  --gantt-bar-progress-muted: #acaac0;
+  --gantt-bar-progress-muted: rgb(228 228 228 / 0.87);
   --gantt-bar-summary: #9ca3af;
   --gantt-bar-milestone: #f59e0b;
   --gantt-bar-critical: #ef4444;
-  --gantt-bar-critical-muted: #e1bebe;
-  --gantt-bar-finished: #22c55e;
-  --gantt-bar-finished-muted: #c3e9cd;
+  --gantt-bar-critical-muted: rgb(228 228 228 / 0.87);
+  --gantt-bar-finished: rgb(205 205 205 / 0.42);
+  --gantt-bar-finished-muted: rgb(228 228 228 / 0.87);
+  --gantt-bar-finished-border: rgb(112 112 112 / 0.83);
+  --gantt-bar-finished-border-muted: rgb(255 255 255 / 0);
   --gantt-bar-label: #ffffff;
+  --gantt-bar-label-muted: #494949;
+  --gantt-bar-label-contrast: #494949;
+  --gantt-bar-label-contrast-muted: #494949;
 
   /* Dependencies */
   --gantt-dependency-color: #c0c0c8;
+  --gantt-dependency-color-muted: rgb(228 228 228 / 0.87);
   --gantt-dependency-critical: #ef4444;
-  --gantt-dependency-critical-muted: #e1bebe;
+  --gantt-dependency-critical-muted: rgb(228 228 228 / 0.87);
 
   /* Connection drag */
   --gantt-connector-color: var(--gantt-selection-border);

@@ -9,19 +9,27 @@
 
   /* Task bars */
   --gantt-bar-bg: #6366f1;
-  --gantt-bar-bg-critical: #6366f1;
+  --gantt-bar-bg-muted: rgb(63 63 70 / 0.87);
   --gantt-bar-progress: #4f46e5;
+  --gantt-bar-progress-muted: rgb(63 63 70 / 0.87);
   --gantt-bar-summary: #8b8b94;
   --gantt-bar-milestone: #fbbf24;
   --gantt-bar-critical: #f87171;
-  --gantt-bar-finished: #22c55e;
-  --gantt-bar-finished-muted: #14532d;
+  --gantt-bar-critical-muted: rgb(63 63 70 / 0.87);
+  --gantt-bar-finished: rgb(63 63 70 / 0.42);
+  --gantt-bar-finished-muted: rgb(63 63 70 / 0.87);
+  --gantt-bar-finished-border: rgb(161 161 170 / 0.6);
+  --gantt-bar-finished-border-muted: rgb(255 255 255 / 0);
   --gantt-bar-label: #ffffff;
+  --gantt-bar-label-muted: #a1a1aa;
+  --gantt-bar-label-contrast: #d4d4d8;
+  --gantt-bar-label-contrast-muted: #a1a1aa;
 
   /* Dependencies */
   --gantt-dependency-color: #6b6b75;
+  --gantt-dependency-color-muted: rgb(63 63 70 / 0.87);
   --gantt-dependency-critical: #f87171;
-  --gantt-dependency-critical-muted: #4b4b52;
+  --gantt-dependency-critical-muted: rgb(63 63 70 / 0.87);
 
   /* Grid */
   --gantt-grid-line: #1c1c21;

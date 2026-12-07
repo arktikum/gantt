@@ -18,8 +18,7 @@
 }
 
 .bar.selected {
-  outline: 2px solid var(--gantt-selection-border);
-  outline-offset: 1px;
+  transition: none;
 }
 
 .bar.critical {
@@ -47,10 +46,13 @@
 /* Finished tasks override critical/default coloring and render green. */
 .taskBar.finished {
   background: var(--gantt-bar-finished);
+  outline: 1px solid var(--gantt-bar-finished-border);
+  outline-offset: 0;
 }
 
 :global(.has-selected-task) .taskBar.finished:not(.selected) {
   background: var(--gantt-bar-finished-muted);
+  outline: 1px solid var(--gantt-bar-finished-border-muted);
 }
 
 .progress {
@@ -83,7 +85,19 @@
 
 .label.inside {
   color: var(--gantt-bar-label);
-  padding: 0 6px;
+  padding: 0 8px;
+}
+
+:global(.has-selected-task) .taskBar:not(.selected) .label.inside {
+  color: var(--gantt-bar-label-muted);
+}
+
+.taskBar.finished .label.inside {
+  color: var(--gantt-bar-label-contrast);
+}
+
+:global(.has-selected-task) .taskBar.finished:not(.selected) .label.inside {
+  color: var(--gantt-bar-label-contrast-muted);
 }
 
 .label.outside {
