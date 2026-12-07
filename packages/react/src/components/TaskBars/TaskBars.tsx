@@ -9,7 +9,7 @@ import type { ConnectionSide } from '@/hooks/useConnectionDrag.ts'
 import { MilestoneMarker } from '@/components'
 import { TaskIsland } from '@/components/TaskIsland/TaskIsland.tsx'
 import { useConnectionDragContext } from '@/context/index.ts'
-import { useDrag, useGantt, useLayout, useSelection, useTaskCreation, useViewport } from '@/hooks/index.ts'
+import { useDependencySelection, useDrag, useGantt, useLayout, useSelection, useTaskCreation, useViewport } from '@/hooks/index.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
 import type { SummaryBarProps } from './SummaryBar.tsx'
@@ -43,6 +43,7 @@ export function TaskBars({
   const layout = useLayout()
   const { viewport } = useViewport()
   const { selectTask, selectRange, selectedTaskIds, clearSelection } = useSelection()
+  const { clearDependencySelection } = useDependencySelection()
   const { dragState, startDrag } = useDrag(onTaskDragEnd)
   const connectionDrag = useConnectionDragContext()
   const { createTaskAtPosition } = useTaskCreation()
@@ -75,9 +76,10 @@ export function TaskBars({
     (e: React.MouseEvent) => {
       if (e.target === containerRef.current) {
         clearSelection()
+        clearDependencySelection()
       }
     },
-    [clearSelection]
+    [clearSelection, clearDependencySelection]
   )
 
   const handleContainerDoubleClick = useCallback(

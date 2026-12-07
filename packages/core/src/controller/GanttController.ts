@@ -5,6 +5,13 @@
  * the various specialized components and provides a clean API.
  */
 
+import { CriticalPathAnalyzer, type ICriticalPathResult } from '@/calculations/CriticalPathAnalyzer.ts'
+import { TimelineCalculator } from '@/calculations/TimelineCalculator.ts'
+import { DependencyGraph } from '@/core/DependencyGraph.ts'
+import { TaskStore } from '@/core/TaskStore.ts'
+import { EventEmitter } from '@/events/EventEmitter.ts'
+import { LayoutEngine } from '@/layout/LayoutEngine.ts'
+import { VirtualizationController } from '@/layout/VirtualizationController.ts'
 import {
   DEFAULT_CRITICAL_PATH_CONFIG,
   DEFAULT_TIMELINE_CONFIG,
@@ -28,14 +35,6 @@ import {
   Unsubscribe,
 } from '@/types/index.ts'
 
-import { CriticalPathAnalyzer, type ICriticalPathResult } from '@/calculations/CriticalPathAnalyzer.ts'
-import { TimelineCalculator } from '@/calculations/TimelineCalculator.ts'
-import { DependencyGraph } from '@/core/DependencyGraph.ts'
-import { TaskStore } from '@/core/TaskStore.ts'
-import { EventEmitter } from '@/events/EventEmitter.ts'
-import { LayoutEngine } from '@/layout/LayoutEngine.ts'
-import { VirtualizationController } from '@/layout/VirtualizationController.ts'
-
 export class GanttController {
   private readonly taskStore: TaskStore
   private readonly dependencyGraph: DependencyGraph
@@ -53,6 +52,7 @@ export class GanttController {
 
   private _selectedTaskIds = new Set<TaskId>()
   private _selectionAnchor: TaskId | null = null
+  private _selectedDependencyId: DependencyId | null = null
   private _visibleTasks: readonly ITaskComputed[] = []
   private _visibleDependencies: readonly IDependencyPath[] = []
 
@@ -181,6 +181,10 @@ export class GanttController {
       this.recalculate()
       this.events.emit('tasks:removed', { taskIds: removed })
     }
+
+    if (this._selectedDependencyId !== null && this.dependencyGraph.get(this._selectedDependencyId) === undefined) {
+      this.setDependencySelection(null)
+    }
     return removed
   }
 
@@ -218,6 +222,9 @@ export class GanttController {
       this.invalidateDependencyCache(dep)
       this.recalculate()
       this.events.emit('dependencies:removed', { dependencyIds: [id] })
+      if (this._selectedDependencyId === id) {
+        this.setDependencySelection(null)
+      }
     }
     return removed
   }
@@ -427,6 +434,8 @@ export class GanttController {
   }
 
   selectTask(taskId: TaskId, multiSelect = false): void {
+    this.setDependencySelection(null)
+
     if (!multiSelect) {
       this._selectedTaskIds.clear()
     }
@@ -437,6 +446,8 @@ export class GanttController {
   }
 
   selectTaskRange(taskId: TaskId): void {
+    this.setDependencySelection(null)
+
     const anchor = this._selectionAnchor
     if (anchor === null || anchor === taskId) {
       this.selectTask(taskId)
@@ -494,6 +505,19 @@ export class GanttController {
     return this._selectedTaskIds
   }
 
+  selectDependency(dependencyId: DependencyId): void {
+    this.clearSelection()
+    this.setDependencySelection(dependencyId)
+  }
+
+  clearDependencySelection(): void {
+    this.setDependencySelection(null)
+  }
+
+  getSelectedDependencyId(): DependencyId | null {
+    return this._selectedDependencyId
+  }
+
   startEditing(taskId: TaskId): void {
     this._editingTaskId = taskId
     this.events.emit('editing:started', { taskId })
@@ -531,7 +555,16 @@ export class GanttController {
     this.dependencyGraph.clear()
     this.criticalPathAnalyzer.reset()
     this.clearSelection()
+    this.clearDependencySelection()
     this.recalculate()
+  }
+
+  private setDependencySelection(dependencyId: DependencyId | null): void {
+    if (this._selectedDependencyId === dependencyId) {
+      return
+    }
+    this._selectedDependencyId = dependencyId
+    this.events.emit('dependencySelection:changed', { dependencyId })
   }
 
   private invalidateTaskCache(taskId: TaskId): void {

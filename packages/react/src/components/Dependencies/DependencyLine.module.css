@@ -18,7 +18,8 @@
   stroke: var(--gantt-dependency-critical-muted);
 }
 
-.path.selected {
+.path.selected,
+:global(.has-selected) .path.selected {
   stroke: var(--gantt-selection-border);
   stroke-width: 1.5;
 }

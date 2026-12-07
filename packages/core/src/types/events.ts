@@ -45,6 +45,9 @@ export interface IGanttEventMap {
   }
   'selection:changed': {
   }
+  'dependencySelection:changed': {
+    readonly dependencyId: DependencyId | null
+  }
   'editing:started': {
     readonly taskId: TaskId
   }
