@@ -57,11 +57,11 @@ export function Gantt({ controller, taskStore, children, className, components, 
 
 function GanttRoot({ className, children }: { className?: string; children?: ReactNode }) {
   const { selectedTaskIds } = useSelection()
-  const hasSelectedTask = selectedTaskIds.size > 0
+  const hasSelected = selectedTaskIds.size > 0
 
   return (
     <div
-      className={`evg-gantt ${styles.gantt} ${hasSelectedTask ? 'has-selected-task' : ''} ${className ?? ''}`}
+      className={`evg-gantt ${styles.gantt} ${hasSelected ? 'has-selected' : ''} ${className ?? ''}`}
       style={CONNECTOR_CSS_VARS}
     >
       {children}

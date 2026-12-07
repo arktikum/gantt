@@ -5,7 +5,7 @@
   pointer-events: none;
 }
 
-:global(.has-selected-task) .path {
+:global(.has-selected) .path {
   stroke: var(--gantt-dependency-color-muted);
 }
 
@@ -14,7 +14,7 @@
   stroke-width: 1.5;
 }
 
-:global(.has-selected-task) .path.critical {
+:global(.has-selected) .path.critical {
   stroke: var(--gantt-dependency-critical-muted);
 }
 

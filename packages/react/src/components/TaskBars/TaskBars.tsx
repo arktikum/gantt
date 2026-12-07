@@ -3,18 +3,18 @@ import type { ReactNode } from 'react'
 
 import { Fragment, useCallback, useRef } from 'react'
 
+import type { MilestoneMarkerProps } from '@/components'
 import type { ConnectionSide } from '@/hooks/useConnectionDrag.ts'
 
+import { MilestoneMarker } from '@/components'
 import { TaskIsland } from '@/components/TaskIsland/TaskIsland.tsx'
 import { useConnectionDragContext } from '@/context/index.ts'
 import { useDrag, useGantt, useLayout, useSelection, useTaskCreation, useViewport } from '@/hooks/index.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
-import type { MilestoneMarkerProps } from '@/components'
 import type { SummaryBarProps } from './SummaryBar.tsx'
 import type { TaskBarProps } from './TaskBar.tsx'
 
-import { MilestoneMarker } from '@/components'
 import { SummaryBar } from './SummaryBar.tsx'
 import { TaskBar } from './TaskBar.tsx'
 import styles from './TaskBars.module.css'

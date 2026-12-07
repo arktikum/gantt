@@ -25,7 +25,7 @@
   background: var(--gantt-bar-critical);
 }
 
-:global(.has-selected-task) .bar:not(.selected).critical {
+:global(.has-selected) .bar:not(.selected).critical {
   background: var(--gantt-bar-critical-muted);
 }
 
@@ -39,7 +39,7 @@
   background: var(--gantt-bar-bg);
 }
 
-:global(.has-selected-task) .taskBar:not(.selected) {
+:global(.has-selected) .taskBar:not(.selected) {
   background: var(--gantt-bar-bg-muted);
 }
 
@@ -50,7 +50,7 @@
   outline-offset: 0;
 }
 
-:global(.has-selected-task) .taskBar.finished:not(.selected) {
+:global(.has-selected) .taskBar.finished:not(.selected) {
   background: var(--gantt-bar-finished-muted);
   outline: 1px solid var(--gantt-bar-finished-border-muted);
 }
@@ -65,7 +65,7 @@
   border-radius: var(--gantt-radius) 0 0 var(--gantt-radius);
 }
 
-:global(.has-selected-task) .bar:not(.selected) .progress {
+:global(.has-selected) .bar:not(.selected) .progress {
   background: var(--gantt-bar-progress-muted);
 }
 
@@ -88,7 +88,7 @@
   padding: 0 8px;
 }
 
-:global(.has-selected-task) .taskBar:not(.selected) .label.inside {
+:global(.has-selected) .taskBar:not(.selected) .label.inside {
   color: var(--gantt-bar-label-muted);
 }
 
@@ -96,7 +96,7 @@
   color: var(--gantt-bar-label-contrast);
 }
 
-:global(.has-selected-task) .taskBar.finished:not(.selected) .label.inside {
+:global(.has-selected) .taskBar.finished:not(.selected) .label.inside {
   color: var(--gantt-bar-label-contrast-muted);
 }
 

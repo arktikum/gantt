@@ -1,5 +1,4 @@
-/* Dark theme — shadcn/Cursor-inspired neutrals with an indigo accent.
-   Activate by setting `data-theme="dark"` on any ancestor of the Gantt. */
+/* Dark theme. Activate by setting `data-theme="dark"` on any ancestor of the Gantt. */
 [data-theme='dark'] .evg-gantt {
   /* Surface */
   --gantt-bg: #0e0e11;
@@ -8,9 +7,9 @@
   --gantt-text-secondary: #9d9da8;
 
   /* Task bars */
-  --gantt-bar-bg: #6366f1;
+  --gantt-bar-bg: #8b5cf6;
   --gantt-bar-bg-muted: rgb(63 63 70 / 0.87);
-  --gantt-bar-progress: #4f46e5;
+  --gantt-bar-progress: #7c3aed;
   --gantt-bar-progress-muted: rgb(63 63 70 / 0.87);
   --gantt-bar-summary: #8b8b94;
   --gantt-bar-milestone: #fbbf24;
@@ -26,9 +25,9 @@
   --gantt-bar-label-contrast-muted: #a1a1aa;
 
   /* Dependencies */
-  --gantt-dependency-color: #6b6b75;
+  --gantt-dependency-color: #666666;
   --gantt-dependency-color-muted: rgb(63 63 70 / 0.87);
-  --gantt-dependency-critical: #f87171;
+  --gantt-dependency-critical: #ff6a6a;
   --gantt-dependency-critical-muted: rgb(63 63 70 / 0.87);
 
   /* Grid */
@@ -39,7 +38,7 @@
 
   /* Selection */
   --gantt-selection-bg: rgba(99, 102, 241, 0.18);
-  --gantt-selection-border: #818cf8;
+  --gantt-selection-border: #a78bfa;
 
   /* Effects */
   --gantt-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
