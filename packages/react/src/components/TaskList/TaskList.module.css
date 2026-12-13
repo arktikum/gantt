@@ -1,4 +1,5 @@
 .taskList {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: var(--gantt-task-list-width);
@@ -6,6 +7,24 @@
   border-right: 1px solid var(--gantt-border);
   background: var(--gantt-list-bg);
   overflow: hidden;
+}
+
+.resizeHandle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 4;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+.resizeHandle:hover,
+.resizeHandle:active {
+  background: var(--gantt-selection-border);
 }
 
 .header {

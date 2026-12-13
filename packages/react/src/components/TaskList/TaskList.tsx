@@ -17,9 +17,20 @@ export interface TaskListProps {
   title?: string
   onTaskClick?: (taskId: TaskId) => void
   renderRow?: (props: TaskListRowProps) => ReactNode
+  minWidth?: number
+  maxWidth?: number
+  onWidthChange?: (width: number) => void
 }
 
-export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }: TaskListProps) {
+export function TaskList({
+  className,
+  title = 'Tasks',
+  onTaskClick,
+  renderRow,
+  minWidth = 160,
+  maxWidth = 600,
+  onWidthChange,
+}: TaskListProps) {
   const controller = useGantt()
   const taskStore = useTaskStore()
   const layout = useLayout()
@@ -29,6 +40,9 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
   const { createTaskAtToday } = useTaskCreation()
   const scrollRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const resizeDragRef = useRef<{ startX: number; startWidth: number } | null>(null)
+  const [width, setWidth] = useState<number | null>(null)
   const [draggedId, setDraggedId] = useState<TaskId | null>(null)
   const [dropTarget, setDropTarget] = useState<{ taskId: TaskId; position: 'before' | 'after' } | null>(null)
   const isSyncingRef = useRef(false)
@@ -59,6 +73,45 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
       })
     },
     [setViewport]
+  )
+
+  const handleResizePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const el = listRef.current
+    if (!el) return
+
+    e.preventDefault()
+    resizeDragRef.current = {
+      startX: e.clientX,
+      startWidth: el.getBoundingClientRect().width,
+    }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }, [])
+
+  const handleResizePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = resizeDragRef.current
+      if (!drag) return
+
+      const next = Math.min(maxWidth, Math.max(minWidth, drag.startWidth + e.clientX - drag.startX))
+      setWidth(next)
+    },
+    [minWidth, maxWidth]
+  )
+
+  const handleResizePointerUp = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = resizeDragRef.current
+      resizeDragRef.current = null
+
+      if (drag) {
+        const next = Math.min(maxWidth, Math.max(minWidth, drag.startWidth + e.clientX - drag.startX))
+        setWidth(next)
+        onWidthChange?.(next)
+      }
+
+      e.currentTarget.releasePointerCapture?.(e.pointerId)
+    },
+    [minWidth, maxWidth, onWidthChange]
   )
 
   const handleRowClick = useCallback(
@@ -170,7 +223,11 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
     : null
 
   return (
-    <div className={`${styles.taskList} ${className ?? ''}`}>
+    <div
+      ref={listRef}
+      className={`${styles.taskList} ${className ?? ''}`}
+      style={width !== null ? { width: `${width}px`, minWidth: `${width}px` } : undefined}
+    >
       <div className={styles.header}>
         <span>{title}</span>
         <button
@@ -193,9 +250,9 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
             position: 'absolute',
             left: 0,
             top: 0,
-            minWidth: "1px",
-            height: layout.totalHeight
-        }}
+            minWidth: '1px',
+            height: layout.totalHeight,
+          }}
         ></div>
         <div
           style={{
@@ -243,6 +300,12 @@ export function TaskList({ className, title = 'Tasks', onTaskClick, renderRow }:
           )}
         </div>
       </div>
+      <div
+        className={styles.resizeHandle}
+        onPointerDown={handleResizePointerDown}
+        onPointerMove={handleResizePointerMove}
+        onPointerUp={handleResizePointerUp}
+      />
     </div>
   )
 }
