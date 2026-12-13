@@ -108,7 +108,20 @@ export const TaskListRow = memo(function TaskListRow({
         onClick={(e) => onToggleCollapse(task.id, e)}
         tabIndex={-1}
       >
-        ▼
+        <svg
+          className={styles.chevron}
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
       </button>
       {isEditing ? (
         <input
@@ -121,6 +134,12 @@ export const TaskListRow = memo(function TaskListRow({
         />
       ) : (
         <span className={nameClasses.join(' ')}>{task.name}</span>
+      )}
+      {task.type === 'milestone' && (
+        <span
+          className={styles.milestoneIcon}
+          aria-hidden="true"
+        />
       )}
     </div>
   )

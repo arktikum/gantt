@@ -5,6 +5,8 @@
   --gantt-border: #26262b;
   --gantt-text: #f4f4f5;
   --gantt-text-secondary: #9d9da8;
+  --gantt-icon-color: #9e9e9e;
+  --gantt-icon-color-hover: #d5d2d2;
 
   /* Task bars */
   --gantt-bar-bg: #8b5cf6;
@@ -39,6 +41,13 @@
   /* Selection */
   --gantt-selection-bg: rgba(99, 102, 241, 0.18);
   --gantt-selection-border: #a78bfa;
+
+  /* Task list (Obsidian-style sidebar) */
+  --gantt-list-bg: #17171b;
+  --gantt-list-header-color: var(--gantt-text-secondary);
+  --gantt-list-row-hover: #f0f0f012;
+  --gantt-list-row-selected: var(--gantt-list-bg);
+  --gantt-list-row-selected-text: var(--gantt-text);
 
   /* Effects */
   --gantt-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
