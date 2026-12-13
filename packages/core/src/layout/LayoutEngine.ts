@@ -72,7 +72,7 @@ export class LayoutEngine {
   private computeLabelLayout(name: string, bar: IBarLayout): ILabelLayout {
     const estimatedTextWidth = name.length * 7 // Rough estimate
 
-    if (bar.width >= MIN_BAR_WIDTH_FOR_INSIDE_LABEL && bar.width > estimatedTextWidth + LABEL_PADDING * 2) {
+    if (bar.width >= MIN_BAR_WIDTH_FOR_INSIDE_LABEL && bar.width > estimatedTextWidth * 0.6 + LABEL_PADDING * 2) {
       return {
         x: bar.x + LABEL_PADDING,
         y: bar.y + bar.height / 2,

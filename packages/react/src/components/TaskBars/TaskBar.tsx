@@ -7,6 +7,7 @@ import type { ConnectionSide } from '@/hooks/useConnectionDrag.ts'
 import type { DragType } from '@/hooks/useDrag.ts'
 
 import { CONNECTOR_ANCHOR_CLASS, ConnectorDot } from '@/components/ConnectorDot/index.ts'
+import { CONNECTOR_GAP, CONNECTOR_SIZE } from '@/connector.ts'
 import { useConnectionInteraction } from '@/hooks/useConnectionInteraction.ts'
 
 import styles from './TaskBar.module.css'
@@ -106,6 +107,18 @@ export const TaskBar = memo(function TaskBar({
         <span
           className={`${styles.label} ${styles.inside}`}
           style={{ maxWidth: task.layout.label.maxWidth }}
+        >
+          {task.id}
+        </span>
+      )}
+
+      {task.layout.label.position === 'outside-right' && (
+        <span
+          className={`${styles.label} ${styles.outside}`}
+          style={{
+            left: task.layout.bar.width + CONNECTOR_SIZE + CONNECTOR_GAP * 2,
+            maxWidth: task.layout.label.maxWidth,
+          }}
         >
           {task.id}
         </span>
