@@ -1,7 +1,27 @@
+.taskBarsBackground {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--gantt-z-task-bars-background);
+}
+
 .taskBars {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
+  pointer-events: none;
+  z-index: var(--gantt-z-task-bars);
+}
+
+/*
+ * The container itself is click-through so the chart background layer can
+ * receive empty-area clicks. Interactive children (bars, milestones, islands
+ * and custom-rendered bars) opt back in explicitly.
+ */
+.taskBars > * {
+  pointer-events: auto;
 }

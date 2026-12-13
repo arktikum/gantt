@@ -5,7 +5,10 @@
   border-radius: var(--gantt-radius);
   cursor: grab;
   user-select: none;
-  transition: box-shadow 0.15s ease, background-color .15s ease;
+  pointer-events: auto;
+  transition:
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .bar.dragging {
@@ -60,7 +63,7 @@
   left: 0;
   top: 0;
   bottom: 0;
-  transition: background-color .15s ease;
+  transition: background-color 0.15s ease;
   background: var(--gantt-bar-progress);
   border-radius: var(--gantt-radius) 0 0 var(--gantt-radius);
 }

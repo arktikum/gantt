@@ -4,6 +4,7 @@
   align-items: center;
   border-radius: var(--gantt-radius);
   cursor: pointer;
+  pointer-events: auto;
   transition: box-shadow 0.15s ease;
 }
 

@@ -9,7 +9,15 @@ import type { ConnectionSide } from '@/hooks/useConnectionDrag.ts'
 import { MilestoneMarker } from '@/components'
 import { TaskIsland } from '@/components/TaskIsland/TaskIsland.tsx'
 import { useConnectionDragContext } from '@/context/index.ts'
-import { useDependencySelection, useDrag, useGantt, useLayout, useSelection, useTaskCreation, useViewport } from '@/hooks/index.ts'
+import {
+  useDependencySelection,
+  useDrag,
+  useGantt,
+  useLayout,
+  useSelection,
+  useTaskCreation,
+  useViewport,
+} from '@/hooks/index.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
 import type { SummaryBarProps } from './SummaryBar.tsx'
@@ -48,6 +56,7 @@ export function TaskBars({
   const connectionDrag = useConnectionDragContext()
   const { createTaskAtPosition } = useTaskCreation()
   const containerRef = useRef<HTMLDivElement>(null)
+  const backgroundRef = useRef<HTMLDivElement>(null)
 
   const offsetX = viewport.x * layout.scaleX
   const offsetY = viewport.y * layout.scaleY
@@ -72,20 +81,15 @@ export function TaskBars({
     [onTaskDoubleClick, controller]
   )
 
-  const handleContainerClick = useCallback(
-    (e: React.MouseEvent) => {
-      if (e.target === containerRef.current) {
-        clearSelection()
-        clearDependencySelection()
-      }
-    },
-    [clearSelection, clearDependencySelection]
-  )
+  const handleBackgroundClick = useCallback(() => {
+    clearSelection()
+    clearDependencySelection()
+  }, [clearSelection, clearDependencySelection])
 
-  const handleContainerDoubleClick = useCallback(
+  const handleBackgroundDoubleClick = useCallback(
     (e: React.MouseEvent) => {
-      if (!containerRef.current) return
-      const rect = containerRef.current.getBoundingClientRect()
+      if (!backgroundRef.current) return
+      const rect = backgroundRef.current.getBoundingClientRect()
       const chartX = e.clientX - rect.left + layout.offsetX
       const chartY = e.clientY - rect.top + layout.offsetY
       createTaskAtPosition(chartX, chartY)
@@ -116,105 +120,112 @@ export function TaskBars({
 
   const selectedId = selectedTaskIds.size === 1 ? [...selectedTaskIds][0] : null
   const selectedTask = selectedId != null ? visibleTasks.find((it) => it.id === selectedId) : undefined
-  const showIsland = selectedTask != null && selectedTask.task.type === 'task' && dragState == null && !isConnectionDragging
+  const showIsland =
+    selectedTask != null && selectedTask.task.type === 'task' && dragState == null && !isConnectionDragging
 
   return (
-    <div
-      ref={containerRef}
-      className={`${styles.taskBars} ${className ?? ''}`}
-      onClick={handleContainerClick}
-      onDoubleClick={handleContainerDoubleClick}
-    >
-      {visibleTasks.map((visibleTask) => {
-        const task = visibleTask.task
-        const isBeingDragged = dragState?.taskId === task.id
-        const isTarget = connectionTargetId === task.id
-        const isSelected = selectedTaskIds.has(task.id)
+    <>
+      <div
+        ref={backgroundRef}
+        className={styles.taskBarsBackground}
+        onClick={handleBackgroundClick}
+        onDoubleClick={handleBackgroundDoubleClick}
+      />
+      <div
+        ref={containerRef}
+        className={`${styles.taskBars} ${className ?? ''}`}
+      >
+        {visibleTasks.map((visibleTask) => {
+          const task = visibleTask.task
+          const isBeingDragged = dragState?.taskId === task.id
+          const isTarget = connectionTargetId === task.id
+          const isSelected = selectedTaskIds.has(task.id)
 
-        if (task.type == 'milestone') {
-          const props: MilestoneMarkerProps = {
+          if (task.type == 'milestone') {
+            const props: MilestoneMarkerProps = {
+              task: visibleTask,
+              offsetX,
+              offsetY,
+              isSelected,
+              isDragging: isBeingDragged,
+              onClick: handleClick,
+              onDoubleClick: handleDoubleClick,
+              onDragStart: startDrag,
+              onConnectionDragStart: handleConnectionDragStart,
+              isConnectionTarget: isTarget,
+              isConnectionDragging,
+              onTargetEnter: handleTargetEnter,
+              onTargetLeave: handleTargetLeave,
+            }
+            return renderMilestone ? (
+              <Fragment key={task.id}>{renderMilestone(props)}</Fragment>
+            ) : (
+              <MilestoneMarker
+                key={task.id}
+                {...props}
+              />
+            )
+          }
+
+          if (task.type == 'summary') {
+            const props: SummaryBarProps = {
+              task: visibleTask,
+              offsetX,
+              offsetY,
+              isSelected,
+              onClick: handleClick,
+              onDoubleClick: handleDoubleClick,
+              onConnectionDragStart: handleConnectionDragStart,
+              isConnectionTarget: isTarget,
+              isConnectionDragging,
+              onTargetEnter: handleTargetEnter,
+              onTargetLeave: handleTargetLeave,
+            }
+            return renderSummaryBar ? (
+              <Fragment key={task.id}>{renderSummaryBar(props)}</Fragment>
+            ) : (
+              <SummaryBar
+                key={task.id}
+                {...props}
+              />
+            )
+          }
+
+          const props: TaskBarProps = {
             task: visibleTask,
             offsetX,
             offsetY,
             isSelected,
-            isDragging: isBeingDragged,
             onClick: handleClick,
             onDoubleClick: handleDoubleClick,
             onDragStart: startDrag,
+            isDragging: isBeingDragged,
             onConnectionDragStart: handleConnectionDragStart,
             isConnectionTarget: isTarget,
             isConnectionDragging,
             onTargetEnter: handleTargetEnter,
             onTargetLeave: handleTargetLeave,
           }
-          return renderMilestone ? (
-            <Fragment key={task.id}>{renderMilestone(props)}</Fragment>
+          return renderTaskBar ? (
+            <Fragment key={task.id}>{renderTaskBar(props)}</Fragment>
           ) : (
-            <MilestoneMarker
+            <TaskBar
               key={task.id}
               {...props}
             />
           )
-        }
+        })}
 
-        if (task.type == 'summary') {
-          const props: SummaryBarProps = {
-            task: visibleTask,
-            offsetX,
-            offsetY,
-            isSelected,
-            onClick: handleClick,
-            onDoubleClick: handleDoubleClick,
-            onConnectionDragStart: handleConnectionDragStart,
-            isConnectionTarget: isTarget,
-            isConnectionDragging,
-            onTargetEnter: handleTargetEnter,
-            onTargetLeave: handleTargetLeave,
-          }
-          return renderSummaryBar ? (
-            <Fragment key={task.id}>{renderSummaryBar(props)}</Fragment>
-          ) : (
-            <SummaryBar
-              key={task.id}
-              {...props}
-            />
-          )
-        }
-
-        const props: TaskBarProps = {
-          task: visibleTask,
-          offsetX,
-          offsetY,
-          isSelected,
-          onClick: handleClick,
-          onDoubleClick: handleDoubleClick,
-          onDragStart: startDrag,
-          isDragging: isBeingDragged,
-          onConnectionDragStart: handleConnectionDragStart,
-          isConnectionTarget: isTarget,
-          isConnectionDragging,
-          onTargetEnter: handleTargetEnter,
-          onTargetLeave: handleTargetLeave,
-        }
-        return renderTaskBar ? (
-          <Fragment key={task.id}>{renderTaskBar(props)}</Fragment>
-        ) : (
-          <TaskBar
-            key={task.id}
-            {...props}
+        {showIsland && (
+          <TaskIsland
+            task={selectedTask}
+            offsetX={offsetX}
+            offsetY={offsetY}
+            viewportWidth={viewport.width}
+            viewportHeight={viewport.height}
           />
-        )
-      })}
-
-      {showIsland && (
-        <TaskIsland
-          task={selectedTask}
-          offsetX={offsetX}
-          offsetY={offsetY}
-          viewportWidth={viewport.width}
-          viewportHeight={viewport.height}
-        />
-      )}
-    </div>
+        )}
+      </div>
+    </>
   )
 }

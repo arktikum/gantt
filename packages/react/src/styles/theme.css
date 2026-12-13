@@ -32,8 +32,10 @@
 
   /* Connection drag */
   --gantt-connector-color: var(--gantt-selection-border);
-  --gantt-z-dependencies: 0;
-  --gantt-z-connector-dot: 2;
+  --gantt-z-task-bars-background: 1;
+  --gantt-z-dependencies: 2;
+  --gantt-z-task-bars: 3;
+  --gantt-z-connector-dot: 4;
 
   /* Grid */
   --gantt-grid-line: #f4f4f5;
