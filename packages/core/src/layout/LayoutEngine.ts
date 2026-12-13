@@ -136,7 +136,7 @@ export class LayoutEngine {
         endX = succBarX
     }
 
-    const cornerOffset = 20
+    const cornerOffset = 14
     const differentRows = Math.abs(succY - predY) > rowHeight / 2
     const goingDown = succY > predY
     const verticalOffset = differentRows ? Math.abs(succY - predY) / 2 : rowHeight / 2

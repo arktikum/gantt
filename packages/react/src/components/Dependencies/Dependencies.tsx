@@ -84,54 +84,54 @@ export function Dependencies({ className, renderLine }: DependenciesProps) {
         <defs>
           <marker
             id="arrowhead"
-            markerWidth="8"
+            markerWidth="6"
             markerHeight="6"
-            refX="8"
+            refX="6"
             refY="3"
             orient="auto"
           >
             <polygon
               className={styles.arrowHead}
-              points="0 0, 8 3, 0 6"
+              points="0 0, 6 3, 0 6"
             />
           </marker>
           <marker
             id="arrowhead-critical"
-            markerWidth="8"
+            markerWidth="6"
             markerHeight="6"
-            refX="8"
+            refX="6"
             refY="3"
             orient="auto"
           >
             <polygon
               className={`${styles.arrowHead} ${styles.critical}`}
-              points="0 0, 8 3, 0 6"
+              points="0 0, 6 3, 0 6"
             />
           </marker>
           <marker
             id="arrowhead-selected"
-            markerWidth="8"
+            markerWidth="6"
             markerHeight="6"
-            refX="8"
+            refX="6"
             refY="3"
             orient="auto"
           >
             <polygon
               className={styles.arrowHeadSelected}
-              points="0 0, 8 3, 0 6"
+              points="0 0, 6 3, 0 6"
             />
           </marker>
           <marker
             id="arrowhead-preview"
-            markerWidth="8"
+            markerWidth="6"
             markerHeight="6"
-            refX="8"
+            refX="6"
             refY="3"
             orient="auto"
           >
             <polygon
               className={styles.arrowHeadPreview}
-              points="0 0, 8 3, 0 6"
+              points="0 0, 6 3, 0 6"
             />
           </marker>
         </defs>
