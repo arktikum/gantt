@@ -104,9 +104,16 @@
 }
 
 .label.outside {
-  color: var(--gantt-text);
-  top: 50%;
+  color: var(--gantt-bar-label-contrast);
+  font-weight: 500;
+  text-shadow: 1px 1px var(--gantt-bg);
+
+  top: 42%;
   transform: translateY(-50%);
+}
+
+:global(.has-selected) .taskBar:not(.selected) .label.outside {
+  color: var(--gantt-bar-label-contrast-muted);
 }
 
 .resizeHandle {
