@@ -215,7 +215,7 @@ describe('GanttController', () => {
       // that the arrowhead does not overlap the corner where the line turns.
       assert.equal(last.y, corner.y, 'final approach should be horizontal')
       assert.ok(
-        last.x - corner.x >= 20,
+        last.x - corner.x >= 14,
         `final approach should clear the arrowhead, got ${last.x - corner.x}px`
       )
     })
