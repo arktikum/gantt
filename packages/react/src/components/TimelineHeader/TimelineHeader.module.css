@@ -2,11 +2,69 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   height: var(--gantt-header-height);
   background: var(--gantt-bg);
   border-bottom: 1px solid var(--gantt-border);
   overflow: hidden;
+}
+
+.firstRow {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.firstRowBorder {
+  border-bottom: 1px solid var(--gantt-border);
+}
+
+.firstRowBody {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.corner {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding-left: 4px;
+  z-index: 2;
+  background: var(--gantt-bg);
+}
+
+.rowScroll {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.expandButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--gantt-text-secondary);
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+}
+
+.expandButton:hover {
+  background: var(--gantt-list-row-hover);
+  color: var(--gantt-text);
 }
 
 .level {
@@ -16,12 +74,9 @@
   min-height: 0;
 }
 
-.level.group {
-  border-bottom: 1px solid var(--gantt-border);
-}
-
 .column {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
@@ -36,6 +91,7 @@
 
 .groupCell {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: flex-start;
   box-sizing: border-box;
@@ -57,11 +113,7 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  /* The group row shares the header with the column row and has a 1px
-     bottom border, so its content box is 0.5px less than 50% of the
-     header's padding box. Match it so the sticky label doesn't jump. */
-  height: calc(50% - 0.5px);
-  padding: 0 8px;
+  height: 100%;
   background: var(--gantt-bg);
   border-right: 1px solid var(--gantt-border);
   font-size: 12px;
@@ -71,6 +123,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   z-index: 1;
+}
+
+.stickyGroupLabel {
+  padding: 0 8px;
 }
 
 .column.weekend {

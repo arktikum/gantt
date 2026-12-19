@@ -20,7 +20,7 @@ import { TaskList } from '@/components/TaskList/index.ts'
 import { TimelineHeader } from '@/components/TimelineHeader/index.ts'
 import { Toolbar } from '@/components/Toolbar/index.ts'
 import { CONNECTOR_CSS_VARS } from '@/connector.ts'
-import { ConnectionDragProvider, GanttProvider, useGanttContext } from '@/context/index.ts'
+import { ConnectionDragProvider, GanttProvider, TaskListCollapseProvider, useGanttContext } from '@/context/index.ts'
 import { useDependencySelection, useSelection } from '@/hooks/index.ts'
 
 import type { GanttChartProps } from './GanttChart.tsx'
@@ -39,9 +39,20 @@ export interface GanttProps {
   onTaskClick?: (taskId: TaskId) => void
   onTaskDoubleClick?: (taskId: TaskId) => void
   onConnectionCreated?: (predecessorId: TaskId, successorId: TaskId, type: DependencyType) => void
+  taskListCollapsible?: boolean
+  defaultTaskListCollapsed?: boolean
 }
 
-export function Gantt({ controller, taskStore, children, className, components, onConnectionCreated }: GanttProps) {
+export function Gantt({
+  controller,
+  taskStore,
+  children,
+  className,
+  components,
+  onConnectionCreated,
+  taskListCollapsible = true,
+  defaultTaskListCollapsed = false,
+}: GanttProps) {
   return (
     <GanttProvider
       controller={controller}
@@ -49,7 +60,12 @@ export function Gantt({ controller, taskStore, children, className, components, 
       components={components}
     >
       <ConnectionDragProvider onConnectionCreated={onConnectionCreated}>
-        <GanttRoot className={className}>{children}</GanttRoot>
+        <TaskListCollapseProvider
+          collapsible={taskListCollapsible}
+          defaultCollapsed={defaultTaskListCollapsed}
+        >
+          <GanttRoot className={className}>{children}</GanttRoot>
+        </TaskListCollapseProvider>
       </ConnectionDragProvider>
     </GanttProvider>
   )

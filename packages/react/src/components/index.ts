@@ -10,6 +10,8 @@ export type { GridProps } from './Grid/index.ts'
 export { ScrollContainer } from './ScrollContainer/index.ts'
 export type { ScrollContainerProps } from './ScrollContainer/index.ts'
 
+export { CollapseIcon, ExpandIcon } from './icons/index.ts'
+
 export { getTaskBarStyle, MilestoneMarker, SummaryBar, TaskBar, TaskBars } from './TaskBars/index.ts'
 export type { MilestoneMarkerProps, SummaryBarProps, TaskBarProps, TaskBarsProps } from './TaskBars/index.ts'
 

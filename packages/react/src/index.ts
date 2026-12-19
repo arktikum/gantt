@@ -40,9 +40,11 @@ import '@/styles/themes/dark.css'
 
 // Components
 export {
+  CollapseIcon,
   ConnectionPreviewLine,
   Dependencies,
   DependencyLine,
+  ExpandIcon,
   Gantt,
   GanttChart,
   GanttContainer,
@@ -83,11 +85,20 @@ export type {
 export type { GanttComponents } from '@/types/components.ts'
 
 // Context
-export { ConnectionDragProvider, GanttProvider, useConnectionDragContext, useGanttContext } from '@/context/index.ts'
+export {
+  ConnectionDragProvider,
+  GanttProvider,
+  TaskListCollapseProvider,
+  useConnectionDragContext,
+  useGanttContext,
+  useTaskListCollapseContext,
+} from '@/context/index.ts'
 export type {
   ConnectionDragProviderProps,
   GanttContextValue,
   GanttProviderProps,
+  TaskListCollapseContextValue,
+  TaskListCollapseProviderProps,
 } from '@/context/index.ts'
 
 // Hooks
@@ -102,6 +113,7 @@ export {
   useSelection,
   useTaskCreation,
   useTaskEditing,
+  useTaskListCollapse,
   useViewport,
   useVisibleTasks,
 } from '@/hooks/index.ts'
@@ -119,5 +131,7 @@ export type {
   UseSelectionResult,
   UseTaskCreationResult,
   UseTaskEditingResult,
+  UseTaskListCollapseOptions,
+  UseTaskListCollapseResult,
   UseViewportResult,
 } from '@/hooks/index.ts'

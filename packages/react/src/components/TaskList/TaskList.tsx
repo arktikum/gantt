@@ -3,6 +3,8 @@ import type { ReactNode, UIEvent } from 'react'
 
 import { Fragment, useCallback, useLayoutEffect, useRef, useState } from 'react'
 
+import { CollapseIcon } from '@/components/icons/index.ts'
+import { useTaskListCollapseContext } from '@/context/index.ts'
 import { useGantt, useLayout, useSelection, useTaskCreation, useTaskEditing, useViewport } from '@/hooks/index.ts'
 import { useTaskStore } from '@/hooks/useGantt.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
@@ -20,6 +22,7 @@ export interface TaskListProps {
   minWidth?: number
   maxWidth?: number
   onWidthChange?: (width: number) => void
+  collapseIcon?: ReactNode
 }
 
 export function TaskList({
@@ -30,6 +33,7 @@ export function TaskList({
   minWidth = 160,
   maxWidth = 600,
   onWidthChange,
+  collapseIcon,
 }: TaskListProps) {
   const controller = useGantt()
   const taskStore = useTaskStore()
@@ -47,6 +51,7 @@ export function TaskList({
   const [dropTarget, setDropTarget] = useState<{ taskId: TaskId; position: 'before' | 'after' } | null>(null)
   const isSyncingRef = useRef(false)
   const rafRef = useRef(0)
+  const taskListCollapse = useTaskListCollapseContext()
 
   // Sync scroll position with viewport (useLayoutEffect to avoid visible jitter).
   // Exact comparison avoids the ~1px quantization jumps during momentum deceleration.
@@ -222,6 +227,10 @@ export function TaskList({
       })()
     : null
 
+  if (taskListCollapse?.collapsible && taskListCollapse.collapsed) {
+    return null
+  }
+
   return (
     <div
       ref={listRef}
@@ -230,14 +239,27 @@ export function TaskList({
     >
       <div className={styles.header}>
         <span>{title}</span>
-        <button
-          className={styles.addButton}
-          type="button"
-          title="Add task"
-          onClick={createTaskAtToday}
-        >
-          +
-        </button>
+        <div className={styles.headerActions}>
+          <button
+            className={styles.addButton}
+            type="button"
+            title="Add task"
+            onClick={createTaskAtToday}
+          >
+            +
+          </button>
+          {taskListCollapse?.collapsible && (
+            <button
+              className={styles.collapseButton}
+              type="button"
+              title="Collapse task list"
+              aria-label="Collapse task list"
+              onClick={taskListCollapse.collapse}
+            >
+              {collapseIcon ?? <CollapseIcon />}
+            </button>
+          )}
+        </div>
       </div>
       <div
         ref={scrollRef}

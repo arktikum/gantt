@@ -14,7 +14,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  width: 5px;
+  width: 2px;
   cursor: col-resize;
   touch-action: none;
   z-index: 4;
@@ -31,6 +31,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   height: var(--gantt-header-height);
   padding: 0 10px 0 12px;
   border-bottom: 1px solid var(--gantt-border);
@@ -40,7 +41,15 @@
   color: var(--gantt-list-header-color);
 }
 
-.addButton {
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.addButton,
+.collapseButton {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -59,7 +68,8 @@
     color 0.12s ease;
 }
 
-.addButton:hover {
+.addButton:hover,
+.collapseButton:hover {
   background: var(--gantt-list-row-hover);
   color: var(--gantt-text);
 }

@@ -2,3 +2,5 @@ export { ConnectionDragProvider, useConnectionDragContext } from './ConnectionDr
 export type { ConnectionDragProviderProps, ConnectionDragState, ConnectionSide } from './ConnectionDragContext.tsx'
 export { GanttProvider, useGanttContext } from './GanttContext.tsx'
 export type { GanttContextValue, GanttProviderProps } from './GanttContext.tsx'
+export { TaskListCollapseProvider, useTaskListCollapseContext } from './TaskListCollapseContext.tsx'
+export type { TaskListCollapseContextValue, TaskListCollapseProviderProps } from './TaskListCollapseContext.tsx'

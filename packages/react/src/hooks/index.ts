@@ -1,10 +1,7 @@
 export { useConnectionDrag } from './useConnectionDrag.ts'
 export type { ConnectionDragState, ConnectionSide, UseConnectionDragResult } from './useConnectionDrag.ts'
 export { useConnectionInteraction } from './useConnectionInteraction.ts'
-export type {
-  UseConnectionInteractionOptions,
-  UseConnectionInteractionResult,
-} from './useConnectionInteraction.ts'
+export type { UseConnectionInteractionOptions, UseConnectionInteractionResult } from './useConnectionInteraction.ts'
 export { useDependencyPaths } from './useDependencyPaths.ts'
 export { useDependencySelection } from './useDependencySelection.ts'
 export type { UseDependencySelectionResult } from './useDependencySelection.ts'
@@ -16,6 +13,8 @@ export { useSelection } from './useSelection.ts'
 export type { UseSelectionResult } from './useSelection.ts'
 export { useTaskCreation } from './useTaskCreation.ts'
 export type { UseTaskCreationResult } from './useTaskCreation.ts'
+export { useTaskListCollapse } from './useTaskListCollapse.ts'
+export type { UseTaskListCollapseOptions, UseTaskListCollapseResult } from './useTaskListCollapse.ts'
 export { useTaskEditing } from './useTaskEditing.ts'
 export type { UseTaskEditingResult } from './useTaskEditing.ts'
 export { useViewport } from './useViewport.ts'
