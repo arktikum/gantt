@@ -71,13 +71,7 @@
 }
 
 .milestoneIcon {
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-  margin-left: 8px;
-  background: var(--gantt-icon-color);
-  border-radius: 1px;
-  transform: rotate(45deg);
+  color: var(--gantt-icon-color);
 }
 
 .editInput {

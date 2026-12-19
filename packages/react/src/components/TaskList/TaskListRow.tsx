@@ -4,6 +4,7 @@ import { Task } from '@arktikum/gantt-core'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 
 import styles from './TaskListRow.module.css'
+import { MilestoneIcon } from '@/components/icons/MilestoneIcon.tsx'
 
 export interface TaskListRowProps {
   task: Task
@@ -136,10 +137,7 @@ export const TaskListRow = memo(function TaskListRow({
         <span className={nameClasses.join(' ')}>{task.name}</span>
       )}
       {task.type === 'milestone' && (
-        <span
-          className={styles.milestoneIcon}
-          aria-hidden="true"
-        />
+        <MilestoneIcon className={styles.milestoneIcon}/>
       )}
     </div>
   )
