@@ -7,9 +7,9 @@ import { ExpandIcon } from '@/components/icons/index.ts'
 import Separator from '@/components/Separator/Separator.tsx'
 import { useTaskListCollapseContext } from '@/context/index.ts'
 import { useGantt, useLayout, useViewport } from '@/hooks/index.ts'
-import { LRU } from '@/utils/lru.ts'
 
 import styles from './TimelineHeader.module.css'
+import { LRU } from '@arktikum/gantt-core'
 
 export interface TimelineHeaderCellProps {
   column: ITimelineColumn

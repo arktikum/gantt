@@ -92,3 +92,4 @@ export { EventEmitter } from './events/EventEmitter.ts'
 
 export { invariant } from './utils/invariant.ts'
 export { requireNotNull } from './utils/require.ts'
+export { LRU } from './utils/lru.ts'

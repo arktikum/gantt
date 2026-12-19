@@ -8,6 +8,9 @@ import type { ITimelineConfig, ITimelineReader, TimeScaleUnit } from '@/types/in
 
 import { DEFAULT_TIMELINE_CONFIG } from '@/types/index.ts'
 import { MS_PER_DAY, MS_PER_HOUR } from '@/utils/date.ts'
+import { LRU } from '@/utils/lru.ts'
+
+const LABEL_CACHE = new LRU<string, string>(100)
 
 export class TimelineCalculator implements ITimelineReader {
   private _config: ITimelineConfig
@@ -120,6 +123,18 @@ export class TimelineCalculator implements ITimelineReader {
   }
 
   formatDate(date: Date, unit: TimeScaleUnit): string {
+    const cacheKey = `${date.getTime()}-${unit}`
+    const cached = LABEL_CACHE.get(cacheKey)
+    if (cached) {
+      return cached
+    }
+
+    const result = this.doFormatDate(date, unit)
+    LABEL_CACHE.put(cacheKey, result)
+    return result
+  }
+
+  private doFormatDate(date: Date, unit: TimeScaleUnit): string {
     switch (unit) {
       case 'hour':
         return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
