@@ -57,7 +57,10 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  height: 50%;
+  /* The group row shares the header with the column row and has a 1px
+     bottom border, so its content box is 0.5px less than 50% of the
+     header's padding box. Match it so the sticky label doesn't jump. */
+  height: calc(50% - 0.5px);
   padding: 0 8px;
   background: var(--gantt-bg);
   border-right: 1px solid var(--gantt-border);
