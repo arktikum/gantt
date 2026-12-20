@@ -1,4 +1,4 @@
-.taskList {
+.list {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -48,8 +48,7 @@
   margin-left: auto;
 }
 
-.addButton,
-.collapseButton {
+.headerAction {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -68,8 +67,7 @@
     color 0.12s ease;
 }
 
-.addButton:hover,
-.collapseButton:hover {
+.headerAction:hover {
   background: var(--gantt-list-row-hover);
   color: var(--gantt-text);
 }
@@ -83,14 +81,4 @@
 
 .rowsContent {
   position: relative;
-}
-
-.dropIndicator {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--gantt-selection-border);
-  pointer-events: none;
-  z-index: 2;
 }

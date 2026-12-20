@@ -1,10 +1,12 @@
 import type { TaskId } from '@arktikum/gantt-core'
 
 import { Task } from '@arktikum/gantt-core'
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { memo } from 'react'
+
+import { MilestoneIcon } from '@/components/icons/MilestoneIcon.tsx'
+import { ListItem } from '@/components/List/ListItem.tsx'
 
 import styles from './TaskListRow.module.css'
-import { MilestoneIcon } from '@/components/icons/MilestoneIcon.tsx'
 
 export interface TaskListRowProps {
   task: Task
@@ -14,6 +16,7 @@ export interface TaskListRowProps {
   isEditing: boolean
   isCollapsed: boolean
   hasChildren: boolean
+  dropPosition?: 'before' | 'after' | null
   onClick: (taskId: TaskId, e: React.MouseEvent) => void
   onToggleCollapse: (taskId: TaskId, e: React.MouseEvent) => void
   onCommitEdit: (taskId: TaskId, name: string) => void
@@ -33,6 +36,7 @@ export const TaskListRow = memo(function TaskListRow({
   isEditing,
   isCollapsed,
   hasChildren,
+  dropPosition,
   onClick,
   onToggleCollapse,
   onCommitEdit,
@@ -43,102 +47,27 @@ export const TaskListRow = memo(function TaskListRow({
   onDrop,
   onDragEnd,
 }: TaskListRowProps) {
-  const inputRef = useRef<HTMLInputElement>(null)
-  const [editValue, setEditValue] = useState(task.name)
-
-  useEffect(() => {
-    if (isEditing) {
-      setEditValue(task.name)
-      requestAnimationFrame(() => {
-        inputRef.current?.focus()
-        inputRef.current?.select()
-      })
-    }
-  }, [isEditing, task.name])
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        e.preventDefault()
-        onCommitEdit(task.id, (e.target as HTMLInputElement).value)
-      } else if (e.key === 'Escape') {
-        e.preventDefault()
-        onCancelEdit(task.id)
-      }
-    },
-    [task.id, onCommitEdit, onCancelEdit]
-  )
-
-  const handleBlur = useCallback(
-    (e: React.FocusEvent<HTMLInputElement>) => {
-      onCommitEdit(task.id, e.target.value)
-    },
-    [task.id, onCommitEdit]
-  )
-
-  const rowClasses = [styles.row]
-  if (isSelected) rowClasses.push(styles.selected)
-
-  const nameClasses = [styles.taskName]
-  if (task.type === 'summary') nameClasses.push(styles.summary)
-  if (task.type === 'milestone') nameClasses.push(styles.milestone)
-
-  const expandClasses = [styles.expandButton]
-  if (!hasChildren) expandClasses.push(styles.hidden)
-  if (isCollapsed) expandClasses.push(styles.collapsed)
-
   return (
-    <div
-      className={rowClasses.join(' ')}
-      style={{
-        position: 'absolute',
-        top: y,
-        left: 0,
-        right: 0,
-        paddingLeft: 8 + level * 20,
-      }}
-      draggable={draggable === true && !isEditing}
-      onDragStart={(e) => onDragStart?.(task.id, e)}
-      onDragOver={(e) => onDragOver?.(task.id, e)}
-      onDrop={(e) => onDrop?.(task.id, e)}
+    <ListItem
+      id={task.id}
+      level={level}
+      y={y}
+      name={task.name}
+      icon={task.type === 'milestone' ? <MilestoneIcon className={styles.milestoneIcon} /> : undefined}
+      isSelected={isSelected}
+      isEditing={isEditing}
+      isCollapsed={isCollapsed}
+      hasChildren={hasChildren}
+      dropPosition={dropPosition}
+      onClick={onClick}
+      onToggleCollapse={onToggleCollapse}
+      onCommitEdit={onCommitEdit}
+      onCancelEdit={onCancelEdit}
+      draggable={draggable}
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
       onDragEnd={onDragEnd}
-      onClick={(e) => onClick(task.id, e)}
-    >
-      <button
-        className={expandClasses.join(' ')}
-        onClick={(e) => onToggleCollapse(task.id, e)}
-        tabIndex={-1}
-      >
-        <svg
-          className={styles.chevron}
-          viewBox="0 0 24 24"
-          width="14"
-          height="14"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </button>
-      {isEditing ? (
-        <input
-          ref={inputRef}
-          className={styles.editInput}
-          value={editValue}
-          onChange={(e) => setEditValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-          onBlur={handleBlur}
-        />
-      ) : (
-        <span className={nameClasses.join(' ')}>{task.name}</span>
-      )}
-      {task.type === 'milestone' && (
-        <MilestoneIcon className={styles.milestoneIcon}/>
-      )}
-    </div>
+    />
   )
 })

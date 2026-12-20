@@ -7,10 +7,13 @@ export type { GanttChartProps, GanttContainerProps, GanttProps } from './Gantt/i
 export { Grid } from './Grid/index.ts'
 export type { GridProps } from './Grid/index.ts'
 
+export { List, ListItem } from './List/index.ts'
+export type { DropIndicator, ListItemId, ListItemProps, ListProps, ListRenderMeta } from './List/index.ts'
+
 export { ScrollContainer } from './ScrollContainer/index.ts'
 export type { ScrollContainerProps } from './ScrollContainer/index.ts'
 
-export { CollapseIcon, ExpandIcon } from './icons/index.ts'
+export { ChevronIcon, CollapseIcon, ExpandIcon } from './icons/index.ts'
 
 export { getTaskBarStyle, MilestoneMarker, SummaryBar, TaskBar, TaskBars } from './TaskBars/index.ts'
 export type { MilestoneMarkerProps, SummaryBarProps, TaskBarProps, TaskBarsProps } from './TaskBars/index.ts'

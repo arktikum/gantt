@@ -1,9 +1,10 @@
 import type { TaskId } from '@arktikum/gantt-core'
-import type { ReactNode, UIEvent } from 'react'
+import type { ReactNode } from 'react'
 
-import { Fragment, useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 
-import { CollapseIcon } from '@/components/icons/index.ts'
+import { List } from '@/components/List/index.ts'
+import listStyles from '@/components/List/List.module.css'
 import { useTaskListCollapseContext } from '@/context/index.ts'
 import { useGantt, useLayout, useSelection, useTaskCreation, useTaskEditing, useViewport } from '@/hooks/index.ts'
 import { useTaskStore } from '@/hooks/useGantt.ts'
@@ -11,7 +12,6 @@ import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
 import type { TaskListRowProps } from './TaskListRow.tsx'
 
-import styles from './TaskList.module.css'
 import { TaskListRow } from './TaskListRow.tsx'
 
 export interface TaskListProps {
@@ -43,81 +43,9 @@ export function TaskList({
   const { selectTask, selectRange, selectedTaskIds } = useSelection()
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
   const { createTaskAtToday } = useTaskCreation()
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const listRef = useRef<HTMLDivElement>(null)
-  const resizeDragRef = useRef<{ startX: number; startWidth: number } | null>(null)
-  const [width, setWidth] = useState<number | null>(null)
+  const taskListCollapse = useTaskListCollapseContext()
   const [draggedId, setDraggedId] = useState<TaskId | null>(null)
   const [dropTarget, setDropTarget] = useState<{ taskId: TaskId; position: 'before' | 'after' } | null>(null)
-  const isSyncingRef = useRef(false)
-  const rafRef = useRef(0)
-  const taskListCollapse = useTaskListCollapseContext()
-
-  // Sync scroll position with viewport (useLayoutEffect to avoid visible jitter).
-  // Exact comparison avoids the ~1px quantization jumps during momentum deceleration.
-  useLayoutEffect(() => {
-    const el = scrollRef.current
-    if (el && el.scrollTop !== viewport.y) {
-      isSyncingRef.current = true
-      el.scrollTop = viewport.y
-    }
-  }, [viewport.y])
-
-  const handleScroll = useCallback(
-    (e: UIEvent<HTMLDivElement>) => {
-      // Skip scroll events caused by programmatic sync
-      if (isSyncingRef.current) {
-        isSyncingRef.current = false
-        return
-      }
-
-      const target = e.currentTarget
-      cancelAnimationFrame(rafRef.current)
-      rafRef.current = requestAnimationFrame(() => {
-        setViewport({ y: target.scrollTop })
-      })
-    },
-    [setViewport]
-  )
-
-  const handleResizePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const el = listRef.current
-    if (!el) return
-
-    e.preventDefault()
-    resizeDragRef.current = {
-      startX: e.clientX,
-      startWidth: el.getBoundingClientRect().width,
-    }
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }, [])
-
-  const handleResizePointerMove = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      const drag = resizeDragRef.current
-      if (!drag) return
-
-      const next = Math.min(maxWidth, Math.max(minWidth, drag.startWidth + e.clientX - drag.startX))
-      setWidth(next)
-    },
-    [minWidth, maxWidth]
-  )
-
-  const handleResizePointerUp = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      const drag = resizeDragRef.current
-      resizeDragRef.current = null
-
-      if (drag) {
-        const next = Math.min(maxWidth, Math.max(minWidth, drag.startWidth + e.clientX - drag.startX))
-        setWidth(next)
-        onWidthChange?.(next)
-      }
-
-      e.currentTarget.releasePointerCapture?.(e.pointerId)
-    },
-    [minWidth, maxWidth, onWidthChange]
-  )
 
   const handleRowClick = useCallback(
     (taskId: TaskId, e: React.MouseEvent) => {
@@ -218,116 +146,57 @@ export function TaskList({
     [stopEditing]
   )
 
-  const indicatorY = dropTarget
-    ? (() => {
-        const target = visibleTasks.find((row) => row.id === dropTarget.taskId)
-        if (!target) return null
-        const top = target.layout.y - viewport.y * layout.scaleY
-        return dropTarget.position === 'before' ? top : top + controller.getRowHeight()
-      })()
-    : null
-
-  if (taskListCollapse?.collapsible && taskListCollapse.collapsed) {
-    return null
-  }
+  const headerActions = (
+    <button
+      className={listStyles.headerAction}
+      type="button"
+      title="Add task"
+      onClick={createTaskAtToday}
+    >
+      +
+    </button>
+  )
 
   return (
-    <div
-      ref={listRef}
-      className={`${styles.taskList} ${className ?? ''}`}
-      style={width !== null ? { width: `${width}px`, minWidth: `${width}px` } : undefined}
-    >
-      <div className={styles.header}>
-        <span>{title}</span>
-        <div className={styles.headerActions}>
-          <button
-            className={styles.addButton}
-            type="button"
-            title="Add task"
-            onClick={createTaskAtToday}
-          >
-            +
-          </button>
-          {taskListCollapse?.collapsible && (
-            <button
-              className={styles.collapseButton}
-              type="button"
-              title="Collapse task list"
-              aria-label="Collapse task list"
-              onClick={taskListCollapse.collapse}
-            >
-              {collapseIcon ?? <CollapseIcon />}
-            </button>
-          )}
-        </div>
-      </div>
-      <div
-        ref={scrollRef}
-        className={styles.rows}
-        onScroll={handleScroll}
-      >
-        <div
-          className={styles.rowsContent}
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            minWidth: '1px',
-            height: layout.totalHeight,
-          }}
-        ></div>
-        <div
-          style={{
-            position: 'sticky',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            zIndex: 1,
-          }}
-        >
-          {visibleTasks.map((row) => {
-            const rowProps: TaskListRowProps = {
-              task: row.task,
-              level: row.level,
-              y: row.layout.y - viewport.y * layout.scaleY,
-              isSelected: selectedTaskIds.has(row.id),
-              isEditing: editingTaskId === row.id,
-              isCollapsed: row.isCollapsed,
-              hasChildren: row.children.length > 0,
-              onClick: handleRowClick,
-              onToggleCollapse: handleToggleCollapse,
-              onCommitEdit: handleCommitEdit,
-              onCancelEdit: handleCancelEdit,
-              draggable: editingTaskId !== row.id,
-              onDragStart: handleDragStart,
-              onDragOver: handleDragOver,
-              onDrop: handleDrop,
-              onDragEnd: handleDragEnd,
-            }
-            return renderRow ? (
-              <Fragment key={row.id}>{renderRow(rowProps)}</Fragment>
-            ) : (
-              <TaskListRow
-                key={row.id}
-                {...rowProps}
-              />
-            )
-          })}
-          {dropTarget && indicatorY !== null && (
-            <div
-              className={styles.dropIndicator}
-              style={{ top: indicatorY }}
-            />
-          )}
-        </div>
-      </div>
-      <div
-        className={styles.resizeHandle}
-        onPointerDown={handleResizePointerDown}
-        onPointerMove={handleResizePointerMove}
-        onPointerUp={handleResizePointerUp}
-      />
-    </div>
+    <List
+      className={className}
+      title={title}
+      headerActions={headerActions}
+      collapsible={taskListCollapse?.collapsible === true}
+      collapsed={taskListCollapse?.collapsed === true}
+      onCollapse={taskListCollapse?.collapse}
+      collapseIcon={collapseIcon}
+      items={visibleTasks}
+      getItemId={(row) => row.id}
+      totalHeight={layout.totalHeight}
+      scrollTop={viewport.y}
+      onScrollTopChange={(y) => setViewport({ y })}
+      dropIndicator={dropTarget ? { itemId: dropTarget.taskId, position: dropTarget.position } : null}
+      minWidth={minWidth}
+      maxWidth={maxWidth}
+      onWidthChange={onWidthChange}
+      renderItem={(row, _index, meta) => {
+        const rowProps: TaskListRowProps = {
+          task: row.task,
+          level: row.level,
+          y: row.layout.y - viewport.y * layout.scaleY,
+          isSelected: selectedTaskIds.has(row.id),
+          isEditing: editingTaskId === row.id,
+          isCollapsed: row.isCollapsed,
+          hasChildren: row.children.length > 0,
+          dropPosition: meta.dropPosition,
+          onClick: handleRowClick,
+          onToggleCollapse: handleToggleCollapse,
+          onCommitEdit: handleCommitEdit,
+          onCancelEdit: handleCancelEdit,
+          draggable: editingTaskId !== row.id,
+          onDragStart: handleDragStart,
+          onDragOver: handleDragOver,
+          onDrop: handleDrop,
+          onDragEnd: handleDragEnd,
+        }
+        return renderRow ? renderRow(rowProps) : <TaskListRow {...rowProps} />
+      }}
+    />
   )
 }

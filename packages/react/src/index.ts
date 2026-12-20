@@ -40,6 +40,7 @@ import '@/styles/themes/dark.css'
 
 // Components
 export {
+  ChevronIcon,
   CollapseIcon,
   ConnectionPreviewLine,
   Dependencies,
@@ -50,6 +51,8 @@ export {
   GanttContainer,
   getTaskBarStyle,
   Grid,
+  List,
+  ListItem,
   MilestoneMarker,
   ScrollContainer,
   SummaryBar,
@@ -65,10 +68,15 @@ export type {
   ConnectionPreviewLineProps,
   DependenciesProps,
   DependencyLineProps,
+  DropIndicator,
   GanttChartProps,
   GanttContainerProps,
   GanttProps,
   GridProps,
+  ListItemId,
+  ListItemProps,
+  ListProps,
+  ListRenderMeta,
   MilestoneMarkerProps,
   ScrollContainerProps,
   SummaryBarProps,
