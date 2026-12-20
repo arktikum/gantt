@@ -1,10 +1,9 @@
 import type { TaskId } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
+import { List } from '@arktikum/components-react'
 import { useCallback, useState } from 'react'
 
-import { List } from '@/components/List/index.ts'
-import listStyles from '@/components/List/List.module.css'
 import { useTaskListCollapseContext } from '@/context/index.ts'
 import { useGantt, useLayout, useSelection, useTaskCreation, useTaskEditing, useViewport } from '@/hooks/index.ts'
 import { useTaskStore } from '@/hooks/useGantt.ts'
@@ -12,6 +11,7 @@ import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
 import type { TaskListRowProps } from './TaskListRow.tsx'
 
+import styles from './TaskList.module.css'
 import { TaskListRow } from './TaskListRow.tsx'
 
 export interface TaskListProps {
@@ -21,6 +21,7 @@ export interface TaskListProps {
   renderRow?: (props: TaskListRowProps) => ReactNode
   minWidth?: number
   maxWidth?: number
+  width?: number
   onWidthChange?: (width: number) => void
   collapseIcon?: ReactNode
 }
@@ -32,6 +33,7 @@ export function TaskList({
   renderRow,
   minWidth = 160,
   maxWidth = 600,
+  width,
   onWidthChange,
   collapseIcon,
 }: TaskListProps) {
@@ -148,7 +150,7 @@ export function TaskList({
 
   const headerActions = (
     <button
-      className={listStyles.headerAction}
+      className={styles.addButton}
       type="button"
       title="Add task"
       onClick={createTaskAtToday}
@@ -174,6 +176,7 @@ export function TaskList({
       dropIndicator={dropTarget ? { itemId: dropTarget.taskId, position: dropTarget.position } : null}
       minWidth={minWidth}
       maxWidth={maxWidth}
+      width={width}
       onWidthChange={onWidthChange}
       renderItem={(row, _index, meta) => {
         const rowProps: TaskListRowProps = {

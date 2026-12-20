@@ -53,4 +53,24 @@
   --gantt-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
   --gantt-glow: 0 0 0 3px rgba(129, 140, 248, 0.3);
   --gantt-radius: 6px;
+
+  /* @arktikum/components-react variables (mapped to the Gantt theme) */
+  --ark-border: var(--gantt-border);
+  --ark-text: var(--gantt-text);
+  --ark-text-secondary: var(--gantt-text-secondary);
+  --ark-surface: var(--gantt-bg);
+  --ark-muted: var(--gantt-list-bg);
+  --ark-accent: #6366f1;
+  --ark-icon-color: var(--gantt-icon-color);
+  --ark-icon-color-hover: var(--gantt-icon-color-hover);
+  --ark-selection-border: var(--gantt-selection-border);
+  --ark-list-bg: var(--gantt-list-bg);
+  --ark-list-header-color: var(--gantt-list-header-color);
+  --ark-list-row-hover: var(--gantt-list-row-hover);
+  --ark-list-row-selected: var(--gantt-list-row-selected);
+  --ark-list-row-selected-text: var(--gantt-list-row-selected-text);
+  --ark-radius: var(--gantt-radius);
+  --ark-row-height: var(--gantt-row-height);
+  --ark-header-height: var(--gantt-header-height);
+  --ark-task-list-width: var(--gantt-task-list-width);
 }

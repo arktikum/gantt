@@ -35,6 +35,7 @@
  */
 
 // Themes
+import '@arktikum/components-react/styles.css'
 import '@/styles/theme.css'
 import '@/styles/themes/dark.css'
 

@@ -6,6 +6,9 @@ settings:
 
 catalogs:
   default:
+    '@arktikum/components-react':
+      specifier: 0.0.2
+      version: 0.0.2
     '@types/node':
       specifier: 24.5.0
       version: 24.5.0
@@ -168,6 +171,10 @@ importers:
         version: 7.1.5(@types/node@24.5.0)(yaml@2.8.2)
 
   packages/react:
+    dependencies:
+      '@arktikum/components-react':
+        specifier: 'catalog:'
+        version: 0.0.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
     devDependencies:
       '@arktikum/gantt-core':
         specifier: workspace:*
@@ -201,6 +208,12 @@ importers:
         version: 3.2.4(@types/node@24.5.0)(yaml@2.8.2)
 
 packages:
+
+  '@arktikum/components-react@0.0.2':
+    resolution: {integrity: sha512-WqUM/h++tO0hryf1i1jov/1IeU+Rrf9HwjhT5Wm/t1Op9nxpBE7I8NxRL8adO2yTKc8Bb8Ek/OaWrXNhc1Ea2g==}
+    peerDependencies:
+      react: '>=18.0.0'
+      react-dom: '>=18.0.0'
 
   '@babel/code-frame@7.28.6':
     resolution: {integrity: sha512-JYgintcMjRiCvS8mMECzaEn+m3PfoQiyqukOMCCVQtoJGYJw8j/8LBJEiqkHLkfwCcs74E3pbAUFNg7d9VNJ+Q==}
@@ -3591,6 +3604,11 @@ packages:
     engines: {node: '>=10'}
 
 snapshots:
+
+  '@arktikum/components-react@0.0.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      react: 18.3.1
+      react-dom: 18.3.1(react@18.3.1)
 
   '@babel/code-frame@7.28.6':
     dependencies:

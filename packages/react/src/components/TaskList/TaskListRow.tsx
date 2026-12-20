@@ -1,10 +1,10 @@
 import type { TaskId } from '@arktikum/gantt-core'
 
+import { ListItem } from '@arktikum/components-react'
 import { Task } from '@arktikum/gantt-core'
 import { memo } from 'react'
 
 import { MilestoneIcon } from '@/components/icons/MilestoneIcon.tsx'
-import { ListItem } from '@/components/List/ListItem.tsx'
 
 import styles from './TaskListRow.module.css'
 
