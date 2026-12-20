@@ -103,14 +103,8 @@ export const ListItem = memo(function ListItem({
       className={rowClasses.join(' ')}
       style={
         y !== undefined
-          ? {
-              position: 'absolute',
-              top: y,
-              left: 0,
-              right: 0,
-              paddingLeft: 8 + level * 20,
-            }
-          : { paddingLeft: 8 + level * 20 }
+          ? { position: 'absolute', top: y, left: 0, right: 0 }
+          : undefined
       }
       draggable={draggable === true && !isEditing}
       onDragStart={(e) => onDragStart?.(id, e)}
@@ -119,30 +113,35 @@ export const ListItem = memo(function ListItem({
       onDragEnd={onDragEnd}
       onClick={(e) => onClick(id, e)}
     >
-      <button
-        className={expandClasses.join(' ')}
-        onClick={(e) => onToggleCollapse(id, e)}
-        tabIndex={-1}
+      <div
+        className={styles.content}
+        style={{ paddingLeft: 2 + level * 20 }}
       >
-        <ChevronIcon className={styles.chevron} />
-      </button>
-      {isEditing ? (
-        <input
-          ref={inputRef}
-          className={styles.editInput}
-          value={editValue}
-          onChange={(e) => setEditValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-          onBlur={handleBlur}
-        />
-      ) : children !== undefined ? (
-        children
-      ) : (
-        <>
-          <span className={nameClasses.join(' ')}>{name}</span>
-          {icon}
-        </>
-      )}
+        <button
+          className={expandClasses.join(' ')}
+          onClick={(e) => onToggleCollapse(id, e)}
+          tabIndex={-1}
+        >
+          <ChevronIcon className={styles.chevron} />
+        </button>
+        {isEditing ? (
+          <input
+            ref={inputRef}
+            className={styles.editInput}
+            value={editValue}
+            onChange={(e) => setEditValue(e.target.value)}
+            onKeyDown={handleKeyDown}
+            onBlur={handleBlur}
+          />
+        ) : children !== undefined ? (
+          children
+        ) : (
+          <>
+            <span className={nameClasses.join(' ')}>{name}</span>
+            {icon}
+          </>
+        )}
+      </div>
     </div>
   )
 })
