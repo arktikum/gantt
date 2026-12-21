@@ -16,7 +16,9 @@ import { TaskListRow } from './TaskListRow.tsx'
 
 export interface TaskListProps {
   className?: string
+  variant?: 'island' | 'default'
   title?: string
+  withHeaderActions?: boolean
   onTaskClick?: (taskId: TaskId) => void
   renderRow?: (props: TaskListRowProps) => ReactNode
   minWidth?: number
@@ -29,8 +31,10 @@ export interface TaskListProps {
 export function TaskList({
   className,
   title = 'Tasks',
+  withHeaderActions,
   onTaskClick,
   renderRow,
+  variant,
   minWidth = 160,
   maxWidth = 600,
   width,
@@ -162,8 +166,9 @@ export function TaskList({
   return (
     <List
       className={className}
+      variant={variant}
       title={title}
-      headerActions={headerActions}
+      headerActions={withHeaderActions ? headerActions : undefined}
       collapsible={taskListCollapse?.collapsible === true}
       collapsed={taskListCollapse?.collapsed === true}
       onCollapse={taskListCollapse?.collapse}

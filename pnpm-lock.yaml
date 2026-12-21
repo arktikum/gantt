@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@arktikum/components-react':
-      specifier: 0.0.2
-      version: 0.0.2
+      specifier: 0.0.3
+      version: 0.0.3
     '@types/node':
       specifier: 24.5.0
       version: 24.5.0
@@ -174,7 +174,7 @@ importers:
     dependencies:
       '@arktikum/components-react':
         specifier: 'catalog:'
-        version: 0.0.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 0.0.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
     devDependencies:
       '@arktikum/gantt-core':
         specifier: workspace:*
@@ -209,8 +209,8 @@ importers:
 
 packages:
 
-  '@arktikum/components-react@0.0.2':
-    resolution: {integrity: sha512-WqUM/h++tO0hryf1i1jov/1IeU+Rrf9HwjhT5Wm/t1Op9nxpBE7I8NxRL8adO2yTKc8Bb8Ek/OaWrXNhc1Ea2g==}
+  '@arktikum/components-react@0.0.3':
+    resolution: {integrity: sha512-jRgJ8QvnFNL0ypobzQDfQktAXdP47AoL0V/MNctMgc+/aHU9PEbhBZDmaANfzFp2iWndLYUTTrzaqz7qjyW4gg==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -3605,7 +3605,7 @@ packages:
 
 snapshots:
 
-  '@arktikum/components-react@0.0.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@arktikum/components-react@0.0.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
