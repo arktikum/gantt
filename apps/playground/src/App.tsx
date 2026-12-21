@@ -1,13 +1,31 @@
+import type { TimeScaleUnit } from '@arktikum/gantt-core'
+
+import {
+  Body,
+  Favicon,
+  FloatingToolbar,
+  FloatingToolbarDivider,
+  FloatingToolbarField,
+  FloatingToolbarFieldValue,
+  FloatingToolbarIconGroup,
+  FloatingToolbarSection,
+  Header,
+  Layout,
+  Select,
+} from '@arktikum/components-site'
 import { createGantt, TaskStore } from '@arktikum/gantt-core'
 import { Gantt } from '@arktikum/gantt-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { type ChangeEvent, useCallback, useEffect, useMemo, useState } from 'react'
 
-import { FloatingToolbar } from '@/components/FloatingToolbar/index.ts'
+import { Button } from '@/components/Button/index.ts'
 
-import styles from './App.module.css'
 import { generateMockData } from './data/mockData.ts'
 
+import '@arktikum/components-site/styles.css'
 import '@arktikum/gantt-react/styles.css'
+
+const SAMPLE_SIZES = [10, 100, 1_000, 10_000, 100_000, 1_000_000] as const
+const TIME_UNITS: TimeScaleUnit[] = ['hour', 'day', 'week', 'month', 'quarter', 'year']
 
 export function App() {
   const [sampleSize, setSampleSize] = useState(100)
@@ -62,43 +80,41 @@ export function App() {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
   }, [])
 
-  return (
-    <div className={styles.app}>
-      <header className={styles.header}>
-        <img
-          className={styles.logo}
-          src={`${import.meta.env.BASE_URL}icons/arkticum.svg`}
-          alt=""
-        />
-        <h1 className={styles.title}>Arktikum Gantt</h1>
-        <a
-          className={styles.githubLink}
-          href="https://github.com/arktikum/gantt"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="View source on GitHub"
-          title="View source on GitHub"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            width="20"
-            height="20"
-            aria-hidden="true"
-          >
-            <path
-              fill="currentColor"
-              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-            />
-          </svg>
-        </a>
-      </header>
+  const handleSampleSizeChange = useCallback((e: ChangeEvent<HTMLSelectElement>) => {
+    setSampleSize(Number(e.target.value))
+  }, [])
 
-      <div className={styles.ganttWrapper}>
+  const handleZoomIn = useCallback(() => {
+    const config = gantt.getTimelineConfig()
+    gantt.setZoom(Math.min(config.pixelsPerUnit * 1.5, 200))
+  }, [gantt])
+
+  const handleZoomOut = useCallback(() => {
+    const config = gantt.getTimelineConfig()
+    gantt.setZoom(Math.max(config.pixelsPerUnit / 1.5, 5))
+  }, [gantt])
+
+  const handleUnitChange = useCallback(
+    (e: ChangeEvent<HTMLSelectElement>) => {
+      gantt.setTimeScaleUnit(e.target.value as TimeScaleUnit)
+    },
+    [gantt]
+  )
+
+  return (
+    <Layout>
+      <Favicon />
+      <Header
+        title="Arktikum Gantt"
+        githubLink="https://github.com/arktikum/gantt"
+      />
+
+      <Body>
         <Gantt
           controller={gantt}
           taskStore={taskStore}
         >
-          <Gantt.Container >
+          <Gantt.Container>
             <Gantt.TaskList />
             <Gantt.Chart>
               <Gantt.TimelineHeader />
@@ -111,14 +127,94 @@ export function App() {
           </Gantt.Container>
         </Gantt>
 
-        <FloatingToolbar
-          controller={gantt}
-          sampleSize={sampleSize}
-          onSampleSizeChange={(size) => setSampleSize(size)}
-          theme={theme}
-          onToggleTheme={toggleTheme}
-        />
-      </div>
-    </div>
+        <FloatingToolbar>
+          <FloatingToolbarSection>
+            <FloatingToolbarField label="Sample:">
+              <Select
+                value={sampleSize}
+                onChange={handleSampleSizeChange}
+                title="Sample size"
+              >
+                {SAMPLE_SIZES.map((size) => (
+                  <option
+                    key={size}
+                    value={size}
+                  >
+                    {size.toLocaleString()}
+                  </option>
+                ))}
+              </Select>
+            </FloatingToolbarField>
+
+            <FloatingToolbarField label="Tasks:">
+              <FloatingToolbarFieldValue>{gantt.taskCount.toLocaleString()}</FloatingToolbarFieldValue>
+            </FloatingToolbarField>
+
+            <FloatingToolbarField label="Deps:">
+              <FloatingToolbarFieldValue>{gantt.dependencyCount.toLocaleString()}</FloatingToolbarFieldValue>
+            </FloatingToolbarField>
+
+            <FloatingToolbarField label="Theme:">
+              <Button
+                variant="icon"
+                onClick={toggleTheme}
+                title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+              >
+                {theme === 'light' ? '☾' : '☀'}
+              </Button>
+            </FloatingToolbarField>
+          </FloatingToolbarSection>
+
+          <FloatingToolbarDivider />
+
+          <FloatingToolbarSection>
+            <FloatingToolbarField label="Zoom:">
+              <FloatingToolbarIconGroup>
+                <Button
+                  variant="icon"
+                  onClick={handleZoomOut}
+                  title="Zoom out"
+                >
+                  −
+                </Button>
+                <Button
+                  variant="icon"
+                  onClick={handleZoomIn}
+                  title="Zoom in"
+                >
+                  +
+                </Button>
+              </FloatingToolbarIconGroup>
+            </FloatingToolbarField>
+
+            <FloatingToolbarField label="Scale:">
+              <Select
+                value={gantt.getTimelineConfig().unit}
+                onChange={handleUnitChange}
+                title="Time scale"
+              >
+                {TIME_UNITS.map((unit) => (
+                  <option
+                    key={unit}
+                    value={unit}
+                  >
+                    {unit.charAt(0).toUpperCase() + unit.slice(1)}
+                  </option>
+                ))}
+              </Select>
+            </FloatingToolbarField>
+          </FloatingToolbarSection>
+
+          <FloatingToolbarDivider />
+
+          <FloatingToolbarSection>
+            <Button onClick={() => gantt.expandAll()}>Expand all</Button>
+            <Button onClick={() => gantt.collapseAll()}>Collapse all</Button>
+            <Button onClick={() => gantt.clear()}>Remove all</Button>
+            <Button onClick={() => gantt.scrollToToday()}>Today</Button>
+          </FloatingToolbarSection>
+        </FloatingToolbar>
+      </Body>
+    </Layout>
   )
 }

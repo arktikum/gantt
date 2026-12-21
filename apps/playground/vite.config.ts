@@ -5,7 +5,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: process.env.BASE_PATH || '/',
   plugins: [react()],
-  publicDir: 'assets',
   resolve: {
     alias: {
       '@': resolve(__dirname, './src'),

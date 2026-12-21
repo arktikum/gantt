@@ -5,11 +5,13 @@
 }
 
 :root {
-  --pg-bg: #fafafa;
+  --pg-bg: #ffffff;
   --pg-surface: #ffffff;
-  --pg-border: #e4e4e7;
+  --pg-border: #f3f3f3;
+  --pg-header-border: var(--pg-border);
   --pg-text: #18181b;
   --pg-text-secondary: #71717a;
+  --pg-muted: #f4f4f5;
   --pg-accent: #6366f1;
 }
 
@@ -17,8 +19,10 @@
   --pg-bg: #0e0e11;
   --pg-surface: #0e0e11;
   --pg-border: #26262b;
+  --pg-header-border: var(--pg-border);
   --pg-text: #f4f4f5;
   --pg-text-secondary: #9d9da8;
+  --pg-muted: #1b1b20;
   --pg-accent: #6366f1;
 }
 

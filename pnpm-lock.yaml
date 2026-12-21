@@ -9,6 +9,9 @@ catalogs:
     '@arktikum/components-react':
       specifier: 0.0.3
       version: 0.0.3
+    '@arktikum/components-site':
+      specifier: 0.0.5
+      version: 0.0.5
     '@types/node':
       specifier: 24.5.0
       version: 24.5.0
@@ -95,6 +98,9 @@ importers:
 
   apps/playground:
     dependencies:
+      '@arktikum/components-site':
+        specifier: 'catalog:'
+        version: 0.0.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@arktikum/gantt-core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -211,6 +217,12 @@ packages:
 
   '@arktikum/components-react@0.0.3':
     resolution: {integrity: sha512-jRgJ8QvnFNL0ypobzQDfQktAXdP47AoL0V/MNctMgc+/aHU9PEbhBZDmaANfzFp2iWndLYUTTrzaqz7qjyW4gg==}
+    peerDependencies:
+      react: '>=18.0.0'
+      react-dom: '>=18.0.0'
+
+  '@arktikum/components-site@0.0.5':
+    resolution: {integrity: sha512-fX8cmBxB1AAtluVsVOIQafiw0R455JtxIAKWNmuXepSqvywPaFAQ1eODvOG+yOTcIkFhPz/mD5bemJwV1FPpeQ==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -3606,6 +3618,11 @@ packages:
 snapshots:
 
   '@arktikum/components-react@0.0.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      react: 18.3.1
+      react-dom: 18.3.1(react@18.3.1)
+
+  '@arktikum/components-site@0.0.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
