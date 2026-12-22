@@ -114,6 +114,7 @@ export type {
 export {
   useConnectionDrag,
   useConnectionInteraction,
+  useContentOffset,
   useDependencyPaths,
   useDependencySelection,
   useDrag,
@@ -130,6 +131,7 @@ export {
 export type {
   ConnectionDragState,
   ConnectionSide,
+  ContentOffset,
   DragState,
   DragType,
   UseConnectionDragResult,

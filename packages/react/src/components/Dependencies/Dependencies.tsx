@@ -6,7 +6,7 @@ import { Fragment, useCallback, useRef } from 'react'
 import { ConnectionPreviewLine, DependencyLine } from '@/components'
 import { CONNECTOR_OFFSET, MILESTONE_CONNECTOR_OFFSET } from '@/connector.ts'
 import { useConnectionDragContext } from '@/context/index.ts'
-import { useDependencyPaths, useLayout, useViewport } from '@/hooks/index.ts'
+import { useContentOffset, useDependencyPaths } from '@/hooks/index.ts'
 import { useDependencySelection } from '@/hooks/useDependencySelection.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
@@ -21,15 +21,12 @@ export interface DependenciesProps {
 
 export function Dependencies({ className, renderLine }: DependenciesProps) {
   const dependencyPaths = useDependencyPaths()
-  const layout = useLayout()
-  const {viewport} = useViewport()
   const taskLayouts = useVisibleTasks()
   const connectionDrag = useConnectionDragContext()
   const { selectedDependencyId, selectDependency, clearDependencySelection } = useDependencySelection()
   const svgRef = useRef<SVGSVGElement>(null)
 
-  const offsetX = viewport.x * layout.scaleX
-  const offsetY = viewport.y * layout.scaleY
+  const { offsetX, offsetY } = useContentOffset()
 
   const handleDependencyClick = useCallback(
     (dependencyId: DependencyId) => {

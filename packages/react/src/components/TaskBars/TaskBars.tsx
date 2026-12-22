@@ -10,6 +10,7 @@ import { MilestoneMarker } from '@/components'
 import { TaskIsland } from '@/components/TaskIsland/TaskIsland.tsx'
 import { useConnectionDragContext } from '@/context/index.ts'
 import {
+  useContentOffset,
   useDependencySelection,
   useDrag,
   useGantt,
@@ -58,8 +59,7 @@ export function TaskBars({
   const containerRef = useRef<HTMLDivElement>(null)
   const backgroundRef = useRef<HTMLDivElement>(null)
 
-  const offsetX = viewport.x * layout.scaleX
-  const offsetY = viewport.y * layout.scaleY
+  const { offsetX, offsetY } = useContentOffset()
 
   const handleClick = useCallback(
     (taskId: TaskId, e: React.MouseEvent) => {
@@ -90,11 +90,11 @@ export function TaskBars({
     (e: React.MouseEvent) => {
       if (!backgroundRef.current) return
       const rect = backgroundRef.current.getBoundingClientRect()
-      const chartX = e.clientX - rect.left + layout.offsetX
+      const chartX = e.clientX - rect.left + offsetX
       const chartY = e.clientY - rect.top + layout.offsetY
       createTaskAtPosition(chartX, chartY)
     },
-    [layout.offsetX, layout.offsetY, createTaskAtPosition]
+    [offsetX, layout.offsetY, createTaskAtPosition]
   )
 
   const handleConnectionDragStart = useCallback(
@@ -221,7 +221,6 @@ export function TaskBars({
             task={selectedTask}
             offsetX={offsetX}
             offsetY={offsetY}
-            viewportWidth={viewport.width}
             viewportHeight={viewport.height}
           />
         )}

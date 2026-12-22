@@ -6,17 +6,15 @@ import styles from './TaskIsland.module.css'
 
 const ISLAND_HEIGHT = 36
 const GAP = 8
-const MAX_WIDTH = 220
 
 export interface TaskIslandProps {
   task: ITaskComputed
   offsetX: number
   offsetY: number
-  viewportWidth: number
   viewportHeight: number
 }
 
-export function TaskIsland({ task, offsetX, offsetY, viewportWidth, viewportHeight }: TaskIslandProps) {
+export function TaskIsland({ task, offsetX, offsetY, viewportHeight }: TaskIslandProps) {
   const controller = useGantt()
   const taskModel = task.task
 
@@ -28,8 +26,7 @@ export function TaskIsland({ task, offsetX, offsetY, viewportWidth, viewportHeig
   const isFinished = taskModel.finished
   const progress = taskModel.progress
 
-  // Align to the bar's left edge, clamped so the island stays inside the chart.
-  const left = Math.max(GAP, Math.min(bar.x - offsetX, viewportWidth - MAX_WIDTH - GAP))
+  const barLeft = Math.max(0, bar.x - offsetX)
 
   // Float above the bar, falling back below when there's no room above.
   const aboveTop = bar.y - offsetY - ISLAND_HEIGHT - GAP
@@ -39,44 +36,53 @@ export function TaskIsland({ task, offsetX, offsetY, viewportWidth, viewportHeig
 
   return (
     <div
-      className={styles.island}
-      style={{ left, top }}
-      onClick={(e) => e.stopPropagation()}
-      onDoubleClick={(e) => e.stopPropagation()}
+      className={styles.anchor}
+      style={{ top }}
     >
-      <button
-        type="button"
-        className={`${styles.finishButton} ${isFinished ? styles.finished : ''}`}
-        title={isFinished ? 'Mark as not finished' : 'Mark as finished'}
-        onClick={() => controller.updateTask(task.id, { finished: !isFinished })}
+      {/* Aligns the island to the bar. A margin or padding would stop it from sticking to the right edge. */}
+      <div
+        className={styles.spacer}
+        style={{ width: barLeft }}
+      />
+      <div
+        className={styles.island}
+        onClick={(e) => e.stopPropagation()}
+        onDoubleClick={(e) => e.stopPropagation()}
       >
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-          <path
-            d="M3 7.4L5.8 10.2L11 4.6"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        <button
+          type="button"
+          className={`${styles.finishButton} ${isFinished ? styles.finished : ''}`}
+          title={isFinished ? 'Mark as not finished' : 'Mark as finished'}
+          onClick={() => controller.updateTask(task.id, { finished: !isFinished })}
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path
+              d="M3 7.4L5.8 10.2L11 4.6"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        <div className={styles.divider} />
+
+        <div className={styles.progressGroup}>
+          <input
+            className={styles.slider}
+            type="range"
+            min={0}
+            max={100}
+            value={progress}
+            aria-label="Progress"
+            style={{
+              background: `linear-gradient(to right, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.92) ${progress}%, rgba(255, 255, 255, 0.18) ${progress}%)`,
+            }}
+            onChange={(e) => controller.updateTask(task.id, { progress: Number(e.target.value) })}
           />
-        </svg>
-      </button>
-
-      <div className={styles.divider} />
-
-      <div className={styles.progressGroup}>
-        <input
-          className={styles.slider}
-          type="range"
-          min={0}
-          max={100}
-          value={progress}
-          aria-label="Progress"
-          style={{
-            background: `linear-gradient(to right, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.92) ${progress}%, rgba(255, 255, 255, 0.18) ${progress}%)`,
-          }}
-          onChange={(e) => controller.updateTask(task.id, { progress: Number(e.target.value) })}
-        />
-        <span className={styles.progressValue}>{progress}%</span>
+          <span className={styles.progressValue}>{progress}%</span>
+        </div>
       </div>
     </div>
   )

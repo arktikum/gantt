@@ -6,6 +6,14 @@ import { useLayout, useViewport } from '@/hooks/index.ts'
 
 import styles from './ScrollContainer.module.css'
 
+// Browsers snap scroll offsets to device pixels, so only bigger differences mean the position was clamped.
+const CLAMP_TOLERANCE_PX = 1
+
+interface ScrollPosition {
+  x: number
+  y: number
+}
+
 export interface ScrollContainerProps {
   children?: ReactNode
   className?: string
@@ -15,8 +23,9 @@ export function ScrollContainer({ children, className }: ScrollContainerProps) {
   const { viewport, setViewport } = useViewport()
   const layout = useLayout()
   const scrollRef = useRef<HTMLDivElement>(null)
-  const isSyncingRef = useRef(false)
+  const writtenRef = useRef<ScrollPosition | null>(null)
   const rafRef = useRef(0)
+  const reportedRef = useRef<ScrollPosition | null>(null)
 
   // Sync scroll position with viewport (useLayoutEffect to avoid visible jitter).
   // Compare exactly instead of using a >1px dead-zone: the dead-zone quantizes the
@@ -26,35 +35,49 @@ export function ScrollContainer({ children, className }: ScrollContainerProps) {
     const el = scrollRef.current
     if (!el) return
 
-    const shouldSyncX = el.scrollLeft !== viewport.x
-    const shouldSyncY = el.scrollTop !== viewport.y
+    // A position reported by this element may already be outdated, and writing it back would
+    // pull the content backwards and interrupt momentum scrolling.
+    const reported = reportedRef.current
+    const shouldSyncX = viewport.x !== reported?.x && el.scrollLeft !== viewport.x
+    const shouldSyncY = viewport.y !== reported?.y && el.scrollTop !== viewport.y
 
     if (shouldSyncX || shouldSyncY) {
-      isSyncingRef.current = true
       if (shouldSyncX) {
         el.scrollLeft = viewport.x
       }
       if (shouldSyncY) {
         el.scrollTop = viewport.y
       }
+
+      const actual = { x: el.scrollLeft, y: el.scrollTop }
+      writtenRef.current = actual
+      reportedRef.current = null
+
+      // The requested position may be outside the scrollable range. The content follows the element while
+      // the header follows the viewport, so report the clamped position to keep them aligned.
+      const isClampedX = shouldSyncX && Math.abs(actual.x - viewport.x) >= CLAMP_TOLERANCE_PX
+      const isClampedY = shouldSyncY && Math.abs(actual.y - viewport.y) >= CLAMP_TOLERANCE_PX
+      if (isClampedX || isClampedY) {
+        reportedRef.current = actual
+        setViewport(actual)
+      }
     }
-  }, [viewport.x, viewport.y])
+  }, [viewport.x, viewport.y, setViewport])
 
   const handleScroll = useCallback(
     (e: UIEvent<HTMLDivElement>) => {
-      // Skip scroll events caused by programmatic sync
-      if (isSyncingRef.current) {
-        isSyncingRef.current = false
-        return
-      }
-
       const target = e.currentTarget
+      const written = writtenRef.current
+      writtenRef.current = null
+
+      // Skip scroll events caused by programmatic sync
+      if (written && target.scrollLeft === written.x && target.scrollTop === written.y) return
+
       cancelAnimationFrame(rafRef.current)
       rafRef.current = requestAnimationFrame(() => {
-        setViewport({
-          x: target.scrollLeft,
-          y: target.scrollTop,
-        })
+        const position = { x: target.scrollLeft, y: target.scrollTop }
+        reportedRef.current = position
+        setViewport(position)
       })
     },
     [setViewport]
@@ -78,14 +101,7 @@ export function ScrollContainer({ children, className }: ScrollContainerProps) {
       ></div>
       <div
         className={styles.virtualizedContent}
-        style={{
-          position: 'sticky',
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-          zIndex: 1,
-        }}
+        style={{ width: layout.totalWidth }}
       >
         {children}
       </div>

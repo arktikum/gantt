@@ -56,6 +56,21 @@ export function App() {
 
 Slotted components: `Gantt.Toolbar`, `Gantt.Container`, `Gantt.TaskList`, `Gantt.Chart`, `Gantt.TimelineHeader`, `Gantt.ScrollContainer`, `Gantt.Grid`, `Gantt.TaskBars`, `Gantt.Dependencies`.
 
+### Custom chart layers
+
+Content inside `Gantt.ScrollContainer` scrolls natively along the X axis and is pinned to the viewport along the Y axis. Position elements with `useContentOffset()`, which accounts for both:
+
+```tsx
+function DeadlineMarker({ date }: { date: Date }) {
+  const { offsetX } = useContentOffset()
+  const x = useGantt().getTimeline().dateToPixel(date)
+
+  return <div style={{ position: 'absolute', top: 0, bottom: 0, left: x - offsetX, width: 2, background: 'red' }} />
+}
+```
+
+> **Breaking change:** layers used to be pinned on both axes. If a custom layer subtracts `viewport.x * layout.scaleX`, replace it with `offsetX`, otherwise the scroll is applied twice. A custom `ScrollContainer` must let its content scroll along the X axis. `renderTaskBar` and `renderLine` code that subtracts the `offsetX` / `offsetY` props needs no changes.
+
 ## Theming
 
 Styles are driven by CSS custom properties scoped to `.evg-gantt`. Override them to rebrand, or flip on the built-in dark theme with `data-theme="dark"`:
@@ -79,4 +94,4 @@ Styles are driven by CSS custom properties scoped to `.evg-gantt`. Override them
 
 Low-level hooks are exported for building custom interactions:
 
-`useGantt`, `useVisibleTasks`, `useViewport`, `useLayout`, `useSelection`, `useDrag`, `useConnectionDrag`, `useConnectionInteraction`, `useDependencyPaths`, `useDependencySelection`, `useTaskCreation`, `useTaskEditing`.
+`useGantt`, `useVisibleTasks`, `useViewport`, `useLayout`, `useContentOffset`, `useSelection`, `useDrag`, `useConnectionDrag`, `useConnectionInteraction`, `useDependencyPaths`, `useDependencySelection`, `useTaskCreation`, `useTaskEditing`.
