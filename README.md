@@ -20,7 +20,7 @@ Built to handle **1M+ tasks** — virtualized rendering keeps the cost flat no m
 Most Gantt libraries are tied to a single framework, pull in heavy runtime dependencies, and degrade once the task list reaches a few thousand rows. Arktikum Gantt is built differently:
 
 - **Headless core** — scheduling, hierarchy, dependencies, critical path and virtualization live in a framework-agnostic engine. Render it with React, Vue, Svelte, canvas, SVG or plain DOM.
-- **Zero dependencies** — no runtime dependencies. The React package only peer-depends on `react`, `react-dom` and the core.
+- **Zero dependencies** — no runtime dependencies. The React package only peer-depends on `react`, `react-dom`, the core and `@arktikum/components-react`.
 - **Performant by default** — virtualization means render cost is independent of data size. 1,000,000 tasks render the same number of rows as 1,000.
 - **Ready-made UI** — the official React package is fully composable and themeable; swap any piece for your own.
 
@@ -48,7 +48,7 @@ Most Gantt libraries are tied to a single framework, pull in heavy runtime depen
 ## Quick start
 
 ```bash
-pnpm add @arktikum/gantt-core @arktikum/gantt-react
+pnpm add @arktikum/gantt-core @arktikum/gantt-react @arktikum/components-react
 ```
 
 ```tsx

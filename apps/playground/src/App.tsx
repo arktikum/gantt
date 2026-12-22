@@ -1,5 +1,6 @@
 import type { TimeScaleUnit } from '@arktikum/gantt-core'
 
+import { Select } from '@arktikum/components-react'
 import {
   Body,
   Favicon,
@@ -11,7 +12,6 @@ import {
   FloatingToolbarSection,
   Header,
   Layout,
-  Select,
 } from '@arktikum/components-site'
 import { createGantt, TaskStore } from '@arktikum/gantt-core'
 import { Gantt } from '@arktikum/gantt-react'
@@ -21,6 +21,7 @@ import { Button } from '@/components/Button/index.ts'
 
 import { generateMockData } from './data/mockData.ts'
 
+import '@arktikum/components-react/styles.css'
 import '@arktikum/components-site/styles.css'
 import '@arktikum/gantt-react/styles.css'
 

@@ -9,10 +9,10 @@ The default UI for Arktikum Gantt. Every piece — toolbar, task list, grid, bar
 
 ## Install
 
-`react` and `react-dom` (≥18) and `@arktikum/gantt-core` are peer dependencies.
+`react` and `react-dom` (≥18), `@arktikum/gantt-core` and `@arktikum/components-react` are peer dependencies.
 
 ```bash
-pnpm add @arktikum/gantt-core @arktikum/gantt-react
+pnpm add @arktikum/gantt-core @arktikum/gantt-react @arktikum/components-react
 ```
 
 ## Quick start
@@ -68,8 +68,6 @@ function DeadlineMarker({ date }: { date: Date }) {
   return <div style={{ position: 'absolute', top: 0, bottom: 0, left: x - offsetX, width: 2, background: 'red' }} />
 }
 ```
-
-> **Breaking change:** layers used to be pinned on both axes. If a custom layer subtracts `viewport.x * layout.scaleX`, replace it with `offsetX`, otherwise the scroll is applied twice. A custom `ScrollContainer` must let its content scroll along the X axis. `renderTaskBar` and `renderLine` code that subtracts the `offsetX` / `offsetY` props needs no changes.
 
 ## Theming
 

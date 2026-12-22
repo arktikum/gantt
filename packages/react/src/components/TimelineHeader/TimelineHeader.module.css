@@ -63,7 +63,7 @@
 }
 
 .expandButton:hover {
-  background: var(--gantt-list-row-hover);
+  background: var(--ark-list-row-hover);
   color: var(--gantt-text);
 }
 
