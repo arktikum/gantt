@@ -2,9 +2,10 @@
 
 # Arktikum Gantt
 
-**Headless, zero-dependency Gantt chart engine with a composable React UI.**
+**A million tasks. Zero dependencies.**
 
-Built to handle **1M+ tasks** — virtualized rendering keeps the cost flat no matter the project size.
+Headless, zero-dependency Gantt chart engine with a composable React UI.
+
 
 [![@arktikum/gantt-core](https://img.shields.io/npm/v/%40arktikum%2Fgantt-core?style=flat-square&label=%40arktikum%2Fgantt-core&color=6366f1)](https://www.npmjs.com/package/@arktikum/gantt-core)
 [![@arktikum/gantt-react](https://img.shields.io/npm/v/%40arktikum%2Fgantt-react?style=flat-square&label=%40arktikum%2Fgantt-react&color=6366f1)](https://www.npmjs.com/package/@arktikum/gantt-react)
