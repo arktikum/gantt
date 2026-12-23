@@ -41,6 +41,7 @@ export interface TaskListProps {
   width?: number
   onWidthChange?: (width: number) => void
   collapseIcon?: ReactNode
+  emptyPlaceholder?: ReactNode
 }
 
 export function TaskList({
@@ -56,6 +57,7 @@ export function TaskList({
   width,
   onWidthChange,
   collapseIcon,
+  emptyPlaceholder,
 }: TaskListProps) {
   const controller = useGantt()
   const taskStore = useTaskStore()
@@ -221,7 +223,8 @@ export function TaskList({
       collapsed={taskListCollapse?.collapsed === true}
       onCollapse={taskListCollapse?.collapse}
       collapseIcon={collapseIcon}
-      items={LIST_ITEMS}
+      items={visibleTasks.length > 0 ? LIST_ITEMS : []}
+      emptyPlaceholder={emptyPlaceholder}
       getItemId={(item) => item}
       minWidth={minWidth}
       maxWidth={maxWidth}

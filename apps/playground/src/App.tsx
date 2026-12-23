@@ -1,6 +1,6 @@
 import type { TimeScaleUnit } from '@arktikum/gantt-core'
 
-import { Select } from '@arktikum/components-react'
+import { EmptyPlaceholder, Select } from '@arktikum/components-react'
 import {
   Body,
   Favicon,
@@ -121,7 +121,10 @@ export function App() {
           taskStore={taskStore}
         >
           <Gantt.Container>
-            <Gantt.TaskList categories={CATEGORIES} />
+            <Gantt.TaskList
+              categories={CATEGORIES}
+              emptyPlaceholder={<EmptyPlaceholder title="No tasks" />}
+            />
             <Gantt.Chart>
               <Gantt.TimelineHeader />
               <Gantt.ScrollContainer>
