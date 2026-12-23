@@ -56,6 +56,14 @@
   outline: 1px solid var(--gantt-bar-finished-border-muted);
 }
 
+/* The bar itself can't clip: connector dots and outside labels overflow it. */
+.progressClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
 .progress {
   position: absolute;
   left: 0;
@@ -63,15 +71,10 @@
   bottom: 0;
   transition: background-color 0.07s ease;
   background: var(--gantt-bar-progress);
-  border-radius: var(--gantt-radius) 0 0 var(--gantt-radius);
 }
 
 :global(.has-selected) .bar:not(.selected) .progress {
   background: var(--gantt-bar-progress-muted);
-}
-
-.progress.full {
-  border-radius: var(--gantt-radius);
 }
 
 .label {
@@ -85,8 +88,9 @@
 }
 
 .label.inside {
+  left: 10px;
+  right: 10px;
   color: var(--gantt-bar-label);
-  padding: 0 8px;
 }
 
 :global(.has-selected) .taskBar:not(.selected) .label.inside {
@@ -129,4 +133,45 @@
 
 .resizeHandle.right {
   right: calc(-1 * var(--gantt-connector-gap));
+}
+
+.resizeHandle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--gantt-bar-label);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition:
+    opacity 0.15s ease,
+    height 0.15s ease;
+}
+
+.resizeHandle.left::after {
+  left: calc(var(--gantt-connector-gap) + 5px);
+}
+
+.resizeHandle.right::after {
+  right: calc(var(--gantt-connector-gap) + 5px);
+}
+
+:global(.has-selected) .taskBar:not(.selected) .resizeHandle::after {
+  background: var(--gantt-bar-label-muted);
+}
+
+.taskBar.finished .resizeHandle::after {
+  background: var(--gantt-bar-label-contrast);
+}
+
+.bar:hover:not(.narrow, .connectionTarget) .resizeHandle::after,
+.bar.dragging:not(.narrow) .resizeHandle::after {
+  opacity: 0.55;
+}
+
+.bar:not(.narrow, .connectionTarget) .resizeHandle:hover::after {
+  height: 14px;
+  opacity: 1;
 }

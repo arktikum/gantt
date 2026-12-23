@@ -12,6 +12,9 @@ import { useConnectionInteraction } from '@/hooks/useConnectionInteraction.ts'
 
 import styles from './TaskBar.module.css'
 
+/** Below this width the two resize grips would crowd the bar, so they stay hidden. */
+const MIN_WIDTH_FOR_GRIPS = 24
+
 export interface TaskBarProps {
   task: ITaskComputed
   offsetX: number
@@ -51,9 +54,7 @@ export const TaskBar = memo(function TaskBar({
   if (isSelected) classNames.push(styles.selected)
   if (isDragging) classNames.push(styles.dragging)
   if (isConnectionTarget) classNames.push(styles.connectionTarget)
-
-  const progressClassNames = [styles.progress]
-  if (task.layout.bar.progressWidth >= task.layout.bar.width) progressClassNames.push(styles.full)
+  if (task.layout.bar.width < MIN_WIDTH_FOR_GRIPS) classNames.push(styles.narrow)
 
   const { handleLeftMouseDown, handleRightMouseDown, handleTargetEnter, handleTargetLeave } = useConnectionInteraction({
     taskId: task.id,
@@ -99,10 +100,12 @@ export const TaskBar = memo(function TaskBar({
       />
 
       {!isFinished && (
-        <div
-          className={progressClassNames.join(' ')}
-          style={{ width: task.layout.bar.progressWidth }}
-        />
+        <div className={styles.progressClip}>
+          <div
+            className={styles.progress}
+            style={{ width: task.layout.bar.progressWidth }}
+          />
+        </div>
       )}
       {task.layout.label.position === 'inside' && (
         <span
