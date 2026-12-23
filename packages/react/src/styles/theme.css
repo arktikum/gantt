@@ -38,6 +38,7 @@
   --gantt-z-dependencies: 2;
   --gantt-z-task-bars: 3;
   --gantt-z-connector-dot: 4;
+  --gantt-z-connection-preview: 5;
 
   /* Grid */
   --gantt-grid-line: #f4f4f5;

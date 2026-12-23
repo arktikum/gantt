@@ -68,6 +68,7 @@ export const SummaryBar = memo(function SummaryBar({
       }}
       onMouseLeave={handleTargetLeave}
       onMouseEnter={handleTargetEnter}
+      onMouseMove={handleTargetEnter}
     >
       <ConnectorDot
         side="left"

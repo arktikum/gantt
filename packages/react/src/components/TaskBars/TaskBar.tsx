@@ -84,6 +84,7 @@ export const TaskBar = memo(function TaskBar({
       }}
       onMouseDown={handleMouseDown('move')}
       onMouseEnter={handleTargetEnter}
+      onMouseMove={handleTargetEnter}
       onMouseLeave={handleTargetLeave}
     >
       {/* Left resize handle */}

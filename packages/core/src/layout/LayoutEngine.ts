@@ -13,7 +13,6 @@ import {
   IDependency,
   IDependencyPath,
   ILabelLayout,
-  IPoint,
   ITaskLayout,
   IVirtualizationConfig,
   MILESTONE_RADIUS,
@@ -21,6 +20,8 @@ import {
 } from '@/types/index.ts'
 import { TaskStore } from '@/core'
 import { ITimeRange } from '@/types/time.ts'
+
+import { routeDependency } from './routeDependency.ts'
 
 const MIN_BAR_WIDTH = 4
 
@@ -92,7 +93,6 @@ export class LayoutEngine {
   computeDependencyPath(store: TaskStore, dependency: IDependency, isCritical: boolean): IDependencyPath {
     const { predecessorId, successorId, type } = dependency
     const { rowHeight } = this.config
-    const points: IPoint[] = []
 
     const predecessorDates = store.getTaskDates(predecessorId)!
     const successorDates = store.getTaskDates(successorId)!
@@ -136,86 +136,12 @@ export class LayoutEngine {
         endX = succBarX
     }
 
-    const cornerOffset = 14
-    const differentRows = Math.abs(succY - predY) > rowHeight / 2
-    const goingDown = succY > predY
-    const verticalOffset = differentRows ? Math.abs(succY - predY) / 2 : rowHeight / 2
-    const routeY = goingDown ? predY + verticalOffset : predY - verticalOffset
-
-    points.push({ x: startX, y: predY })
-
-    switch (type) {
-      case 'FS': {
-        // Exit RIGHT from pred, enter LEFT on succ (arrow points right)
-        const hasGap = endX > startX + cornerOffset * 2
-        if (hasGap) {
-          if (differentRows) {
-            const midX = startX + (endX - startX) / 2
-            points.push({ x: midX, y: predY })
-            points.push({ x: midX, y: succY })
-          }
-        } else {
-          // Overlap: go right first, then route around to approach from left.
-          // Keep the final run long enough that the arrowhead does not overlap
-          // the corner where the line turns into the successor.
-          const rightX = Math.max(startX, endX) + cornerOffset
-          points.push({ x: rightX, y: predY })
-          points.push({ x: rightX, y: routeY })
-          points.push({ x: endX - cornerOffset, y: routeY })
-          points.push({ x: endX - cornerOffset, y: succY })
-        }
-        break
-      }
-      case 'SS': {
-        // Exit LEFT from pred, enter LEFT on succ (arrow points right)
-        const leftX = Math.min(startX, endX) - cornerOffset
-        if (differentRows) {
-          points.push({ x: leftX, y: predY })
-          points.push({ x: leftX, y: succY })
-        } else {
-          points.push({ x: leftX, y: predY })
-          points.push({ x: leftX, y: routeY })
-          points.push({ x: endX - cornerOffset, y: routeY })
-          points.push({ x: endX - cornerOffset, y: succY })
-        }
-        break
-      }
-      case 'FF': {
-        // Exit RIGHT from pred, enter RIGHT on succ (arrow points left)
-        const rightX = Math.max(startX, endX) + cornerOffset
-        if (differentRows) {
-          points.push({ x: rightX, y: predY })
-          points.push({ x: rightX, y: succY })
-        } else {
-          points.push({ x: rightX, y: predY })
-          points.push({ x: rightX, y: routeY })
-          points.push({ x: endX + cornerOffset, y: routeY })
-          points.push({ x: endX + cornerOffset, y: succY })
-        }
-        break
-      }
-      case 'SF': {
-        // Exit LEFT from pred, enter RIGHT on succ (arrow points left)
-        // Go LEFT first, then route AROUND (not through) successor to approach from right
-        const leftX = startX - cornerOffset
-        const rightX = endX + cornerOffset
-        // Always route above or below, never horizontally through the task row
-        points.push({ x: leftX, y: predY })
-        points.push({ x: leftX, y: routeY })
-        points.push({ x: rightX, y: routeY })
-        points.push({ x: rightX, y: succY })
-        break
-      }
-    }
-
-    points.push({ x: endX, y: succY })
-
     return {
       dependencyId: dependency.id,
       predecessorId,
       successorId,
       type,
-      points,
+      points: routeDependency(type, { x: startX, y: predY }, { x: endX, y: succY }, rowHeight),
       isCritical,
     }
   }

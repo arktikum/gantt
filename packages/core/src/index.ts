@@ -88,6 +88,7 @@ export { CriticalPathAnalyzer } from './calculations/CriticalPathAnalyzer.ts'
 export type { ICriticalPathResult } from './calculations/CriticalPathAnalyzer.ts'
 
 export { LayoutEngine } from './layout/LayoutEngine.ts'
+export { routeDependency } from './layout/routeDependency.ts'
 export { VirtualizationController } from './layout/VirtualizationController.ts'
 
 export { EventEmitter } from './events/EventEmitter.ts'

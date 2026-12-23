@@ -22,7 +22,7 @@ export interface UseConnectionDragResult {
   setConnectionTarget: (taskId: TaskId | null, side: ConnectionSide | null) => void
 }
 
-function resolveDependencyType(sourceSide: ConnectionSide, targetSide: ConnectionSide | null): DependencyType {
+export function resolveDependencyType(sourceSide: ConnectionSide, targetSide: ConnectionSide | null): DependencyType {
   const effectiveTarget = targetSide ?? (sourceSide === 'end' ? 'start' : 'start')
   if (sourceSide === 'end' && effectiveTarget === 'start') return 'FS'
   if (sourceSide === 'start' && effectiveTarget === 'start') return 'SS'

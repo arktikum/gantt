@@ -1,12 +1,14 @@
-import type { DependencyId } from '@arktikum/gantt-core'
+import type { DependencyId, IPoint } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
+import { routeDependency } from '@arktikum/gantt-core'
 import { Fragment, useCallback, useRef } from 'react'
 
 import { ConnectionPreviewLine, DependencyLine } from '@/components'
-import { CONNECTOR_OFFSET, MILESTONE_CONNECTOR_OFFSET } from '@/connector.ts'
+import { getConnectionPoint } from '@/connector.ts'
 import { useConnectionDragContext } from '@/context/index.ts'
-import { useContentOffset, useDependencyPaths } from '@/hooks/index.ts'
+import { useContentOffset, useDependencyPaths, useGantt } from '@/hooks/index.ts'
+import { resolveDependencyType } from '@/hooks/useConnectionDrag.ts'
 import { useDependencySelection } from '@/hooks/useDependencySelection.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
@@ -20,6 +22,7 @@ export interface DependenciesProps {
 }
 
 export function Dependencies({ className, renderLine }: DependenciesProps) {
+  const controller = useGantt()
   const dependencyPaths = useDependencyPaths()
   const taskLayouts = useVisibleTasks()
   const connectionDrag = useConnectionDragContext()
@@ -44,120 +47,117 @@ export function Dependencies({ className, renderLine }: DependenciesProps) {
     [clearDependencySelection]
   )
 
-  let previewLine: { x1: number; y1: number; x2: number; y2: number } | null = null
+  let previewPoints: readonly IPoint[] | null = null
 
   if (connectionDrag?.connectionDragState && svgRef.current) {
-    const { sourceTaskId, sourceSide, cursorX, cursorY } = connectionDrag.connectionDragState
-    const sourceLayout = taskLayouts.find((tl) => tl.id === sourceTaskId)
+    const { sourceTaskId, sourceSide, targetTaskId, targetSide, cursorX, cursorY } = connectionDrag.connectionDragState
+    const source = taskLayouts.find((it) => it.id === sourceTaskId)
+    const target = targetTaskId !== null ? taskLayouts.find((it) => it.id === targetTaskId) : undefined
 
-    if (sourceLayout) {
-      const { bar } = sourceLayout.layout
-      const isMilestone = sourceLayout.task.type === 'milestone'
-      const sourceX = isMilestone
-        ? bar.x - MILESTONE_CONNECTOR_OFFSET
-        : sourceSide === 'end'
-          ? bar.x + bar.width + CONNECTOR_OFFSET
-          : bar.x - CONNECTOR_OFFSET
-      const sourceY = bar.y + bar.height / 2
-
+    if (source) {
       const svgRect = svgRef.current.getBoundingClientRect()
+      const attachedEnd = target && targetSide ? getConnectionPoint(target, targetSide) : null
+      const cursor = { x: cursorX - svgRect.left + offsetX, y: cursorY - svgRect.top + offsetY }
 
-      previewLine = {
-        x1: sourceX - offsetX,
-        y1: sourceY - offsetY,
-        x2: cursorX - svgRect.left,
-        y2: cursorY - svgRect.top,
-      }
+      previewPoints = routeDependency(
+        resolveDependencyType(sourceSide, targetSide),
+        getConnectionPoint(source, sourceSide),
+        attachedEnd ?? cursor,
+        attachedEnd ? controller.getRowHeight() : 0
+      )
     }
   }
 
   return (
-    <div className={`${styles.dependencies} ${className ?? ''}`}>
-      <svg
-        ref={svgRef}
-        className={styles.svg}
-        onClick={handleSvgClick}
-      >
-        <defs>
-          <marker
-            id="arrowhead"
-            markerWidth="6"
-            markerHeight="6"
-            refX="6"
-            refY="3"
-            orient="auto"
-          >
-            <polygon
-              className={styles.arrowHead}
-              points="0 0, 6 3, 0 6"
-            />
-          </marker>
-          <marker
-            id="arrowhead-critical"
-            markerWidth="6"
-            markerHeight="6"
-            refX="6"
-            refY="3"
-            orient="auto"
-          >
-            <polygon
-              className={`${styles.arrowHead} ${styles.critical}`}
-              points="0 0, 6 3, 0 6"
-            />
-          </marker>
-          <marker
-            id="arrowhead-selected"
-            markerWidth="6"
-            markerHeight="6"
-            refX="6"
-            refY="3"
-            orient="auto"
-          >
-            <polygon
-              className={styles.arrowHeadSelected}
-              points="0 0, 6 3, 0 6"
-            />
-          </marker>
-          <marker
-            id="arrowhead-preview"
-            markerWidth="6"
-            markerHeight="6"
-            refX="6"
-            refY="3"
-            orient="auto"
-          >
-            <polygon
-              className={styles.arrowHeadPreview}
-              points="0 0, 6 3, 0 6"
-            />
-          </marker>
-        </defs>
-        {dependencyPaths.map((path) => {
-          const lineProps: DependencyLineProps = {
-            path,
-            offsetX,
-            offsetY,
-            isSelected: path.dependencyId === selectedDependencyId,
-            onClick: handleDependencyClick,
-          }
-          return renderLine ? (
-            <Fragment key={path.dependencyId}>{renderLine(lineProps)}</Fragment>
-          ) : (
-            <DependencyLine
-              key={path.dependencyId}
-              {...lineProps}
-            />
-          )
-        })}
-        {previewLine && (
+    <>
+      <div className={`${styles.dependencies} ${className ?? ''}`}>
+        <svg
+          ref={svgRef}
+          className={styles.svg}
+          onClick={handleSvgClick}
+        >
+          <defs>
+            <marker
+              id="arrowhead"
+              markerWidth="6"
+              markerHeight="6"
+              refX="6"
+              refY="3"
+              orient="auto"
+            >
+              <polygon
+                className={styles.arrowHead}
+                points="0 0, 6 3, 0 6"
+              />
+            </marker>
+            <marker
+              id="arrowhead-critical"
+              markerWidth="6"
+              markerHeight="6"
+              refX="6"
+              refY="3"
+              orient="auto"
+            >
+              <polygon
+                className={`${styles.arrowHead} ${styles.critical}`}
+                points="0 0, 6 3, 0 6"
+              />
+            </marker>
+            <marker
+              id="arrowhead-selected"
+              markerWidth="6"
+              markerHeight="6"
+              refX="6"
+              refY="3"
+              orient="auto"
+            >
+              <polygon
+                className={styles.arrowHeadSelected}
+                points="0 0, 6 3, 0 6"
+              />
+            </marker>
+            <marker
+              id="arrowhead-preview"
+              markerWidth="6"
+              markerHeight="6"
+              refX="6"
+              refY="3"
+              orient="auto"
+            >
+              <polygon
+                className={styles.arrowHeadPreview}
+                points="0 0, 6 3, 0 6"
+              />
+            </marker>
+          </defs>
+          {dependencyPaths.map((path) => {
+            const lineProps: DependencyLineProps = {
+              path,
+              offsetX,
+              offsetY,
+              isSelected: path.dependencyId === selectedDependencyId,
+              onClick: handleDependencyClick,
+            }
+            return renderLine ? (
+              <Fragment key={path.dependencyId}>{renderLine(lineProps)}</Fragment>
+            ) : (
+              <DependencyLine
+                key={path.dependencyId}
+                {...lineProps}
+              />
+            )
+          })}
+        </svg>
+      </div>
+      {previewPoints && (
+        <svg className={styles.previewLayer}>
           <ConnectionPreviewLine
-            x1={previewLine.x1}
-            y1={previewLine.y1}
-            x2={previewLine.x2}
-            y2={previewLine.y2}
+            points={previewPoints}
+            offsetX={offsetX}
+            offsetY={offsetY}
           />
-        )}
-      </svg>
-    </div>
+        </svg>
+      )}
+    </>
   )
 }
