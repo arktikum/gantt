@@ -31,6 +31,7 @@ const TIME_UNITS: TimeScaleUnit[] = ['hour', 'day', 'week', 'month', 'quarter', 
 export function App() {
   const [sampleSize, setSampleSize] = useState(100)
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  const [criticalPathEnabled, setCriticalPathEnabled] = useState(true)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -76,6 +77,10 @@ export function App() {
 
     return { gantt, taskStore }
   }, [tasks, dependencies])
+
+  useEffect(() => {
+    gantt.setCriticalPathEnabled(criticalPathEnabled)
+  }, [gantt, criticalPathEnabled])
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
@@ -213,6 +218,9 @@ export function App() {
             <Button onClick={() => gantt.collapseAll()}>Collapse all</Button>
             <Button onClick={() => gantt.clear()}>Remove all</Button>
             <Button onClick={() => gantt.scrollToToday()}>Today</Button>
+            <Button onClick={() => setCriticalPathEnabled((prev) => !prev)}>
+              {criticalPathEnabled ? 'Hide critical path' : 'Show critical path'}
+            </Button>
           </FloatingToolbarSection>
         </FloatingToolbar>
       </Body>

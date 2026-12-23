@@ -35,7 +35,7 @@ export interface ICriticalPathResult {
 }
 
 export class CriticalPathAnalyzer {
-  private readonly config: ICriticalPathConfig
+  private config: ICriticalPathConfig
   private readonly taskStore: TaskStore
   private dependencyTimeTree: DependencyTimeTree
 
@@ -47,6 +47,10 @@ export class CriticalPathAnalyzer {
 
   getConfig(): ICriticalPathConfig {
     return this.config
+  }
+
+  updateConfig(updates: Partial<ICriticalPathConfig>): void {
+    this.config = { ...this.config, ...updates }
   }
 
   analyze(

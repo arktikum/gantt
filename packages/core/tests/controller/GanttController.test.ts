@@ -402,6 +402,25 @@ describe('GanttController', () => {
       assert.equal(visibleTask('summary')?.isCritical, true)
     })
 
+    test('should toggle critical path at runtime', () => {
+      gantt.addTasks([
+        { id: 'a', name: 'A', startDate: new Date('2024-01-01'), duration: 5 },
+        { id: 'b', name: 'B', startDate: new Date('2024-01-06'), duration: 5 },
+      ])
+      gantt.addDependency({ predecessorId: 'a', successorId: 'b' })
+      const criticalFlags = () => [
+        ...gantt.visibleTasks.map((it) => it.isCritical),
+        ...gantt.visibleDependencies.map((it) => it.isCritical),
+      ]
+      assert.deepEqual(criticalFlags(), [true, true, true])
+
+      gantt.setCriticalPathEnabled(false)
+      assert.deepEqual(criticalFlags(), [false, false, false])
+
+      gantt.setCriticalPathEnabled(true)
+      assert.deepEqual(criticalFlags(), [true, true, true])
+    })
+
     test('should refresh critical path when group root id is 0', () => {
       gantt.addTask({ id: 0, name: 'A', startDate: new Date('2024-01-01'), endDate: new Date('2024-01-05') })
       gantt.addTask({ id: 1, name: 'B', startDate: new Date('2024-01-05'), endDate: new Date('2024-01-08') })

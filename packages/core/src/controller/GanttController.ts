@@ -433,6 +433,15 @@ export class GanttController {
     this.setTimelineConfig({ unit })
   }
 
+  setCriticalPathEnabled(enabled: boolean): void {
+    if (this.criticalPathAnalyzer.getConfig().enabled === enabled) {
+      return
+    }
+
+    this.criticalPathAnalyzer.updateConfig({ enabled })
+    this.recalculate()
+  }
+
   selectTask(taskId: TaskId, multiSelect = false): void {
     this.setDependencySelection(null)
 
