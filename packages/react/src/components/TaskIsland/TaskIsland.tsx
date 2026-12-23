@@ -1,4 +1,4 @@
-import type { ITaskComputed } from '@arktikum/gantt-core'
+import type { ITaskComputed, TaskId } from '@arktikum/gantt-core'
 
 import { useGantt } from '@/hooks/index.ts'
 
@@ -12,9 +12,10 @@ export interface TaskIslandProps {
   offsetX: number
   offsetY: number
   viewportHeight: number
+  onFinishedChange?: (taskId: TaskId, finished: boolean) => void
 }
 
-export function TaskIsland({ task, offsetX, offsetY, viewportHeight }: TaskIslandProps) {
+export function TaskIsland({ task, offsetX, offsetY, viewportHeight, onFinishedChange }: TaskIslandProps) {
   const controller = useGantt()
   const taskModel = task.task
 
@@ -25,6 +26,11 @@ export function TaskIsland({ task, offsetX, offsetY, viewportHeight }: TaskIslan
   const { bar } = task.layout
   const isFinished = taskModel.finished
   const progress = taskModel.progress
+
+  const handleFinishClick = () => {
+    controller.updateTask(task.id, { finished: !isFinished })
+    onFinishedChange?.(task.id, !isFinished)
+  }
 
   const barLeft = Math.max(0, bar.x - offsetX)
 
@@ -53,7 +59,7 @@ export function TaskIsland({ task, offsetX, offsetY, viewportHeight }: TaskIslan
           type="button"
           className={`${styles.finishButton} ${isFinished ? styles.finished : ''}`}
           title={isFinished ? 'Mark as not finished' : 'Mark as finished'}
-          onClick={() => controller.updateTask(task.id, { finished: !isFinished })}
+          onClick={handleFinishClick}
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path

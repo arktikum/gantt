@@ -33,6 +33,7 @@ export interface TaskBarsProps {
   onTaskClick?: (taskId: TaskId) => void
   onTaskDoubleClick?: (taskId: TaskId) => void
   onTaskDragEnd?: (taskId: TaskId, startDate: Date, endDate: Date) => void
+  onTaskFinishedChange?: (taskId: TaskId, finished: boolean) => void
   renderTaskBar?: (props: TaskBarProps) => ReactNode
   renderSummaryBar?: (props: SummaryBarProps) => ReactNode
   renderMilestone?: (props: MilestoneMarkerProps) => ReactNode
@@ -43,6 +44,7 @@ export function TaskBars({
   onTaskClick,
   onTaskDoubleClick,
   onTaskDragEnd,
+  onTaskFinishedChange,
   renderTaskBar,
   renderSummaryBar,
   renderMilestone,
@@ -222,6 +224,7 @@ export function TaskBars({
             offsetX={offsetX}
             offsetY={offsetY}
             viewportHeight={viewport.height}
+            onFinishedChange={onTaskFinishedChange}
           />
         )}
       </div>
