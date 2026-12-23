@@ -9,13 +9,11 @@
 
 /*
  * Gridlines are drawn once with two repeating gradients instead of one DOM
- * element per row/column. Cell size and vertical offset come from CSS custom
- * properties set by <Grid/>.
+ * element per row/column. Cell size comes from CSS custom properties set by
+ * <Grid/>.
  */
 .lines {
   position: absolute;
-  top: 0;
-  bottom: 0;
   background-image:
     repeating-linear-gradient(
       to right,
@@ -27,7 +25,6 @@
       transparent 0 calc(var(--grid-cell-h) - 1px),
       var(--gantt-grid-line) calc(var(--grid-cell-h) - 1px) var(--grid-cell-h)
     );
-  background-position: 0 var(--grid-offset-y, 0px);
 }
 
 /*

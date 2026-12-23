@@ -16,6 +16,20 @@ export interface GridProps {
   className?: string
 }
 
+/**
+ * Extends the range by at least `padding` cells, snapped to multiples of `padding`. Moving the grid repaints
+ * everything drawn over it, so it should happen once per viewport rather than on every crossed cell.
+ */
+function padRange(start: number, count: number, padding: number): [first: number, last: number] {
+  const from = Math.max(0, start)
+  if (padding <= 0) return [from, from + count]
+
+  return [
+    Math.max(0, Math.floor(from / padding) - 1) * padding,
+    (Math.ceil((from + count) / padding) + 1) * padding,
+  ]
+}
+
 export function Grid({ className }: GridProps) {
   const layout = useLayout()
   const { viewport } = useViewport()
@@ -27,15 +41,13 @@ export function Grid({ className }: GridProps) {
   const cellW = config.pixelsPerUnit
   const cellH = controller.getRowHeight()
 
-  // Vertical modulo keeps the value bounded — scroll positions can reach
-  // 15_000_000px, which degrades background-position precision.
-  const patternOffsetY = cellH > 0 ? -(offsetY % cellH) : 0
-
-  // Lines start on a column boundary, so they need no horizontal pattern offset. Lines and tints extend
-  // a viewport beyond the visible columns to stay ahead of native scrolling until the next render.
+  // Lines start on a cell boundary, so they need no pattern offset. Lines and tints extend at least
+  // a viewport beyond the visible cells to stay ahead of native scrolling until the next render.
   const paddingColumns = cellW > 0 ? Math.ceil(viewport.width / cellW) : 0
-  const firstColumn = Math.max(0, layout.startIndexInclusiveX - paddingColumns)
-  const lastColumn = layout.startIndexInclusiveX + layout.visibleColumns.length + paddingColumns
+  const [firstColumn, lastColumn] = padRange(layout.startIndexInclusiveX, layout.visibleColumns.length, paddingColumns)
+
+  const paddingRows = cellH > 0 ? Math.ceil(viewport.height / cellH) : 0
+  const [firstRow, lastRow] = padRange(layout.startIndexInclusiveY, layout.visibleRows.length, paddingRows)
 
   const tintedColumns = useMemo(() => {
     const result: TintedColumn[] = []
@@ -54,9 +66,10 @@ export function Grid({ className }: GridProps) {
   const linesStyle = {
     '--grid-cell-w': `${cellW}px`,
     '--grid-cell-h': `${cellH}px`,
-    '--grid-offset-y': `${patternOffsetY}px`,
     left: firstColumn * cellW - offsetX,
     width: (lastColumn - firstColumn) * cellW,
+    top: firstRow * cellH - offsetY,
+    height: (lastRow - firstRow) * cellH,
   } as CSSProperties
 
   return (

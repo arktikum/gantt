@@ -284,12 +284,23 @@ export class GanttController {
 
     this._viewport = next
 
-    this.recalculate()
+    this.recalculateLayout()
+
+    // Scrolling within the overscan leaves the rows as they are, so tasks and dependencies stay valid
+    if (this.hasVisibleRowsChanged()) {
+      this.recalculateVisibleTasks()
+      this.recalculateVisibleDependencies()
+    }
 
     this.events.emit('viewport:changed', {
       viewport: this._viewport,
       previousViewport: prev,
     })
+  }
+
+  private hasVisibleRowsChanged(): boolean {
+    const rows = this._layout.visibleRows
+    return rows.length !== this._visibleTasks.length || rows.some((row, i) => row.taskId !== this._visibleTasks[i]?.id)
   }
 
   private recalculate(): void {

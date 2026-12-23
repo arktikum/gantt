@@ -4,6 +4,7 @@ import { beforeEach, describe, test } from 'vitest'
 import type { TaskId } from '@/types'
 
 import { GanttController } from '@/controller'
+import { TaskStore } from '@/core'
 
 describe('GanttController', () => {
   let gantt: GanttController
@@ -300,6 +301,41 @@ describe('GanttController', () => {
       assert.equal(gantt.viewport.y, 50)
       assert.equal(gantt.viewport.width, 1200)
       assert.equal(gantt.viewport.height, 800)
+    })
+
+    test('should keep visible tasks while scrolling within the same rows', () => {
+      gantt.addTask({ id: 'a', name: 'A', startDate: new Date('2024-01-01'), endDate: new Date('2024-01-05') })
+      const before = gantt.visibleTasks
+
+      gantt.setViewport({ x: 100 })
+
+      assert.equal(gantt.visibleTasks, before)
+    })
+
+    test('should update visible tasks when other rows become visible', () => {
+      gantt.addTasks(
+        Array.from({ length: 100 }, (_, i) => ({
+          id: `t${i}`,
+          name: `Task ${i}`,
+          startDate: new Date('2024-01-01'),
+          endDate: new Date('2024-01-05'),
+        }))
+      )
+
+      gantt.setViewport({ y: 50 * 36 })
+
+      assert.ok(visibleTask('t50'))
+      assert.equal(visibleTask('t0'), undefined)
+    })
+
+    test('should compute visible tasks of a prefilled store', () => {
+      const taskStore = new TaskStore()
+      taskStore.add({ id: 'a', name: 'A', startDate: new Date('2024-01-01'), endDate: new Date('2024-01-05') })
+      gantt = new GanttController({ taskStore })
+
+      gantt.setViewport({ width: 1000 })
+
+      assert.ok(visibleTask('a'))
     })
 
     test('should scroll to task', () => {

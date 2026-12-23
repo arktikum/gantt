@@ -1,18 +1,32 @@
-import type { ITaskCategory, TaskId } from '@arktikum/gantt-core'
+import type { ITaskCategory, ITaskComputed, TaskId } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
 import { List } from '@arktikum/components-react'
-import { useCallback, useState } from 'react'
+import { Fragment, useCallback, useState } from 'react'
 
 import { useTaskListCollapseContext } from '@/context/index.ts'
-import { useGantt, useLayout, useSelection, useTaskCreation, useTaskEditing, useViewport } from '@/hooks/index.ts'
+import {
+  useContentOffset,
+  useGantt,
+  useLayout,
+  useSelection,
+  useTaskCreation,
+  useTaskEditing,
+} from '@/hooks/index.ts'
 import { useTaskStore } from '@/hooks/useGantt.ts'
+import { usePinnedAxes } from '@/hooks/usePinnedAxes.ts'
+import { useScrollSync } from '@/hooks/useScrollSync.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
 import type { TaskListRowProps } from './TaskListRow.tsx'
 
 import styles from './TaskList.module.css'
 import { TaskListRow } from './TaskListRow.tsx'
+
+const SCROLL_AXES = ['y'] as const
+
+// The rows are virtualized here, so the list gets them as a single item and just scrolls it natively.
+const LIST_ITEMS = ['rows'] as const
 
 export interface TaskListProps {
   className?: string
@@ -47,13 +61,17 @@ export function TaskList({
   const taskStore = useTaskStore()
   const layout = useLayout()
   const visibleTasks = useVisibleTasks()
-  const { viewport, setViewport } = useViewport()
+  const { offsetY } = useContentOffset()
+  const pinned = usePinnedAxes()
+  const [content, setContent] = useState<HTMLDivElement | null>(null)
   const { selectTask, selectRange, selectedTaskIds } = useSelection()
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
   const { createTaskAtToday } = useTaskCreation()
   const taskListCollapse = useTaskListCollapseContext()
   const [draggedId, setDraggedId] = useState<TaskId | null>(null)
   const [dropTarget, setDropTarget] = useState<{ taskId: TaskId; position: 'before' | 'after' } | null>(null)
+
+  useScrollSync(content?.parentElement ?? null, { axes: SCROLL_AXES })
 
   const handleRowClick = useCallback(
     (taskId: TaskId, e: React.MouseEvent) => {
@@ -165,6 +183,34 @@ export function TaskList({
     </button>
   )
 
+  // The chart may be shorter than the list because of its horizontal scrollbar. Both need
+  // the same scroll range, otherwise they misalign at the bottom.
+  const contentHeight = `calc(100% + ${Math.max(0, layout.totalHeight - controller.viewport.height)}px)`
+
+  const renderTask = (row: ITaskComputed) => {
+    const rowProps: TaskListRowProps = {
+      task: row.task,
+      category: categories?.find((it) => it.id === row.task.categoryId),
+      level: row.level,
+      y: row.layout.y - offsetY,
+      isSelected: selectedTaskIds.has(row.id),
+      isEditing: editingTaskId === row.id,
+      isCollapsed: row.isCollapsed,
+      hasChildren: row.children.length > 0,
+      dropPosition: dropTarget?.taskId === row.id ? dropTarget.position : null,
+      onClick: handleRowClick,
+      onToggleCollapse: handleToggleCollapse,
+      onCommitEdit: handleCommitEdit,
+      onCancelEdit: handleCancelEdit,
+      draggable: editingTaskId !== row.id,
+      onDragStart: handleDragStart,
+      onDragOver: handleDragOver,
+      onDrop: handleDrop,
+      onDragEnd: handleDragEnd,
+    }
+    return <Fragment key={row.id}>{renderRow ? renderRow(rowProps) : <TaskListRow {...rowProps} />}</Fragment>
+  }
+
   return (
     <List
       className={className}
@@ -175,39 +221,21 @@ export function TaskList({
       collapsed={taskListCollapse?.collapsed === true}
       onCollapse={taskListCollapse?.collapse}
       collapseIcon={collapseIcon}
-      items={visibleTasks}
-      getItemId={(row) => row.id}
-      totalHeight={layout.totalHeight}
-      scrollTop={viewport.y}
-      onScrollTopChange={(y) => setViewport({ y })}
-      dropIndicator={dropTarget ? { itemId: dropTarget.taskId, position: dropTarget.position } : null}
+      items={LIST_ITEMS}
+      getItemId={(item) => item}
       minWidth={minWidth}
       maxWidth={maxWidth}
       width={width}
       onWidthChange={onWidthChange}
-      renderItem={(row, _index, meta) => {
-        const rowProps: TaskListRowProps = {
-          task: row.task,
-          category: categories?.find((it) => it.id === row.task.categoryId),
-          level: row.level,
-          y: row.layout.y - viewport.y * layout.scaleY,
-          isSelected: selectedTaskIds.has(row.id),
-          isEditing: editingTaskId === row.id,
-          isCollapsed: row.isCollapsed,
-          hasChildren: row.children.length > 0,
-          dropPosition: meta.dropPosition,
-          onClick: handleRowClick,
-          onToggleCollapse: handleToggleCollapse,
-          onCommitEdit: handleCommitEdit,
-          onCancelEdit: handleCancelEdit,
-          draggable: editingTaskId !== row.id,
-          onDragStart: handleDragStart,
-          onDragOver: handleDragOver,
-          onDrop: handleDrop,
-          onDragEnd: handleDragEnd,
-        }
-        return renderRow ? renderRow(rowProps) : <TaskListRow {...rowProps} />
-      }}
+      renderItem={() => (
+        <div
+          ref={setContent}
+          className={styles.rows}
+          style={{ height: contentHeight }}
+        >
+          <div className={pinned.y ? styles.pinned : undefined}>{visibleTasks.map(renderTask)}</div>
+        </div>
+      )}
     />
   )
 }

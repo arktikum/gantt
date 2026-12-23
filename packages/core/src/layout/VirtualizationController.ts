@@ -77,8 +77,8 @@ export class VirtualizationController {
     const xAxis = { scrollPosition: upscaledViewport.x, visibleSize: upscaledViewport.width }
     const yAxis = { scrollPosition: upscaledViewport.y, visibleSize: upscaledViewport.height }
 
-    const rowResult = this.computeVisibleRows(yAxis, upscaleOverscan(overscan, scaleY))
-    const columnResult = this.computeVisibleColumns(xAxis, upscaleOverscan(overscan, scaleX))
+    const rowResult = this.computeVisibleRows(yAxis, overscan)
+    const columnResult = this.computeVisibleColumns(xAxis, overscan)
 
     return {
       visibleRows: rowResult.items,
@@ -91,6 +91,8 @@ export class VirtualizationController {
       offsetX: columnResult.offsetPx,
       scaleX: scaleX,
       scaleY: scaleY,
+      scrollX: upscaledViewport.x,
+      scrollY: upscaledViewport.y,
       visibleWidth: columnResult.visibleSizePx,
       visibleHeight: rowResult.visibleSizePx,
     }
@@ -223,13 +225,6 @@ function downscalePx(value: number, scale: number): number {
     return value
   }
   return value / scale
-}
-
-function upscaleOverscan(overscan: number, scale: number): number {
-  if (scale <= 1) {
-    return overscan
-  }
-  return Math.ceil(overscan * scale)
 }
 
 function upscaleViewport(viewport: IViewport, scaleX: number, scaleY: number): IViewport {

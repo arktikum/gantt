@@ -1,3 +1,15 @@
+.rows {
+  position: relative;
+  overflow: clip;
+}
+
+/* Rows are positioned absolutely, so the layer needs no height of its own. */
+.pinned {
+  position: sticky;
+  top: 0;
+  height: 0;
+}
+
 .addButton {
   display: flex;
   align-items: center;

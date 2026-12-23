@@ -109,9 +109,9 @@ export function TimelineHeader({ className, renderCell, renderGroupCell, expandI
     return result
   }, [layout.visibleColumns, unit, isSingleLevel])
 
-  const translateX = `translateX(${-viewport.x * layout.scaleX + layout.offsetX}px)`
+  const translateX = `translateX(${layout.offsetX - layout.scrollX}px)`
 
-  const viewportLeftX = viewport.x * layout.scaleX + leftCornerWidth
+  const viewportLeftX = layout.scrollX + leftCornerWidth
   const activeGroup = groups.find((group) => group.startX < viewportLeftX && viewportLeftX <= group.endX)
   const stickyWidth = activeGroup ? Math.max(0, Math.min(activeGroup.endX - viewportLeftX, viewport.width)) : 0
 

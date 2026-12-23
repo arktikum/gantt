@@ -17,7 +17,6 @@ import {
   useLayout,
   useSelection,
   useTaskCreation,
-  useViewport,
 } from '@/hooks/index.ts'
 import { useTaskIsland } from '@/hooks/useTaskIsland.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
@@ -53,7 +52,6 @@ export function TaskBars({
   const controller = useGantt()
   const visibleTasks = useVisibleTasks()
   const layout = useLayout()
-  const { viewport } = useViewport()
   const { selectTask, selectRange, selectedTaskIds, clearSelection } = useSelection()
   const selectedId = selectedTaskIds.size === 1 ? [...selectedTaskIds][0]! : null
   const { isIslandOpen, openIsland } = useTaskIsland(selectedId)
@@ -98,10 +96,10 @@ export function TaskBars({
       if (!backgroundRef.current) return
       const rect = backgroundRef.current.getBoundingClientRect()
       const chartX = e.clientX - rect.left + offsetX
-      const chartY = e.clientY - rect.top + layout.offsetY
+      const chartY = e.clientY - rect.top + offsetY
       createTaskAtPosition(chartX, chartY)
     },
-    [offsetX, layout.offsetY, createTaskAtPosition]
+    [offsetX, offsetY, createTaskAtPosition]
   )
 
   const handleConnectionDragStart = useCallback(
@@ -231,7 +229,7 @@ export function TaskBars({
             task={selectedTask}
             offsetX={offsetX}
             offsetY={offsetY}
-            viewportHeight={viewport.height}
+            viewportY={layout.scrollY - offsetY}
             onFinishedChange={onTaskFinishedChange}
           />
         )}

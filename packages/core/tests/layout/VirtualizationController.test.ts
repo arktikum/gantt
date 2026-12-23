@@ -69,6 +69,22 @@ describe('VirtualizationController', () => {
       // 800px / 40px per day = 20 columns + overscan
     })
 
+    test('should not render more columns when the timeline exceeds the max scroll size', () => {
+      timeline = new TimelineCalculator({
+        startDate: new Date('2024-01-01'),
+        endDate: new Date('2224-01-01'),
+        unit: 'hour',
+        pixelsPerUnit: 60,
+      })
+      controller = new VirtualizationController({ rowHeight: 36, overscan: 2, headerHeight: 60 }, timeline, taskStore)
+
+      const result = controller.compute({ x: 1000, y: 0, width: 600, height: 400 })
+
+      assert.ok(result.scaleX > 1)
+      assert.equal(result.scrollX, 1000 * result.scaleX)
+      assert.ok(result.visibleColumns.length <= 10 + 2 * 2 + 2)
+    })
+
     test('should include row indices in visible rows', () => {
       const viewport: IViewport = { x: 0, y: 72, width: 800, height: 200 } // Scrolled 2 rows
       taskStore.addMany([
@@ -100,6 +116,8 @@ describe('VirtualizationController', () => {
       const result = controller.compute(viewport)
 
       assert.equal(result.totalHeight, 3 * 36) // 3 rows * 36px
+      assert.equal(result.scrollX, viewport.x)
+      assert.equal(result.scrollY, viewport.y)
       assert.equal(result.totalWidth, timeline.getTotalWidth())
     })
   })

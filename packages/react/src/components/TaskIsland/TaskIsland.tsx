@@ -11,11 +11,11 @@ export interface TaskIslandProps {
   task: ITaskComputed
   offsetX: number
   offsetY: number
-  viewportHeight: number
+  viewportY: number
   onFinishedChange?: (taskId: TaskId, finished: boolean) => void
 }
 
-export function TaskIsland({ task, offsetX, offsetY, viewportHeight, onFinishedChange }: TaskIslandProps) {
+export function TaskIsland({ task, offsetX, offsetY, viewportY, onFinishedChange }: TaskIslandProps) {
   const controller = useGantt()
   const taskModel = task.task
 
@@ -37,8 +37,7 @@ export function TaskIsland({ task, offsetX, offsetY, viewportHeight, onFinishedC
   // Float above the bar, falling back below when there's no room above.
   const aboveTop = bar.y - offsetY - ISLAND_HEIGHT - GAP
   const belowTop = bar.y - offsetY + bar.height + GAP
-  const preferredTop = aboveTop >= GAP ? aboveTop : belowTop
-  const top = Math.min(preferredTop, viewportHeight - ISLAND_HEIGHT - GAP)
+  const top = aboveTop >= viewportY + GAP ? aboveTop : belowTop
 
   return (
     <div

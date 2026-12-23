@@ -58,7 +58,7 @@ Slotted components: `Gantt.Toolbar`, `Gantt.Container`, `Gantt.TaskList`, `Gantt
 
 ### Custom chart layers
 
-Content inside `Gantt.ScrollContainer` scrolls natively along the X axis and is pinned to the viewport along the Y axis. Position elements with `useContentOffset()`, which accounts for both:
+Content inside `Gantt.ScrollContainer` scrolls natively. Position elements in chart coordinates and subtract `useContentOffset()`, which is only non-zero along an axis too long for native scrolling, where the content is pinned to the viewport:
 
 ```tsx
 function DeadlineMarker({ date }: { date: Date }) {

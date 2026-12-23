@@ -87,4 +87,11 @@ export interface IVirtualizedResult {
   readonly scaleX: number
 
   readonly scaleY: number
+
+  /**
+   * Scroll position in chart coordinates: the viewport position with the scale applied
+   */
+  readonly scrollX: number
+
+  readonly scrollY: number
 }

@@ -2,7 +2,7 @@ import type { GanttController } from '@arktikum/gantt-core'
 import type { ReactNode, RefObject } from 'react'
 
 import { TaskStore } from '@arktikum/gantt-core'
-import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
+import { createContext, useContext, useMemo, useRef } from 'react'
 
 import type { GanttComponents } from '@/types/components.ts'
 
@@ -24,22 +24,6 @@ export interface GanttProviderProps {
 
 export function GanttProvider({ controller, taskStore, components, children }: GanttProviderProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const el = containerRef.current
-    if (!el) return
-
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries[0]
-      if (entry) {
-        const { width, height } = entry.contentRect
-        controller.setViewport({ width, height })
-      }
-    })
-
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [controller])
 
   const value = useMemo(
     () => ({ controller, taskStore, containerRef, components }),
