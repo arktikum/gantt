@@ -34,6 +34,7 @@ import {
   TimeScaleUnit,
   Unsubscribe,
 } from '@/types/index.ts'
+import { invariant } from '@/utils/invariant.ts'
 
 export class GanttController {
   private readonly taskStore: TaskStore
@@ -189,6 +190,10 @@ export class GanttController {
   }
 
   moveTask(taskId: TaskId, parentId: TaskId | null, beforeId: TaskId | null): boolean {
+    if (parentId !== null && this.hasDependencyWithNewAncestors(taskId, parentId)) {
+      return false
+    }
+
     const moved = this.taskStore.moveTask(taskId, parentId, beforeId)
     if (moved) {
       this.recalculate()
@@ -197,7 +202,22 @@ export class GanttController {
     return moved
   }
 
+  /**
+   * A summary's dates come from its descendants, so a dependency between them would be circular.
+   */
+  canConnect(predecessorId: TaskId, successorId: TaskId): boolean {
+    return (
+      predecessorId !== successorId &&
+      !this.taskStore.ancestors(predecessorId).includes(successorId) &&
+      !this.taskStore.ancestors(successorId).includes(predecessorId)
+    )
+  }
+
   addDependency(input: IDependencyInput): IDependency {
+    invariant(
+      this.canConnect(input.predecessorId, input.successorId),
+      `Cannot create dependency between "${input.predecessorId}" and "${input.successorId}": same task or nested tasks`
+    )
     const dep = this.dependencyGraph.add(input)
     this.invalidateDependencyCache(dep)
     this.recalculate()
@@ -566,6 +586,17 @@ export class GanttController {
     this.clearSelection()
     this.clearDependencySelection()
     this.recalculate()
+  }
+
+  private hasDependencyWithNewAncestors(taskId: TaskId, parentId: TaskId): boolean {
+    const isInMovedSubtree = (id: TaskId) => id === taskId || this.taskStore.ancestors(id).includes(taskId)
+
+    return [parentId, ...this.taskStore.ancestors(parentId)].some((ancestorId) =>
+      [
+        ...this.dependencyGraph.getPredecessorIds(ancestorId),
+        ...this.dependencyGraph.getSuccessorIds(ancestorId),
+      ].some(isInMovedSubtree)
+    )
   }
 
   private setDependencySelection(dependencyId: DependencyId | null): void {

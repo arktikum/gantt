@@ -10,6 +10,8 @@ import { useConnectionInteraction } from '@/hooks/useConnectionInteraction.ts'
 
 import styles from './SummaryBar.module.css'
 
+const SUMMARY_BAR_HEIGHT = 6
+
 export interface SummaryBarProps {
   task: ITaskComputed
   offsetX: number
@@ -55,8 +57,9 @@ export const SummaryBar = memo(function SummaryBar({
       className={classNames.join(' ')}
       style={{
         left: task.layout.bar.x - offsetX,
-        top: task.layout.bar.y - offsetY + task.layout.bar.height / 2 - 4,
+        top: task.layout.bar.y - offsetY + (task.layout.bar.height - SUMMARY_BAR_HEIGHT) / 2,
         width: task.layout.bar.width,
+        height: SUMMARY_BAR_HEIGHT,
       }}
       onClick={(e) => onClick(task.id, e)}
       onDoubleClick={(e) => {

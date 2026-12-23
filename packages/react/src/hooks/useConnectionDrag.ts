@@ -60,7 +60,7 @@ export function useConnectionDrag(
         })
         onConnectionCreated?.(state.sourceTaskId, state.targetTaskId, type)
       } catch {
-        // Cycle or duplicate — silently cancel
+        // Cycle, duplicate or nested tasks — silently cancel
       }
     }
 
@@ -91,8 +91,7 @@ export function useConnectionDrag(
   const setConnectionTarget = useCallback(
     (taskId: TaskId | null, side: ConnectionSide | null) => {
       if (!dragRef.current) return
-      // Prevent self-connection
-      if (taskId === dragRef.current.sourceTaskId) return
+      if (taskId !== null && !controller.canConnect(dragRef.current.sourceTaskId, taskId)) return
       const updated: ConnectionDragState = {
         ...dragRef.current,
         targetTaskId: taskId,
@@ -101,7 +100,7 @@ export function useConnectionDrag(
       dragRef.current = updated
       setDragState(updated)
     },
-    [],
+    [controller],
   )
 
   return {

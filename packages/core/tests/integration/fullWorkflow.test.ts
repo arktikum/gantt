@@ -288,6 +288,7 @@ describe('Integration: Full Workflow', () => {
 
   test('should handle events correctly', () => {
     const gantt = createGantt()
+    gantt.addTask({ id: 't0', name: 'Task 0', startDate: new Date(), endDate: new Date() })
     const events: string[] = []
 
     gantt.on('tasks:added', () => events.push('tasks:added'))
@@ -300,7 +301,7 @@ describe('Integration: Full Workflow', () => {
     gantt.addTask({ id: 't1', name: 'Task 1', type: 'summary' })
     gantt.addTask({ id: 't2', name: 'Task 2', parentId: 't1', startDate: new Date(), endDate: new Date() })
     gantt.updateTask('t2', { progress: 50 })
-    gantt.addDependency({ predecessorId: 't1', successorId: 't2' })
+    gantt.addDependency({ predecessorId: 't0', successorId: 't2' })
     gantt.toggleCollapse('t1')
     gantt.selectTask('t2')
     gantt.removeTask('t2')

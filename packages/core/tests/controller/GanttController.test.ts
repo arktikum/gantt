@@ -351,6 +351,37 @@ describe('GanttController', () => {
     })
   })
 
+  describe('dependencies between nested tasks', () => {
+    beforeEach(() => {
+      gantt.addTasks([
+        { id: 'project', name: 'Project', type: 'summary' },
+        { id: 'phase', name: 'Phase', type: 'summary', parentId: 'project' },
+        { id: 'child', name: 'Child', parentId: 'phase' },
+        { id: 'other', name: 'Other', type: 'summary' },
+        { id: 'outside', name: 'Outside', parentId: 'other' },
+      ])
+    })
+
+    test('should reject a dependency between a summary and its descendant', () => {
+      assert.throws(() => gantt.addDependency({ predecessorId: 'phase', successorId: 'child' }))
+      assert.throws(() => gantt.addDependency({ predecessorId: 'child', successorId: 'project' }))
+      assert.equal(gantt.dependencyCount, 0)
+    })
+
+    test('should allow a dependency between a summary and an unrelated task', () => {
+      gantt.addDependency({ predecessorId: 'phase', successorId: 'outside' })
+      assert.equal(gantt.dependencyCount, 1)
+    })
+
+    test('should not move a subtree under a summary it depends on', () => {
+      gantt.addDependency({ predecessorId: 'project', successorId: 'outside' })
+
+      assert.equal(gantt.moveTask('outside', 'phase', null), false)
+      assert.equal(gantt.moveTask('other', 'phase', null), false)
+      assert.equal(gantt.moveTask('outside', null, null), true)
+    })
+  })
+
   describe('critical path', () => {
     test('should calculate critical path', () => {
       // Contiguous FS chain (each task starts when the previous finishes) so the

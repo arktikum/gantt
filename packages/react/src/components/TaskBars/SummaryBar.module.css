@@ -5,20 +5,11 @@
   border-radius: var(--gantt-radius);
   cursor: pointer;
   pointer-events: auto;
-  transition: box-shadow 0.15s ease;
+  transition: background-color 0.07s ease;
 }
 
 .bar:hover {
   box-shadow: var(--gantt-shadow);
-}
-
-.bar.selected {
-  outline: 2px solid var(--gantt-selection-border);
-  outline-offset: 1px;
-}
-
-.bar.critical {
-  background: var(--gantt-bar-critical) !important;
 }
 
 .bar.connectionTarget {
@@ -29,30 +20,20 @@
 
 .summaryBar {
   background: var(--gantt-bar-summary);
-  height: 8px !important;
-  border-radius: 0;
+  border-radius: 999px;
 }
 
-.summaryBar::before,
-.summaryBar::after {
+.summaryBar.critical {
+  background: var(--gantt-bar-critical);
+}
+
+:global(.has-selected) .summaryBar:not(.selected) {
+  background: var(--gantt-bar-bg-muted);
+}
+
+/* Extends the clickable area, since the bar itself is too thin to hit comfortably. */
+.summaryBar::before {
   content: '';
   position: absolute;
-  bottom: 0;
-  width: 0;
-  height: 0;
-  border-style: solid;
-}
-
-.summaryBar::before {
-  left: 0;
-  border-width: 0 6px 6px 0;
-  border-color: transparent var(--gantt-bar-summary) transparent transparent;
-  transform: translateX(-6px);
-}
-
-.summaryBar::after {
-  right: 0;
-  border-width: 6px 6px 0 0;
-  border-color: var(--gantt-bar-summary) transparent transparent transparent;
-  transform: translateX(6px);
+  inset: -8px 0;
 }
