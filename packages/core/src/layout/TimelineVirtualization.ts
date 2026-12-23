@@ -47,8 +47,8 @@ export class TimelineVirtualization implements IDataVirtualization<ITimelineColu
           label: this.timeline.formatDate(current, timelineUnit),
           x,
           width,
-          isWeekend: this.timeline.isWeekend(current),
-          isHoliday: this.timeline.isHoliday(current),
+          isWeekend: this.timeline.isWeekendColumn(current),
+          isHoliday: this.timeline.isHolidayColumn(current),
           isToday: isToday(current),
         },
       })

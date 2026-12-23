@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, test, beforeEach } from 'vitest'
 
+import type { TimeScaleUnit } from '@/types'
+
 import { TimelineCalculator } from '@/calculations'
 
 describe('TimelineCalculator', () => {
@@ -237,6 +239,23 @@ describe('TimelineCalculator', () => {
 
     test('should return false for non-holiday', () => {
       assert.equal(calculator.isHoliday(new Date('2024-01-16')), false)
+    })
+  })
+
+  describe('isWeekendColumn() and isHolidayColumn()', () => {
+    const SUNDAY = new Date(2024, 8, 1)
+
+    test.each<[TimeScaleUnit, boolean]>([
+      ['hour', true],
+      ['day', true],
+      ['week', false],
+      ['month', false],
+      ['quarter', false],
+      ['year', false],
+    ])('should mark a %s column starting on a Sunday holiday: %s', (unit, expected) => {
+      const timeline = new TimelineCalculator({ unit, holidays: [SUNDAY] })
+      assert.equal(timeline.isWeekendColumn(SUNDAY), expected)
+      assert.equal(timeline.isHolidayColumn(SUNDAY), expected)
     })
   })
 

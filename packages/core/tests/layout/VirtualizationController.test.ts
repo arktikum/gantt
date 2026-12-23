@@ -34,6 +34,23 @@ describe('VirtualizationController', () => {
   })
 
   describe('compute()', () => {
+    test('should not mark month columns starting on a weekend', () => {
+      timeline.updateConfig({
+        startDate: new Date(2024, 8, 1),
+        endDate: new Date(2025, 8, 1),
+        unit: 'month',
+        holidays: [new Date(2024, 8, 1)],
+      })
+      const { visibleColumns } = new VirtualizationController(
+        { rowHeight: 36, overscan: 2, headerHeight: 60 },
+        timeline,
+        taskStore
+      ).compute({ x: 0, y: 0, width: 800, height: 400 })
+
+      assert.ok(visibleColumns.length > 0)
+      assert.ok(visibleColumns.every((column) => !column.isWeekend && !column.isHoliday))
+    })
+
     test('should compute visible rows', () => {
       const viewport: IViewport = { x: 0, y: 0, width: 800, height: 400 }
       taskStore.addMany([

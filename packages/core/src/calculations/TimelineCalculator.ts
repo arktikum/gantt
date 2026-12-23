@@ -73,6 +73,18 @@ export class TimelineCalculator implements ITimelineReader {
     return day === 0 || day === 6
   }
 
+  isWeekendColumn(columnStart: Date): boolean {
+    return this.isColumnWithinDay() && this.isWeekend(columnStart)
+  }
+
+  isHolidayColumn(columnStart: Date): boolean {
+    return this.isColumnWithinDay() && this.isHoliday(columnStart)
+  }
+
+  private isColumnWithinDay(): boolean {
+    return this._config.unit === 'hour' || this._config.unit === 'day'
+  }
+
   /** Counts only complete units, rounding partial ones down */
   getUnitCountBetween(startDate: Date, endDate: Date): number {
     const ms = endDate.getTime() - startDate.getTime()
