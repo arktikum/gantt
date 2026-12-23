@@ -21,6 +21,14 @@ export interface UseDragResult {
   startDrag: (taskId: TaskId, type: DragType, clientX: number) => void
 }
 
+/** The browser fires a click right after the mouseup that ends a drag; it must not count as a click on the task. */
+function suppressNextClick(): void {
+  const handleClick = (e: MouseEvent) => e.stopPropagation()
+
+  window.addEventListener('click', handleClick, { capture: true, once: true })
+  setTimeout(() => window.removeEventListener('click', handleClick, { capture: true }))
+}
+
 export function useDrag(onDragEnd?: (taskId: TaskId, startDate: Date, endDate: Date) => void): UseDragResult {
   const controller = useGantt()
   const taskStore = useTaskStore()
@@ -63,10 +71,12 @@ export function useDrag(onDragEnd?: (taskId: TaskId, startDate: Date, endDate: D
   )
 
   const handleMouseUp = useCallback(() => {
-    if (dragRef.current && onDragEnd) {
+    if (dragRef.current?.active) {
+      suppressNextClick()
+
       const computed = taskStore.getTaskDates(dragRef.current.taskId)
       if (computed) {
-        onDragEnd(dragRef.current.taskId, computed.startDate, computed.endDate)
+        onDragEnd?.(dragRef.current.taskId, computed.startDate, computed.endDate)
       }
     }
     dragRef.current = null

@@ -19,6 +19,7 @@ import {
   useTaskCreation,
   useViewport,
 } from '@/hooks/index.ts'
+import { useTaskIsland } from '@/hooks/useTaskIsland.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
 import type { SummaryBarProps } from './SummaryBar.tsx'
@@ -54,6 +55,8 @@ export function TaskBars({
   const layout = useLayout()
   const { viewport } = useViewport()
   const { selectTask, selectRange, selectedTaskIds, clearSelection } = useSelection()
+  const selectedId = selectedTaskIds.size === 1 ? [...selectedTaskIds][0]! : null
+  const { isIslandOpen, openIsland } = useTaskIsland(selectedId)
   const { clearDependencySelection } = useDependencySelection()
   const { dragState, startDrag } = useDrag(onTaskDragEnd)
   const connectionDrag = useConnectionDragContext()
@@ -68,11 +71,13 @@ export function TaskBars({
       if (e.shiftKey) {
         selectRange(taskId)
       } else {
-        selectTask(taskId, e.ctrlKey || e.metaKey)
+        const isMultiSelect = e.ctrlKey || e.metaKey
+        selectTask(taskId, isMultiSelect)
+        if (!isMultiSelect) openIsland(taskId)
       }
       onTaskClick?.(taskId)
     },
-    [selectTask, selectRange, onTaskClick]
+    [selectTask, selectRange, openIsland, onTaskClick]
   )
 
   const handleDoubleClick = useCallback(
@@ -120,10 +125,13 @@ export function TaskBars({
   const isConnectionDragging = connectionDrag?.isConnectionDragging ?? false
   const connectionTargetId = connectionDrag?.connectionDragState?.targetTaskId ?? null
 
-  const selectedId = selectedTaskIds.size === 1 ? [...selectedTaskIds][0] : null
-  const selectedTask = selectedId != null ? visibleTasks.find((it) => it.id === selectedId) : undefined
+  const selectedTask = selectedId !== null ? visibleTasks.find((it) => it.id === selectedId) : undefined
   const showIsland =
-    selectedTask != null && selectedTask.task.type === 'task' && dragState == null && !isConnectionDragging
+    isIslandOpen &&
+    selectedTask != null &&
+    selectedTask.task.type === 'task' &&
+    dragState == null &&
+    !isConnectionDragging
 
   return (
     <>
