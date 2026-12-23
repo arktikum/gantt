@@ -11,11 +11,13 @@ export class TimelineVirtualization implements IDataVirtualization<ITimelineColu
 
   constructor(
     readonly timeline: TimelineCalculator,
-    overscanItemCount: number
+    overscanItemCount: number,
+    minWidth: number
   ) {
+    const { startDate, endDate, pixelsPerUnit } = this.timeline.config
     this._indexVirtualization = new ConstantHeightIndexVirtualization(
-      this.timeline.config.pixelsPerUnit,
-      this.timeline.getUnitCountBetween(this.timeline.config.startDate, this.timeline.config.endDate) + 1,
+      pixelsPerUnit,
+      Math.max(this.timeline.getUnitCountBetween(startDate, endDate) + 1, Math.ceil(minWidth / pixelsPerUnit)),
       overscanItemCount
     )
   }

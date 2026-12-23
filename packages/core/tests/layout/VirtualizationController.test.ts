@@ -34,6 +34,14 @@ describe('VirtualizationController', () => {
   })
 
   describe('compute()', () => {
+    test('should fill the viewport when the timeline is shorter', () => {
+      timeline.updateConfig({ endDate: new Date('2024-01-05') })
+      const { totalWidth, visibleColumns } = controller.compute({ x: 0, y: 0, width: 1010, height: 400 })
+
+      assert.equal(totalWidth, 1010)
+      assert.equal(visibleColumns.length, 26)
+    })
+
     test('should not mark month columns starting on a weekend', () => {
       timeline.updateConfig({
         startDate: new Date(2024, 8, 1),

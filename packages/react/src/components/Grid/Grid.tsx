@@ -51,7 +51,8 @@ export function Grid({ className }: GridProps) {
 
   const tintedColumns = useMemo(() => {
     const result: TintedColumn[] = []
-    const columnCount = config.pixelsPerUnit > 0 ? Math.floor(timeline.getTotalWidth() / config.pixelsPerUnit) + 1 : 0
+    const totalWidth = Math.max(timeline.getTotalWidth(), viewport.width)
+    const columnCount = config.pixelsPerUnit > 0 ? Math.floor(totalWidth / config.pixelsPerUnit) + 1 : 0
     const today = new Date().toDateString()
 
     for (let index = firstColumn; index < Math.min(lastColumn, columnCount); index++) {
@@ -61,7 +62,7 @@ export function Grid({ className }: GridProps) {
       if (isWeekend || isToday) result.push({ index, isWeekend, isToday })
     }
     return result
-  }, [timeline, config, firstColumn, lastColumn])
+  }, [timeline, config, viewport.width, firstColumn, lastColumn])
 
   const linesStyle = {
     '--grid-cell-w': `${cellW}px`,

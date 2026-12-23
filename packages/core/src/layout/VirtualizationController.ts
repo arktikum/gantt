@@ -68,7 +68,7 @@ export class VirtualizationController {
   compute(viewport: IViewport): IVirtualizedResult {
     const { overscan } = this._config
 
-    const totalWidth = this.totalWidth
+    const totalWidth = Math.max(this.totalWidth, viewport.width)
     const totalHeight = this.totalHeight
     const scaleX = this.scaleX(viewport)
     const scaleY = this.scaleY(viewport)
@@ -136,7 +136,7 @@ export class VirtualizationController {
   }
 
   private computeVisibleColumns(viewport: IViewportAxis, overscan: number): IVirtualizedAxisResult<ITimelineColumn> {
-    const virtualization = new TimelineVirtualization(this.timeline, overscan)
+    const virtualization = new TimelineVirtualization(this.timeline, overscan, viewport.visibleSize)
     const visibleColumns = virtualization.computeVisible(viewport)
 
     // Use index-based calculation (same as offsetY for rows) to avoid
