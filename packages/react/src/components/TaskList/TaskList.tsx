@@ -1,4 +1,4 @@
-import type { TaskId } from '@arktikum/gantt-core'
+import type { ITaskCategory, TaskId } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
 import { List } from '@arktikum/components-react'
@@ -18,6 +18,7 @@ export interface TaskListProps {
   className?: string
   variant?: 'island' | 'default'
   title?: string
+  categories?: readonly ITaskCategory[]
   withHeaderActions?: boolean
   onTaskClick?: (taskId: TaskId) => void
   renderRow?: (props: TaskListRowProps) => ReactNode
@@ -31,6 +32,7 @@ export interface TaskListProps {
 export function TaskList({
   className,
   title = 'Tasks',
+  categories,
   withHeaderActions,
   onTaskClick,
   renderRow,
@@ -186,6 +188,7 @@ export function TaskList({
       renderItem={(row, _index, meta) => {
         const rowProps: TaskListRowProps = {
           task: row.task,
+          category: categories?.find((it) => it.id === row.task.categoryId),
           level: row.level,
           y: row.layout.y - viewport.y * layout.scaleY,
           isSelected: selectedTaskIds.has(row.id),

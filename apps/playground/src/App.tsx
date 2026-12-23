@@ -19,7 +19,7 @@ import { type ChangeEvent, useCallback, useEffect, useMemo, useState } from 'rea
 
 import { Button } from '@/components/Button/index.ts'
 
-import { generateMockData } from './data/mockData.ts'
+import { CATEGORIES, generateMockData } from './data/mockData.ts'
 
 import '@arktikum/components-react/styles.css'
 import '@arktikum/components-site/styles.css'
@@ -116,7 +116,7 @@ export function App() {
           taskStore={taskStore}
         >
           <Gantt.Container>
-            <Gantt.TaskList />
+            <Gantt.TaskList categories={CATEGORIES} />
             <Gantt.Chart>
               <Gantt.TimelineHeader />
               <Gantt.ScrollContainer>

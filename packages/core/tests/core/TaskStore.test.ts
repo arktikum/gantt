@@ -187,6 +187,16 @@ describe('TaskStore', () => {
       }
     })
 
+    test('should keep, change and clear category', () => {
+      for (const type of ['task', 'summary', 'milestone'] as const) {
+        store.add({ id: type, name: 'Task', type, categoryId: 'todo' })
+
+        assert.equal(store.update(type, { name: 'Updated' })?.categoryId, 'todo')
+        assert.equal(store.update(type, { categoryId: 'done' })?.categoryId, 'done')
+        assert.equal(store.update(type, { categoryId: null })?.categoryId, undefined)
+      }
+    })
+
     test('should update progress', () => {
       store.add({
         id: 'test',

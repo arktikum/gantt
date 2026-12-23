@@ -3,6 +3,8 @@
  * Following Interface Segregation Principle - each interface has a specific purpose.
  */
 
+import type { CategoryId } from '@/types/category.ts'
+
 import { ITaskLayout } from '@/types/layout.ts'
 import { ITimeRange } from '@/types/time.ts'
 
@@ -17,6 +19,7 @@ export type TaskId = string | number
 export interface ITaskBase {
   readonly id: TaskId
   name: string
+  categoryId?: CategoryId
 }
 
 /**
@@ -95,6 +98,7 @@ export interface ITaskInput {
   progress?: number
   finished?: boolean
   parentId?: TaskId | null
+  categoryId?: CategoryId
 }
 
 export type ITaskUpdate = {
@@ -104,4 +108,5 @@ export type ITaskUpdate = {
   duration?: number
   progress?: number
   finished?: boolean
+  categoryId?: CategoryId | null // null clears the category
 }

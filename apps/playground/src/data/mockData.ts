@@ -1,4 +1,10 @@
-import type { IDependencyInput, ITaskInput } from '@arktikum/gantt-core'
+import type { IDependencyInput, ITaskCategory, ITaskInput } from '@arktikum/gantt-core'
+
+export const CATEGORIES: readonly ITaskCategory[] = [
+  { id: 'todo', title: 'To do', color: '#94a3b8' },
+  { id: 'in-progress', title: 'In progress', color: '#3b82f6' },
+  { id: 'done', title: 'Done', color: '#22c55e' },
+]
 
 const PROJECT_NAMES = ['Project Alpha', 'Project Beta']
 
@@ -94,6 +100,11 @@ function getRandomProgress(phaseIndex: number, totalPhases: number): number {
   return Math.max(0, Math.min(100, Math.round(baseProgress + variance)))
 }
 
+function getCategoryId(progress: number): string {
+  if (progress === 0) return 'todo'
+  return progress === 100 ? 'done' : 'in-progress'
+}
+
 function getRandomDependencyType(): 'FS' | 'SS' | 'FF' | 'SF' {
   const rand = Math.random()
   if (rand < 0.7) return 'FS'
@@ -155,6 +166,7 @@ export function generateMockData(targetCount: number = 100): MockData {
         const duration = 2 + Math.floor(Math.random() * 8)
         const startDate = new Date(currentDate)
         const endDate = addBusinessDays(startDate, duration)
+        const progress = getRandomProgress(ph, phasesToUse.length)
 
         tasks.push({
           id: taskId,
@@ -162,7 +174,8 @@ export function generateMockData(targetCount: number = 100): MockData {
           parentId: phaseId,
           startDate,
           endDate,
-          progress: getRandomProgress(ph, phasesToUse.length),
+          progress,
+          categoryId: getCategoryId(progress),
         })
 
         phaseTasks.push(taskId)

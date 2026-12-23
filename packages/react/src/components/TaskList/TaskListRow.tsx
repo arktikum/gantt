@@ -1,4 +1,5 @@
-import type { TaskId } from '@arktikum/gantt-core'
+import type { ITaskCategory, TaskId } from '@arktikum/gantt-core'
+import type { CSSProperties } from 'react'
 
 import { ListItem } from '@arktikum/components-react'
 import { Task } from '@arktikum/gantt-core'
@@ -10,6 +11,7 @@ import styles from './TaskListRow.module.css'
 
 export interface TaskListRowProps {
   task: Task
+  category?: ITaskCategory
   level: number
   y: number
   isSelected: boolean
@@ -30,6 +32,7 @@ export interface TaskListRowProps {
 
 export const TaskListRow = memo(function TaskListRow({
   task,
+  category,
   level,
   y,
   isSelected,
@@ -53,7 +56,18 @@ export const TaskListRow = memo(function TaskListRow({
       level={level}
       y={y}
       name={task.name}
-      icon={task.type === 'milestone' ? <MilestoneIcon className={styles.milestoneIcon} /> : undefined}
+      icon={
+        <>
+          {task.type === 'milestone' && <MilestoneIcon className={styles.milestoneIcon} />}
+          {category && (
+            <span
+              className={styles.categoryDot}
+              style={{ '--category-color': category.color } as CSSProperties}
+              title={category.title}
+            />
+          )}
+        </>
+      }
       isSelected={isSelected}
       isEditing={isEditing}
       isCollapsed={isCollapsed}

@@ -24,6 +24,8 @@ export type {
   ITaskUpdate,
 } from './types/index.ts'
 
+export type { CategoryId, ITaskCategory } from './types/index.ts'
+
 export type {
   DependencyId,
   DependencyType,

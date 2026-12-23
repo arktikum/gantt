@@ -17,6 +17,9 @@ export type {
   ITaskUpdate,
 } from './task.ts'
 
+// Category types
+export type { CategoryId, ITaskCategory } from './category.ts'
+
 // Dependency types
 export type {
   DependencyType,
