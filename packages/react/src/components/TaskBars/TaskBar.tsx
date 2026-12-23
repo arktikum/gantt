@@ -112,7 +112,7 @@ export const TaskBar = memo(function TaskBar({
           className={`${styles.label} ${styles.inside}`}
           style={{ maxWidth: task.layout.label.maxWidth }}
         >
-          {task.id}
+          {task.task.name}
         </span>
       )}
 
@@ -124,7 +124,7 @@ export const TaskBar = memo(function TaskBar({
             maxWidth: task.layout.label.maxWidth,
           }}
         >
-          {task.id}
+          {task.task.name}
         </span>
       )}
 
