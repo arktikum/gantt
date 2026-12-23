@@ -508,6 +508,40 @@ describe('GanttController', () => {
     })
   })
 
+  describe('extendTimelineToTask()', () => {
+    const addTask = (startDate: string, endDate: string) =>
+      gantt.addTask({ id: 't1', name: 'Task', startDate: new Date(startDate), endDate: new Date(endDate) })
+
+    test('should extend the end', () => {
+      addTask('2024-12-30', '2025-01-10')
+      gantt.extendTimelineToTask('t1')
+      assert.deepEqual(gantt.getTimelineConfig().endDate, new Date('2025-01-11'))
+      assert.equal(gantt.viewport.x, 0)
+    })
+
+    test('should extend the start and keep the same dates in view', () => {
+      gantt.setViewport({ x: 100 })
+      addTask('2023-12-29', '2024-01-05')
+      gantt.extendTimelineToTask('t1')
+      assert.deepEqual(gantt.getTimelineConfig().startDate, new Date('2023-12-28'))
+      assert.equal(gantt.viewport.x, 100 + 4 * 40)
+    })
+
+    test('should extend the start within the same calendar unit', () => {
+      gantt.setTimelineConfig({ startDate: new Date('2024-05-15'), unit: 'month' })
+      addTask('2024-05-10', '2024-06-10')
+      gantt.extendTimelineToTask('t1')
+      assert.ok(gantt.getTimelineConfig().startDate <= new Date('2024-05-10'))
+    })
+
+    test('should keep the range when the task fits', () => {
+      const config = gantt.getTimelineConfig()
+      addTask('2024-01-01', '2024-12-31')
+      gantt.extendTimelineToTask('t1')
+      assert.equal(gantt.getTimelineConfig(), config)
+    })
+  })
+
   describe('timeline operations', () => {
     test('should set zoom', () => {
       gantt.setZoom(60)

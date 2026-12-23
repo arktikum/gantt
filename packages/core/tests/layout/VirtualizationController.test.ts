@@ -42,6 +42,12 @@ describe('VirtualizationController', () => {
       assert.equal(visibleColumns.length, 26)
     })
 
+    test('should compute a finite number of columns for zero zoom', () => {
+      timeline.updateConfig({ pixelsPerUnit: 0 })
+      const { visibleColumns } = controller.compute({ x: 100, y: 0, width: 800, height: 400 })
+      assert.ok(visibleColumns.length <= 91)
+    })
+
     test('should not mark month columns starting on a weekend', () => {
       timeline.updateConfig({
         startDate: new Date(2024, 8, 1),

@@ -73,6 +73,7 @@ export function useDrag(onDragEnd?: (taskId: TaskId, startDate: Date, endDate: D
   const handleMouseUp = useCallback(() => {
     if (dragRef.current?.active) {
       suppressNextClick()
+      controller.extendTimelineToTask(dragRef.current.taskId)
 
       const computed = taskStore.getTaskDates(dragRef.current.taskId)
       if (computed) {
@@ -83,7 +84,7 @@ export function useDrag(onDragEnd?: (taskId: TaskId, startDate: Date, endDate: D
     setDragState(null)
     document.removeEventListener('mousemove', handleMouseMove)
     document.removeEventListener('mouseup', handleMouseUp)
-  }, [taskStore, handleMouseMove, onDragEnd])
+  }, [controller, taskStore, handleMouseMove, onDragEnd])
 
   const startDrag = useCallback(
     (taskId: TaskId, type: DragType, clientX: number) => {

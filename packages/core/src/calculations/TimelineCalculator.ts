@@ -10,7 +10,7 @@ import { DEFAULT_TIMELINE_CONFIG } from '@/types/index.ts'
 import { MS_PER_DAY, MS_PER_HOUR } from '@/utils/date.ts'
 import { LRU } from '@/utils/lru.ts'
 
-const LABEL_CACHE = new LRU<string, string>(100)
+const LABEL_CACHE = new LRU<string, string>(1000)
 
 export class TimelineCalculator implements ITimelineReader {
   private _config: ITimelineConfig
@@ -40,7 +40,7 @@ export class TimelineCalculator implements ITimelineReader {
 
   pixelToDate(pixel: number): Date {
     const unitIndex = Math.floor(pixel / this._config.pixelsPerUnit)
-    const fraction = (pixel % this._config.pixelsPerUnit) / this._config.pixelsPerUnit
+    const fraction = pixel / this._config.pixelsPerUnit - unitIndex
 
     const unitDate = this.addUnit(this._config.startDate, this._config.unit, unitIndex)
     const nextUnitDate = this.addUnit(unitDate, this._config.unit, 1)

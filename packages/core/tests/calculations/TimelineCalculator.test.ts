@@ -55,6 +55,10 @@ describe('TimelineCalculator', () => {
       assert.deepEqual(date, new Date('2024-01-01T12:00:00.000Z'))
     })
 
+    test('should convert pixels before the start date', () => {
+      assert.deepEqual(calculator.pixelToDate(-10), new Date('2023-12-31T18:00:00.000Z'))
+    })
+
     test('should roundtrip with dateToPixel', () => {
       const original = new Date('2024-02-15T08:30:00.000Z')
       const pixel = calculator.dateToPixel(original)

@@ -15,9 +15,10 @@ export class TimelineVirtualization implements IDataVirtualization<ITimelineColu
     minWidth: number
   ) {
     const { startDate, endDate, pixelsPerUnit } = this.timeline.config
+    const minCount = pixelsPerUnit > 0 ? Math.ceil(minWidth / pixelsPerUnit) : 0
     this._indexVirtualization = new ConstantHeightIndexVirtualization(
       pixelsPerUnit,
-      Math.max(this.timeline.getUnitCountBetween(startDate, endDate) + 1, Math.ceil(minWidth / pixelsPerUnit)),
+      Math.max(this.timeline.getUnitCountBetween(startDate, endDate) + 1, minCount),
       overscanItemCount
     )
   }

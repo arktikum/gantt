@@ -449,11 +449,32 @@ export class GanttController {
   }
 
   setTimelineConfig(updates: Partial<ITimelineConfig>): void {
+    const previousStart = this.timeline.config.startDate
     this.timeline.updateConfig(updates)
 
     this.recalculate()
 
     this.events.emit('timeline:changed', { config: this.timeline.config })
+
+    if (updates.startDate) {
+      // Keep the same dates in view
+      this.setViewport({ x: Math.max(0, this._viewport.x + this.timeline.dateToPixel(previousStart)) })
+    }
+  }
+
+  extendTimelineToTask(taskId: TaskId): void {
+    const dates = this.taskStore.getTaskDates(taskId)
+    if (!dates) return
+
+    const { startDate, endDate, unit } = this.timeline.config
+
+    if (dates.startDate < startDate) {
+      const unitsFromStart = this.timeline.getUnitCountBetween(startDate, dates.startDate)
+      this.setTimelineConfig({ startDate: this.timeline.addUnit(startDate, unit, unitsFromStart - 1) })
+    }
+    if (dates.endDate > endDate) {
+      this.setTimelineConfig({ endDate: this.timeline.addUnit(dates.endDate, unit, 1) })
+    }
   }
 
   setZoom(pixelsPerUnit: number): void {
