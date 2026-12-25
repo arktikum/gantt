@@ -25,6 +25,7 @@ import {
   IRemovedTask,
   ITaskComputed,
   ITaskInput,
+  ITaskInsertion,
   ITaskUpdate,
   ITimelineConfig,
   IViewport,
@@ -127,17 +128,31 @@ export class GanttController {
 
   addTasks(inputs: readonly ITaskInput[]): readonly Task[] {
     const tasks = this.taskStore.addMany(inputs)
-    this.recalculate()
-    this.events.emit('tasks:added', { tasks })
+    for (const task of tasks) {
+      this.invalidateTaskCache(task.id)
+    }
+    if (inputs.length > 0) {
+      this.recalculate()
+      this.events.emit('tasks:added', { tasks })
+    }
     return tasks
   }
 
-  addTaskAfter(input: ITaskInput, afterTaskId: TaskId): Task {
-    const task = this.taskStore.insertAfter(input, afterTaskId)
-    this.invalidateTaskCache(task.id)
-    this.recalculate()
-    this.events.emit('tasks:added', { tasks: [task] })
-    return task
+  addTaskAfter(input: ITaskInput, afterId: TaskId | null): Task {
+    return this.addTasksAfter([{ input, afterId }])[0]!
+  }
+
+  addTasksAfter(insertions: readonly ITaskInsertion[]): readonly Task[] {
+    const tasks = insertions.map(({ input, afterId }) => this.taskStore.insertAfter(input, afterId))
+    for (const task of tasks) {
+      this.invalidateTaskCache(task.id)
+    }
+
+    if (insertions.length > 0) {
+      this.recalculate()
+      this.events.emit('tasks:added', { tasks, afterIds: insertions.map(({ afterId }) => afterId) })
+    }
+    return tasks
   }
 
   updateTask(id: TaskId, updates: ITaskUpdate): Task | undefined {
@@ -148,8 +163,8 @@ export class GanttController {
       this.invalidateTaskCache(id)
       this.recalculate()
       this.events.emit('tasks:updated', {
-        taskIds: [id],
-        changes: [{ previous, current: task }],
+        taskId: id,
+        change: { previous, current: task },
       })
     }
 
@@ -199,16 +214,16 @@ export class GanttController {
     return removed
   }
 
-  moveTask(taskId: TaskId, parentId: TaskId | null, beforeId: TaskId | null): boolean {
+  moveTask(taskId: TaskId, parentId: TaskId | null, afterId: TaskId | null): boolean {
     if (parentId !== null && this.hasDependencyWithNewAncestors(taskId, parentId)) {
       return false
     }
 
     const from = this.taskStore.getPosition(taskId)
-    const moved = this.taskStore.moveTask(taskId, parentId, beforeId)
+    const moved = this.taskStore.moveTask(taskId, parentId, afterId)
     if (from && moved) {
       this.recalculate()
-      this.events.emit('tasks:moved', { taskId, from, to: { parentId, beforeId } })
+      this.events.emit('tasks:moved', { taskId, from, to: { parentId, afterId } })
     }
     return moved
   }
@@ -241,23 +256,38 @@ export class GanttController {
     for (const dep of deps) {
       this.invalidateDependencyCache(dep)
     }
-    this.recalculate()
-    this.events.emit('dependencies:added', { dependencies: deps })
+    if (deps.length > 0) {
+      this.recalculate()
+      this.events.emit('dependencies:added', { dependencies: deps })
+    }
     return deps
   }
 
   removeDependency(id: DependencyId): boolean {
-    const dep = this.dependencyGraph.get(id)
-    const removed = this.dependencyGraph.remove(id)
-    if (removed && dep) {
-      this.invalidateDependencyCache(dep)
-      this.recalculate()
-      this.events.emit('dependencies:removed', { dependencyIds: [id], dependencies: [dep] })
-      if (this._selectedDependencyId === id) {
-        this.setDependencySelection(null)
+    return this.removeDependencies([id])
+  }
+
+  removeDependencies(ids: readonly DependencyId[]): boolean {
+    const removed: IDependency[] = []
+    for (const id of ids) {
+      const dep = this.dependencyGraph.get(id)
+      if (dep) {
+        this.dependencyGraph.remove(id)
+        this.invalidateDependencyCache(dep)
+        removed.push(dep)
       }
     }
-    return removed
+    if (removed.length === 0) {
+      return false
+    }
+
+    this.recalculate()
+    this.events.emit('dependencies:removed', { dependencyIds: removed.map(({ id }) => id), dependencies: removed })
+
+    if (removed.some(({ id }) => id === this._selectedDependencyId)) {
+      this.setDependencySelection(null)
+    }
+    return true
   }
 
   toggleCollapse(taskId: TaskId): void {
@@ -636,17 +666,16 @@ export class GanttController {
     return this.taskStore
       .getAll()
       .filter(({ id }) => removedIds.has(id) || this.taskStore.ancestors(id).some((it) => removedIds.has(it)))
-      .map((task) => ({ task, beforeId: this.taskStore.getPosition(task.id)?.beforeId ?? null }))
+      .map((task) => ({ task, afterId: this.taskStore.getPosition(task.id)?.afterId ?? null }))
   }
 
   private hasDependencyWithNewAncestors(taskId: TaskId, parentId: TaskId): boolean {
     const isInMovedSubtree = (id: TaskId) => id === taskId || this.taskStore.ancestors(id).includes(taskId)
 
     return [parentId, ...this.taskStore.ancestors(parentId)].some((ancestorId) =>
-      [
-        ...this.dependencyGraph.getPredecessorIds(ancestorId),
-        ...this.dependencyGraph.getSuccessorIds(ancestorId),
-      ].some(isInMovedSubtree)
+      [...this.dependencyGraph.getPredecessorIds(ancestorId), ...this.dependencyGraph.getSuccessorIds(ancestorId)].some(
+        isInMovedSubtree
+      )
     )
   }
 

@@ -21,6 +21,7 @@ export type {
   Task,
   ITaskComputed,
   ITaskInput,
+  ITaskInsertion,
   ITaskPosition,
   ITaskUpdate,
 } from './types/index.ts'
@@ -95,6 +96,11 @@ export { routeDependency } from './layout/routeDependency.ts'
 export { VirtualizationController } from './layout/VirtualizationController.ts'
 
 export { EventEmitter } from './events/EventEmitter.ts'
+
+export { bindHistory } from './history/bindHistory.ts'
+export type { IBoundHistory } from './history/bindHistory.ts'
+export { createHistory } from './history/history.ts'
+export type { IHistory, IHistoryAction, IWritableHistory } from './history/history.ts'
 
 export { invariant } from './utils/invariant.ts'
 export { requireNotNull } from './utils/require.ts'

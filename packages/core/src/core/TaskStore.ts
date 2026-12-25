@@ -41,7 +41,8 @@ export class TaskStore {
     return this.insertAfter(input)
   }
 
-  insertAfter(input: ITaskInput, afterId?: TaskId): Task {
+  /** Inserts first among siblings when `afterId` is null, last when it is omitted */
+  insertAfter(input: ITaskInput, afterId?: TaskId | null): Task {
     const id = input.id ?? this.generateId()
     invariant(!this.tasks.has(id), `Task with id "${id}" already exists`)
     const task = this.createTask(id, input)
@@ -117,14 +118,15 @@ export class TaskStore {
     return removed
   }
 
-  moveTask(taskId: TaskId, parentId: TaskId | null, beforeId: TaskId | null): boolean {
+  /** Moves the task right after `afterId`, or first among the children of `parentId` when it is null */
+  moveTask(taskId: TaskId, parentId: TaskId | null, afterId: TaskId | null): boolean {
     const task = this.tasks.get(taskId)
     if (!task) return false
 
     if (parentId === taskId) return false
     if (parentId !== null && !this.tasks.has(parentId)) return false
     if (parentId !== null && this.tasks.subtree(taskId).includes(parentId)) return false
-    if (beforeId !== null && (beforeId === taskId || this.tasks.get(beforeId)?.parentId !== parentId)) return false
+    if (afterId !== null && (afterId === taskId || this.tasks.get(afterId)?.parentId !== parentId)) return false
 
     const subtreeIds = this.tasks.subtree(taskId)
     const tasks = subtreeIds.map((id) => this.tasks.get(id)!)
@@ -137,11 +139,7 @@ export class TaskStore {
     }
 
     const rootTask = { ...tasks[0]!, parentId }
-    if (beforeId !== null) {
-      this.insertTaskBefore(rootTask, beforeId)
-    } else {
-      this.insertTaskAfter(rootTask)
-    }
+    this.insertTaskAfter(rootTask, afterId)
 
     for (const task of tasks.slice(1)) {
       this.insertTaskAfter(task)
@@ -182,7 +180,7 @@ export class TaskStore {
     if (!task) return undefined
 
     const siblings = this.tasks.getSiblings(taskId)
-    return { parentId: task.parentId, beforeId: siblings[siblings.indexOf(taskId) + 1] ?? null }
+    return { parentId: task.parentId, afterId: siblings[siblings.indexOf(taskId) - 1] ?? null }
   }
 
   getLevel(taskId: TaskId): number {
@@ -282,7 +280,7 @@ export class TaskStore {
     return this.flatList.has(taskId)
   }
 
-  private insertTaskAfter(task: Task, relativeId?: TaskId): Task {
+  private insertTaskAfter(task: Task, relativeId?: TaskId | null): Task {
     const anchor = relativeId === undefined ? this.tasks.add(task) : this.tasks.addAfter(task, relativeId)
     this.showTask(task, anchor)
     this.updateDates(task)

@@ -1,0 +1,249 @@
+import assert from 'node:assert/strict'
+import { beforeEach, describe, test } from 'vitest'
+
+import type { ITaskUpdate } from '@/types'
+
+import { GanttController } from '@/controller'
+import { DependencyGraph, TaskStore } from '@/core'
+import { bindHistory, IBoundHistory } from '@/history'
+
+describe('bindHistory()', () => {
+  let taskStore: TaskStore
+  let dependencyGraph: DependencyGraph
+  let gantt: GanttController
+  let history: IBoundHistory
+
+  const snapshot = () => ({
+    tasks: taskStore.getAll(),
+    visible: Array.from({ length: taskStore.visibleSize }, (_, i) => taskStore.getAt(i)),
+    dependencies: dependencyGraph.getAll().toSorted((a, b) => a.id.localeCompare(b.id)),
+  })
+
+  const assertUndoRedo = (act: () => void) => {
+    const before = snapshot()
+    act()
+    const after = snapshot()
+    assert.notDeepEqual(after, before)
+
+    for (let i = 0; i < 2; i++) {
+      assert.equal(history.back(), true)
+      assert.deepEqual(snapshot(), before)
+      assert.equal(history.back(), false)
+      assert.equal(history.forward(), true)
+      assert.deepEqual(snapshot(), after)
+      assert.equal(history.forward(), false)
+    }
+  }
+
+  beforeEach(() => {
+    taskStore = new TaskStore()
+    dependencyGraph = new DependencyGraph()
+    gantt = new GanttController({ taskStore, dependencyGraph })
+    gantt.addTasks([
+      { id: 'p', name: 'P', type: 'summary' },
+      { id: 'c1', name: 'C1', parentId: 'p', startDate: '2024-01-01', endDate: '2024-01-03' },
+      { id: 'c2', name: 'C2', parentId: 'p', startDate: '2024-01-03', endDate: '2024-01-05', progress: 30 },
+      { id: 'a', name: 'A', startDate: '2024-01-05', endDate: '2024-01-07', finished: true },
+      { id: 'm', name: 'M', type: 'milestone', startDate: '2024-01-08' },
+    ])
+    gantt.addDependencies([
+      { predecessorId: 'c1', successorId: 'a', type: 'SS', lag: 2 },
+      { predecessorId: 'a', successorId: 'm' },
+    ])
+    history = bindHistory(gantt)
+  })
+
+  test('should do nothing when history is empty', () => {
+    assert.equal(history.back(), false)
+    assert.equal(history.forward(), false)
+  })
+
+  test('should undo and redo task updates', () => {
+    assertUndoRedo(() =>
+      gantt.updateTask('a', { name: 'New', startDate: '2024-02-01', endDate: '2024-02-02', categoryId: 'x' })
+    )
+  })
+
+  test('should undo and redo milestone move', () => {
+    assertUndoRedo(() => gantt.updateTask('m', { startDate: '2024-02-01' }))
+  })
+
+  test('should undo and redo position change', () => {
+    assertUndoRedo(() => gantt.moveTask('c1', null, 'a'))
+  })
+
+  test('should undo and redo moving a subtree to the end', () => {
+    assertUndoRedo(() => gantt.moveTask('p', null, 'm'))
+  })
+
+  test('should undo and redo adding a task in the middle', () => {
+    assertUndoRedo(() => gantt.addTaskAfter({ name: 'New', parentId: 'p' }, 'c1'))
+  })
+
+  test('should undo and redo removal of a subtree with dependencies', () => {
+    assertUndoRedo(() => gantt.removeTask('p'))
+  })
+
+  test('should undo and redo removal of several tasks in arbitrary order', () => {
+    assertUndoRedo(() => gantt.removeTasks(['a', 'c1', 'p']))
+  })
+
+  test('should undo and redo removal of the first child', () => {
+    assertUndoRedo(() => gantt.removeTask('c1'))
+  })
+
+  test('should undo and redo removal of a task in the middle', () => {
+    assertUndoRedo(() => gantt.removeTask('a'))
+  })
+
+  test('should undo and redo adding several tasks in different places', () => {
+    assertUndoRedo(() =>
+      gantt.addTasksAfter([
+        { input: { id: 's', name: 'S', type: 'summary' }, afterId: 'p' },
+        { input: { id: 's1', name: 'S1', parentId: 's' }, afterId: null },
+        { input: { id: 's2', name: 'S2', parentId: 's' }, afterId: 's1' },
+        { input: { name: 'New', parentId: 'p' }, afterId: 'c1' },
+      ])
+    )
+  })
+
+  test('should restore a removed subtree with a single event', () => {
+    gantt.removeTask('p')
+    let count = 0
+    gantt.on('tasks:added', () => count++)
+
+    history.back()
+
+    assert.equal(count, 1)
+  })
+
+  test('should undo and redo adding a task first', () => {
+    assertUndoRedo(() => gantt.addTaskAfter({ name: 'New', parentId: 'p' }, null))
+  })
+
+  test('should undo and redo dependency changes', () => {
+    assertUndoRedo(() => gantt.addDependency({ predecessorId: 'c2', successorId: 'm', lag: 1 }))
+    history.back()
+    assertUndoRedo(() => gantt.removeDependency(dependencyGraph.getAll()[0]!.id))
+  })
+
+  test('should walk through several actions', () => {
+    const states = [snapshot()]
+    const actions = [
+      () => gantt.addTask({ id: 'n', name: 'N' }),
+      () => gantt.addDependency({ predecessorId: 'm', successorId: 'n' }),
+      () => gantt.moveTask('n', 'p', 'c2'),
+      () => gantt.updateTask('n', { name: 'Renamed' }),
+      () => gantt.removeTask('p'),
+    ]
+    for (const act of actions) {
+      act()
+      states.push(snapshot())
+    }
+
+    for (const state of states.slice(0, -1).toReversed()) {
+      history.back()
+      assert.deepEqual(snapshot(), state)
+    }
+    for (const state of states.slice(1)) {
+      history.forward()
+      assert.deepEqual(snapshot(), state)
+    }
+  })
+
+  test('should merge updates of the same task in a row into one action', () => {
+    assertUndoRedo(() => {
+      for (let day = 10; day < 20; day++) {
+        gantt.updateTask('a', { startDate: `2024-01-${day}`, endDate: `2024-01-${day + 2}` })
+      }
+    })
+  })
+
+  test('should not merge updates separated by another action', () => {
+    gantt.updateTask('a', { progress: 10 })
+    gantt.updateTask('m', { name: 'Renamed' })
+    gantt.updateTask('a', { progress: 20 })
+
+    history.back()
+
+    assert.deepEqual(taskStore.get('a'), { ...taskStore.get('a'), progress: 10 })
+  })
+
+  test('should not record moves to the same position', () => {
+    gantt.moveTask('a', null, 'p')
+
+    assert.equal(history.back(), false)
+  })
+
+  test('should drop undone actions after a new one', () => {
+    gantt.updateTask('a', { name: 'First' })
+    history.back()
+    gantt.updateTask('a', { name: 'Second' })
+
+    assert.equal(history.forward(), false)
+    history.back()
+    assert.equal(taskStore.get('a')?.name, 'A')
+  })
+
+  test('should drop undone actions after a merged update', () => {
+    gantt.updateTask('a', { progress: 10 })
+    gantt.moveTask('a', null, 'm')
+    history.back()
+    gantt.updateTask('a', { progress: 20 })
+
+    assert.equal(history.forward(), false)
+    history.back()
+    assert.deepEqual(taskStore.get('a'), { ...taskStore.get('a'), progress: 0 })
+  })
+
+  test('should merge progress updates in a row into one action', () => {
+    assertUndoRedo(() => {
+      for (let progress = 10; progress <= 60; progress++) {
+        gantt.updateTask('a', { progress })
+      }
+    })
+  })
+
+  test('should merge milestone date updates in a row into one action', () => {
+    assertUndoRedo(() => {
+      gantt.updateTask('m', { startDate: '2024-02-01' })
+      gantt.updateTask('m', { startDate: '2024-02-02' })
+    })
+  })
+
+  test('should not merge updates of different kinds', () => {
+    const states = [snapshot()]
+    const updates: ITaskUpdate[] = [
+      { name: 'First' },
+      { name: 'Second' },
+      { startDate: '2024-02-01', endDate: '2024-02-03' },
+      { progress: 50 },
+      { finished: false },
+      { finished: true },
+    ]
+    for (const update of updates) {
+      gantt.updateTask('a', update)
+      states.push(snapshot())
+    }
+
+    for (const state of states.slice(0, -1).toReversed()) {
+      assert.equal(history.back(), true)
+      assert.deepEqual(snapshot(), state)
+    }
+    assert.equal(history.back(), false)
+  })
+
+  test('should not merge date updates of different tasks', () => {
+    gantt.updateTask('a', { startDate: '2024-01-06' })
+    gantt.updateTask('c1', { startDate: '2024-01-02' })
+
+    assert.deepEqual([history.back(), history.back(), history.back()], [true, true, false])
+  })
+
+  test('should stop recording after dispose', () => {
+    history.dispose()
+    gantt.removeTask('a')
+
+    assert.equal(history.back(), false)
+  })
+})

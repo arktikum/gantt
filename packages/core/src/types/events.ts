@@ -15,7 +15,8 @@ export interface ITaskChange {
 
 export interface IRemovedTask {
   readonly task: Task
-  readonly beforeId: TaskId | null
+  /** Previous sibling, null if the task was the first one */
+  readonly afterId: TaskId | null
 }
 
 /**
@@ -24,10 +25,12 @@ export interface IRemovedTask {
 export interface IGanttEventMap {
   'tasks:added': {
     readonly tasks: readonly Task[]
+    /** Previous sibling for each of `tasks`, null when inserted first. Omitted when tasks were appended */
+    readonly afterIds?: readonly (TaskId | null)[]
   }
   'tasks:updated': {
-    readonly taskIds: readonly TaskId[]
-    readonly changes: readonly ITaskChange[]
+    readonly taskId: TaskId
+    readonly change: ITaskChange
   }
   'tasks:removed': {
     readonly taskIds: readonly TaskId[]

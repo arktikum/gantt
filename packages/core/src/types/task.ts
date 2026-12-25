@@ -86,11 +86,11 @@ export interface ITaskComputed {
 }
 
 /**
- * Place of a task among its siblings, `beforeId: null` means last
+ * Place of a task among its siblings, `afterId: null` means first
  */
 export interface ITaskPosition {
   readonly parentId: TaskId | null
-  readonly beforeId: TaskId | null
+  readonly afterId: TaskId | null
 }
 
 /**
@@ -107,6 +107,12 @@ export interface ITaskInput {
   finished?: boolean
   parentId?: TaskId | null
   categoryId?: CategoryId
+}
+
+export interface ITaskInsertion {
+  readonly input: ITaskInput
+  /** Previous sibling, null to insert first */
+  readonly afterId: TaskId | null
 }
 
 export type ITaskUpdate = {

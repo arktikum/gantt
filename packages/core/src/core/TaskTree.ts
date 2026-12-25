@@ -71,9 +71,9 @@ export class TaskTree {
     return this.addAtPosition(task, this.resolveParent(task).children.length)
   }
 
-  addAfter(task: Task, afterId: TaskId): TaskId | null {
+  addAfter(task: Task, afterId: TaskId | null): TaskId | null {
     const parent = this.resolveParent(task)
-    return this.addAtPosition(task, parent.children.indexOf(afterId) + 1)
+    return this.addAtPosition(task, afterId === null ? 0 : parent.children.indexOf(afterId) + 1)
   }
 
   addBefore(task: Task, beforeId: TaskId): TaskId | null {

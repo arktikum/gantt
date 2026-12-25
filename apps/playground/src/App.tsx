@@ -18,6 +18,8 @@ import { Gantt } from '@arktikum/gantt-react'
 import { type ChangeEvent, useCallback, useEffect, useMemo, useState } from 'react'
 
 import { Button } from '@/components/Button/index.ts'
+import { useHistory } from '@/hooks/useHistory.ts'
+import { useHistoryHotkeys } from '@/hooks/useHistoryHotkeys.ts'
 
 import { CATEGORIES, generateMockData } from './data/mockData.ts'
 
@@ -78,6 +80,9 @@ export function App() {
     return { gantt, taskStore }
   }, [tasks, dependencies])
 
+  const { undo, redo, reset: resetHistory } = useHistory(gantt)
+  useHistoryHotkeys({ undo, redo })
+
   useEffect(() => {
     gantt.setCriticalPathEnabled(criticalPathEnabled)
   }, [gantt, criticalPathEnabled])
@@ -89,6 +94,12 @@ export function App() {
   const handleSampleSizeChange = useCallback((e: ChangeEvent<HTMLSelectElement>) => {
     setSampleSize(Number(e.target.value))
   }, [])
+
+  const handleRemoveAll = useCallback(() => {
+    gantt.clear()
+    // clear() emits no removal events, so the recorded actions no longer match the chart
+    resetHistory()
+  }, [gantt, resetHistory])
 
   const handleZoomIn = useCallback(() => {
     const config = gantt.getTimelineConfig()
@@ -177,6 +188,25 @@ export function App() {
           <FloatingToolbarDivider />
 
           <FloatingToolbarSection>
+            <FloatingToolbarField label="History:">
+              <FloatingToolbarIconGroup>
+                <Button
+                  variant="icon"
+                  onClick={undo}
+                  title="Undo (Ctrl/Cmd+Z)"
+                >
+                  ↶
+                </Button>
+                <Button
+                  variant="icon"
+                  onClick={redo}
+                  title="Redo (Ctrl/Cmd+Shift+Z)"
+                >
+                  ↷
+                </Button>
+              </FloatingToolbarIconGroup>
+            </FloatingToolbarField>
+
             <FloatingToolbarField label="Zoom:">
               <FloatingToolbarIconGroup>
                 <Button
@@ -219,7 +249,7 @@ export function App() {
           <FloatingToolbarSection>
             <Button onClick={() => gantt.expandAll()}>Expand all</Button>
             <Button onClick={() => gantt.collapseAll()}>Collapse all</Button>
-            <Button onClick={() => gantt.clear()}>Remove all</Button>
+            <Button onClick={handleRemoveAll}>Remove all</Button>
             <Button onClick={() => gantt.scrollToToday()}>Today</Button>
             <Button onClick={() => setCriticalPathEnabled((prev) => !prev)}>
               {criticalPathEnabled ? 'Hide critical path' : 'Show critical path'}

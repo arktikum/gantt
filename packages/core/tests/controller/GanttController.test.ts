@@ -5,6 +5,7 @@ import type { IGanttEventMap, TaskId } from '@/types'
 
 import { GanttController } from '@/controller'
 import { TaskStore } from '@/core'
+import { DependencyId } from '@/types'
 
 describe('GanttController', () => {
   let gantt: GanttController
@@ -88,7 +89,7 @@ describe('GanttController', () => {
         { id: 'c', name: 'C', startDate: new Date(), endDate: new Date() },
       ])
 
-      assert.equal(gantt.moveTask('a', null, 'c'), true)
+      assert.equal(gantt.moveTask('a', null, 'b'), true)
       assert.deepEqual(gantt.visibleTasks.map((task) => task.id), ['b', 'a', 'c'])
     })
 
@@ -99,7 +100,7 @@ describe('GanttController', () => {
         { id: 'c', name: 'C', startDate: new Date(), endDate: new Date() },
       ])
 
-      assert.equal(gantt.moveTask('c', null, 'a'), true)
+      assert.equal(gantt.moveTask('c', null, null), true)
       assert.deepEqual(gantt.visibleTasks.map((task) => task.id), ['c', 'a', 'b'])
     })
 
@@ -677,7 +678,7 @@ describe('GanttController', () => {
 
       const current = gantt.updateTask('t1', { startDate: '2024-01-05', endDate: '2024-01-07' })
 
-      assert.deepEqual(payloads, [{ taskIds: ['t1'], changes: [{ previous, current }] }])
+      assert.deepEqual(payloads, [{ taskId: 't1', change: { previous, current } }])
       assert.deepEqual(gantt.updateTask('t1', { startDate: '2024-01-01', endDate: '2024-01-03' }), previous)
     })
 
@@ -693,7 +694,7 @@ describe('GanttController', () => {
       gantt.moveTask('a', 'p', null)
 
       assert.deepEqual(payloads, [
-        { taskId: 'a', from: { parentId: null, beforeId: 'b' }, to: { parentId: 'p', beforeId: null } },
+        { taskId: 'a', from: { parentId: null, afterId: 'p' }, to: { parentId: 'p', afterId: null } },
       ])
     })
 
@@ -713,12 +714,12 @@ describe('GanttController', () => {
 
       assert.equal(payloads.length, 1)
       assert.deepEqual(
-        payloads[0]!.tasks.map(({ task, beforeId }) => [task.id, task.parentId, beforeId]),
+        payloads[0]!.tasks.map(({ task, afterId }) => [task.id, task.parentId, afterId]),
         [
-          ['p', null, 'a'],
-          ['c1', 'p', 'c2'],
-          ['c2', 'p', null],
-          ['a', null, 'b'],
+          ['p', null, null],
+          ['c1', 'p', null],
+          ['c2', 'p', 'c1'],
+          ['a', null, 'p'],
         ]
       )
       assert.deepEqual(payloads[0]!.dependencies, [dependency])
@@ -734,6 +735,22 @@ describe('GanttController', () => {
       gantt.on('dependencies:removed', (payload) => payloads.push(payload))
 
       gantt.removeDependency(dependency.id)
+
+      assert.deepEqual(payloads, [{ dependencyIds: [dependency.id], dependencies: [dependency] }])
+    })
+
+    test('should report only dependencies that were actually removed', () => {
+      gantt.addTasks([
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ])
+      const dependency = gantt.addDependency({ predecessorId: 'a', successorId: 'b' })
+      const payloads: IGanttEventMap['dependencies:removed'][] = []
+      gantt.on('dependencies:removed', (payload) => payloads.push(payload))
+
+      assert.equal(gantt.removeDependencies([dependency.id, DependencyId('unknown')]), true)
+      assert.equal(gantt.removeDependencies([dependency.id]), false)
+      assert.equal(gantt.removeDependencies([]), false)
 
       assert.deepEqual(payloads, [{ dependencyIds: [dependency.id], dependencies: [dependency] }])
     })

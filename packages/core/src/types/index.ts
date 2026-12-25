@@ -14,6 +14,7 @@ export type {
   TaskType,
   ITaskComputed,
   ITaskInput,
+  ITaskInsertion,
   ITaskPosition,
   ITaskUpdate,
 } from './task.ts'

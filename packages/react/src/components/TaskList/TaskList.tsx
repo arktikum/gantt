@@ -134,20 +134,13 @@ export function TaskList({
       if (draggedId === null || draggedId === targetId) return
       if (taskStore.ancestors(targetId).includes(draggedId)) return
 
-      const targetTask = taskStore.get(targetId)
-      if (!targetTask) return
+      const targetPosition = taskStore.getPosition(targetId)
+      if (!targetPosition) return
 
       const position = dropTarget?.taskId === targetId ? dropTarget.position : 'before'
-      const parentId = targetTask.parentId
-      let beforeId: TaskId | null = targetId
+      const afterId = position === 'after' ? targetId : targetPosition.afterId
 
-      if (position === 'after') {
-        const siblings = taskStore.getSiblings(targetId)
-        const index = siblings.indexOf(targetId)
-        beforeId = index >= 0 && index < siblings.length - 1 ? siblings[index + 1]! : null
-      }
-
-      controller.moveTask(draggedId, parentId, beforeId)
+      controller.moveTask(draggedId, targetPosition.parentId, afterId)
 
       setDraggedId(null)
       setDropTarget(null)
