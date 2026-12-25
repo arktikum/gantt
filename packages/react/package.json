@@ -1,6 +1,6 @@
 {
   "name": "@arktikum/gantt-react",
-  "version": "0.0.16",
+  "version": "0.0.18",
   "description": "React UI components for Gantt Charts — a virtualized Gantt chart library.",
   "keywords": [
     "gantt",

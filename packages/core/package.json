@@ -1,6 +1,6 @@
 {
   "name": "@arktikum/gantt-core",
-  "version": "0.0.11",
+  "version": "0.0.14",
   "description": "Core engine for Gantt Charts — a virtualized Gantt chart library.",
   "keywords": [
     "gantt",
