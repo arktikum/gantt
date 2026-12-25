@@ -1,5 +1,13 @@
 import type { GanttController } from '@/controller/GanttController.ts'
-import type { IDependency, IDependencyInput, IGanttEventMap, ITaskChange, ITaskInput, Task } from '@/types/index.ts'
+import type {
+  IDependency,
+  IDependencyInput,
+  IGanttEventMap,
+  ITaskChange,
+  ITaskInput,
+  ITaskUpdate,
+  Task,
+} from '@/types/index.ts'
 
 import { createHistory, type IHistory, type IHistoryAction, IWritableHistory } from '@/history/history.ts'
 import { MS_PER_DAY } from '@/utils/date.ts'
@@ -48,8 +56,15 @@ function canMerge(last: ITaskChange, next: ITaskChange): boolean {
 }
 
 function changesOnly({ previous, current }: ITaskChange, fields: readonly string[]): boolean {
-  const before: Partial<Record<string, unknown>> = { ...previous }
-  return Object.entries(current).every(([field, value]) => fields.includes(field) || before[field] === value)
+  return Object.keys(changedFields(previous, current)).every((field) => fields.includes(field))
+}
+
+function changedFields(from: Task, to: Task): ITaskUpdate {
+  const before: Partial<Record<string, unknown>> = { ...toTaskUpdate(from) }
+  // valueOf() compares dates by time
+  return Object.fromEntries(
+    Object.entries(toTaskUpdate(to)).filter(([field, value]) => before[field]?.valueOf() !== value?.valueOf())
+  )
 }
 
 function isUpdateAction(action: IHistoryAction<GanttController>): action is UpdateAction {
@@ -57,17 +72,15 @@ function isUpdateAction(action: IHistoryAction<GanttController>): action is Upda
 }
 
 function updateAction(change: ITaskChange): UpdateAction {
-  const update = (controller: GanttController, task: Task) => {
-    controller.updateTask(task.id, { ...toTaskInput(task), categoryId: task.categoryId ?? null })
-  }
+  const { previous, current } = change
   return {
     kind: 'updateTask',
     change,
-    undo: (controller: GanttController) => update(controller, change.previous),
-    redo: (controller: GanttController) => update(controller, change.current),
+    undo: (controller: GanttController) => controller.updateTask(current.id, changedFields(current, previous)),
+    redo: (controller: GanttController) => controller.updateTask(current.id, changedFields(previous, current)),
     merge: (action: IHistoryAction<GanttController>) => {
       if (isUpdateAction(action) && canMerge(change, action.change)) {
-        return updateAction({ previous: change.previous, current: action.change.current })
+        return updateAction({ previous, current: action.change.current })
       }
     },
   }
@@ -124,6 +137,10 @@ function removeDependenciesAction(dependencies: readonly IDependency[]): IHistor
 
 function toTaskInput(task: Task): ITaskInput {
   return task.type === 'milestone' ? { ...task, startDate: task.date } : { ...task }
+}
+
+function toTaskUpdate(task: Task): ITaskUpdate {
+  return { ...toTaskInput(task), categoryId: task.categoryId ?? null }
 }
 
 function toDependencyInput(dependency: IDependency): IDependencyInput {

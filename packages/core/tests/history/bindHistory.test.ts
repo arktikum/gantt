@@ -64,6 +64,24 @@ describe('bindHistory()', () => {
     )
   })
 
+  test('should undo and redo only the changed fields', () => {
+    const updates: ITaskUpdate[] = []
+    gantt.updateTask('a', { name: 'New', startDate: '2024-01-06', endDate: '2024-01-07', categoryId: 'x' })
+    const updateTask = gantt.updateTask.bind(gantt)
+    gantt.updateTask = (id, update) => {
+      updates.push(update)
+      return updateTask(id, update)
+    }
+
+    history.back()
+    history.forward()
+
+    assert.deepEqual(updates, [
+      { name: 'A', startDate: new Date('2024-01-05'), categoryId: null },
+      { name: 'New', startDate: new Date('2024-01-06'), categoryId: 'x' },
+    ])
+  })
+
   test('should undo and redo milestone move', () => {
     assertUndoRedo(() => gantt.updateTask('m', { startDate: '2024-02-01' }))
   })
