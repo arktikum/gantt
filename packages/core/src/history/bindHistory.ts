@@ -1,7 +1,7 @@
 import type { GanttController } from '@/controller/GanttController.ts'
 import type { IDependency, IDependencyInput, IGanttEventMap, ITaskChange, ITaskInput, Task } from '@/types/index.ts'
 
-import { createHistory, type IHistory, type IHistoryAction } from '@/history/history.ts'
+import { createHistory, type IHistory, type IHistoryAction, IWritableHistory } from '@/history/history.ts'
 import { MS_PER_DAY } from '@/utils/date.ts'
 
 export interface IBoundHistory extends IHistory {
@@ -9,8 +9,10 @@ export interface IBoundHistory extends IHistory {
 }
 
 export function bindHistory(controller: GanttController): IBoundHistory {
-  const history = createHistory()
+  return bindToHistory(controller, createHistory())
+}
 
+export function bindToHistory(controller: GanttController, history: IWritableHistory): IBoundHistory {
   const unsubscribes = [
     controller.on('tasks:added', (added) => history.push(addTasksAction(controller, added))),
     controller.on('tasks:updated', ({ change }) => history.push(updateAction(controller, change))),
