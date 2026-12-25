@@ -1,28 +1,28 @@
-export interface IHistoryAction {
+export interface IHistoryAction<ControllerT = void> {
   readonly kind: string
-  undo(): void
-  redo(): void
-  merge?(next: IHistoryAction): IHistoryAction | undefined
+  undo(controller: ControllerT): void
+  redo(controller: ControllerT): void
+  merge?(next: IHistoryAction<ControllerT>): IHistoryAction<ControllerT> | undefined
 }
 
-export interface IHistory {
-  back(): boolean
-  forward(): boolean
+export interface IHistory<ControllerT = void> {
+  back(controller: ControllerT): boolean
+  forward(controller: ControllerT): boolean
 }
 
-export interface IWritableHistory extends IHistory {
-  push(action: IHistoryAction): void
+export interface IWritableHistory<ControllerT = void> extends IHistory<ControllerT> {
+  push(action: IHistoryAction<ControllerT>): void
 }
 
-export function createHistory(): IWritableHistory {
-  const undoStack: IHistoryAction[] = []
-  const redoStack: IHistoryAction[] = []
+export function createHistory<ControllerT = void>(): IWritableHistory<ControllerT> {
+  const undoStack: IHistoryAction<ControllerT>[] = []
+  const redoStack: IHistoryAction<ControllerT>[] = []
   let isApplying = false
 
-  const apply = (run: () => void) => {
+  const apply = (controller: ControllerT, run: (controller: ControllerT) => void) => {
     isApplying = true
     try {
-      run()
+      run(controller)
     } finally {
       isApplying = false
     }
@@ -39,18 +39,18 @@ export function createHistory(): IWritableHistory {
       undoStack.push(merged ?? action)
       redoStack.length = 0
     },
-    back() {
+    back(controller: ControllerT) {
       const action = undoStack.pop()
       if (!action) return false
       redoStack.push(action)
-      apply(action.undo)
+      apply(controller, action.undo)
       return true
     },
-    forward() {
+    forward(controller: ControllerT) {
       const action = redoStack.pop()
       if (!action) return false
       undoStack.push(action)
-      apply(action.redo)
+      apply(controller, action.redo)
       return true
     },
   }

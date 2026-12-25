@@ -85,4 +85,5 @@ for (const row of gantt.getLayout().visibleRows) {
 | `CriticalPathAnalyzer` | Critical path analysis |
 | `EventEmitter` | Typed publish/subscribe |
 | `bindHistory(controller)` | Undo/redo for controller changes: `back()`, `forward()` and `dispose()` |
-| `createHistory()` | Standalone undo/redo stack: `push(action)`, `back()` and `forward()` |
+| `bindToHistory(controller, history)` | Same as `bindHistory`, but records into an existing history |
+| `createHistory()` | Standalone undo/redo stack: `push(action)`, `back()` and `forward()`. `createHistory<T>()` passes the `T` given to `back` and `forward` to the actions |

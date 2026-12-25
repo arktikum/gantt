@@ -5,7 +5,7 @@ import type { ITaskUpdate } from '@/types'
 
 import { GanttController } from '@/controller'
 import { DependencyGraph, TaskStore } from '@/core'
-import { bindHistory, IBoundHistory } from '@/history'
+import { bindHistory, bindToHistory, createHistory, IBoundHistory } from '@/history'
 
 describe('bindHistory()', () => {
   let taskStore: TaskStore
@@ -245,5 +245,27 @@ describe('bindHistory()', () => {
     gantt.removeTask('a')
 
     assert.equal(history.back(), false)
+  })
+
+  test('should apply recorded actions to another controller', () => {
+    const shared = createHistory<GanttController>()
+    const createController = (name: string) => {
+      const store = new TaskStore()
+      const controller = new GanttController({ taskStore: store, dependencyGraph: new DependencyGraph() })
+      controller.addTask({ id: 'a', name })
+      return { store, controller }
+    }
+
+    const first = createController('A')
+    const firstBinding = bindToHistory(first.controller, shared)
+    first.controller.updateTask('a', { name: 'B' })
+    firstBinding.dispose()
+
+    const second = createController('B')
+    const secondBinding = bindToHistory(second.controller, shared)
+
+    assert.equal(secondBinding.back(), true)
+    assert.equal(second.store.get('a')?.name, 'A')
+    assert.equal(first.store.get('a')?.name, 'B')
   })
 })
