@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, test, beforeEach } from 'vitest'
 
 import { DependencyGraph } from '@/core'
-import { DependencyId, type TaskId } from '@/types'
+import { DependencyId, type IDependencyInput, type TaskId } from '@/types'
 
 describe('DependencyGraph', () => {
   let graph: DependencyGraph
@@ -45,6 +45,27 @@ describe('DependencyGraph', () => {
       })
 
       assert.equal(dep.id, 'custom-dep')
+    })
+
+    test('should generate the same IDs regardless of the order', () => {
+      const inputs: IDependencyInput[] = [
+        { predecessorId: 'a', successorId: 'b' },
+        { predecessorId: 'a', successorId: 'b', type: 'SS' },
+        { predecessorId: 'a', successorId: 'b', lag: 1 },
+        { predecessorId: 1, successorId: 2 },
+        { predecessorId: '1', successorId: '2' },
+      ]
+      const ids = graph.addMany(inputs).map((it) => it.id)
+      const reversedIds = new DependencyGraph().addMany(inputs.toReversed()).map((it) => it.id)
+
+      assert.equal(new Set(ids).size, inputs.length)
+      assert.deepEqual(reversedIds.toReversed(), ids)
+    })
+
+    test('should generate different IDs for equal dependencies', () => {
+      const input: IDependencyInput = { predecessorId: 'a', successorId: 'b' }
+
+      assert.notEqual(graph.add(input).id, graph.add(input).id)
     })
 
     test('should throw on duplicate ID', () => {

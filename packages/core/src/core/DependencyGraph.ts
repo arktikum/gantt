@@ -15,14 +15,13 @@ export class DependencyGraph {
   private dependencies = new Map<DependencyId, IDependency>()
   private outgoing = new Map<TaskId, Set<DependencyId>>()
   private incoming = new Map<TaskId, Set<DependencyId>>()
-  private idCounter = 0
 
   private ufParent = new Map<TaskId, TaskId>()
   private ufRank = new Map<TaskId, number>()
   private groupDeps = new Map<TaskId, Set<DependencyId>>()
 
   add(input: IDependencyInput): IDependency {
-    const id = input.id ?? DependencyId(this.generateId())
+    const id = input.id ?? this.generateId(input)
 
     invariant(!this.dependencies.has(id), `Dependency with id "${id}" already exists`)
     invariant(
@@ -133,7 +132,6 @@ export class DependencyGraph {
     this.ufParent.clear()
     this.ufRank.clear()
     this.groupDeps.clear()
-    this.idCounter = 0
   }
 
   private wouldCreateCycle(predecessorId: TaskId, successorId: TaskId): boolean {
@@ -262,7 +260,13 @@ export class DependencyGraph {
     this.dependencies.delete(id)
   }
 
-  private generateId(): string {
-    return `dep_${++this.idCounter}`
+  /** The id depends only on the dependency itself, so it stays the same when the graph is recreated */
+  private generateId({ predecessorId, successorId, type = 'FS', lag = 0 }: IDependencyInput): DependencyId {
+    const baseId = JSON.stringify([predecessorId, successorId, type, lag])
+    let id = DependencyId(baseId)
+    for (let i = 2; this.dependencies.has(id); i++) {
+      id = DependencyId(`${baseId}#${i}`)
+    }
+    return id
   }
 }

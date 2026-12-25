@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { beforeEach, describe, test } from 'vitest'
 
-import type { ITaskUpdate } from '@/types'
+import type { IDependencyInput, ITaskUpdate } from '@/types'
 
 import { GanttController } from '@/controller'
 import { DependencyGraph, TaskStore } from '@/core'
-import { bindHistory, bindToHistory, createHistory, IBoundHistory } from '@/history'
+import { bindHistory, bindToHistory, createHistory, IBoundHistory, IWritableHistory } from '@/history'
 
 describe('bindHistory()', () => {
   let taskStore: TaskStore
@@ -285,5 +285,46 @@ describe('bindHistory()', () => {
     assert.equal(secondBinding.back(), true)
     assert.equal(second.store.get('a')?.name, 'A')
     assert.equal(first.store.get('a')?.name, 'B')
+  })
+
+  describe('dependencies in a recreated controller', () => {
+    const ab = { predecessorId: 'a', successorId: 'b' }
+    const bc = { predecessorId: 'b', successorId: 'c' }
+    const cd = { predecessorId: 'c', successorId: 'd' }
+
+    const open = (shared: IWritableHistory<GanttController>, dependencies: IDependencyInput[]) => {
+      const graph = new DependencyGraph()
+      const controller = new GanttController({ taskStore: new TaskStore(), dependencyGraph: graph })
+      controller.addTasks(['a', 'b', 'c', 'd'].map((id) => ({ id, name: id })))
+      controller.addDependencies(dependencies)
+      const links = () => graph.getAll().map((it) => `${it.predecessorId}${it.successorId}`)
+      return { controller, graph, links, binding: bindToHistory(controller, shared) }
+    }
+
+    test('should undo and redo adding the same dependency', () => {
+      const shared = createHistory<GanttController>()
+      const first = open(shared, [ab, bc])
+      first.controller.addDependency(cd)
+      first.binding.dispose()
+
+      const second = open(shared, [cd, bc, ab])
+      second.binding.back()
+      assert.deepEqual(second.links(), ['bc', 'ab'])
+      second.binding.forward()
+      assert.deepEqual(second.links(), ['bc', 'ab', 'cd'])
+    })
+
+    test('should undo and redo removing the same dependency', () => {
+      const shared = createHistory<GanttController>()
+      const first = open(shared, [ab, bc, cd])
+      first.controller.removeDependency(first.graph.getAll()[0]!.id)
+      first.binding.dispose()
+
+      const second = open(shared, [bc, cd])
+      second.binding.back()
+      assert.deepEqual(second.links(), ['bc', 'cd', 'ab'])
+      second.binding.forward()
+      assert.deepEqual(second.links(), ['bc', 'cd'])
+    })
   })
 })
