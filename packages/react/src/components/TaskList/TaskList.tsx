@@ -35,6 +35,7 @@ export interface TaskListProps {
   categories?: readonly ITaskCategory[]
   withHeaderActions?: boolean
   onTaskClick?: (taskId: TaskId) => void
+  onNavigate?: (taskId: TaskId, e: React.MouseEvent) => void
   renderRow?: (props: TaskListRowProps) => ReactNode
   minWidth?: number
   maxWidth?: number
@@ -50,6 +51,7 @@ export function TaskList({
   categories,
   withHeaderActions,
   onTaskClick,
+  onNavigate,
   renderRow,
   variant,
   minWidth = 160,
@@ -194,6 +196,7 @@ export function TaskList({
       hasChildren: row.children.length > 0,
       dropPosition: dropTarget?.taskId === row.id ? dropTarget.position : null,
       onClick: handleRowClick,
+      onNavigate,
       onToggleCollapse: handleToggleCollapse,
       onCommitEdit: handleCommitEdit,
       onCancelEdit: handleCancelEdit,

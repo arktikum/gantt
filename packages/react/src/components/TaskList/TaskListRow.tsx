@@ -20,6 +20,7 @@ export interface TaskListRowProps {
   hasChildren: boolean
   dropPosition?: 'before' | 'after' | null
   onClick: (taskId: TaskId, e: React.MouseEvent) => void
+  onNavigate?: (taskId: TaskId, e: React.MouseEvent) => void
   onToggleCollapse: (taskId: TaskId, e: React.MouseEvent) => void
   onCommitEdit: (taskId: TaskId, name: string) => void
   onCancelEdit: (taskId: TaskId) => void
@@ -41,6 +42,7 @@ export const TaskListRow = memo(function TaskListRow({
   hasChildren,
   dropPosition,
   onClick,
+  onNavigate,
   onToggleCollapse,
   onCommitEdit,
   onCancelEdit,
@@ -74,6 +76,7 @@ export const TaskListRow = memo(function TaskListRow({
       hasChildren={hasChildren}
       dropPosition={dropPosition}
       onClick={onClick}
+      onNavigate={onNavigate}
       onToggleCollapse={onToggleCollapse}
       onCommitEdit={onCommitEdit}
       onCancelEdit={onCancelEdit}
