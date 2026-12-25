@@ -21,6 +21,7 @@ export type {
   Task,
   ITaskComputed,
   ITaskInput,
+  ITaskPosition,
   ITaskUpdate,
 } from './types/index.ts'
 
@@ -57,6 +58,8 @@ export type {
 
 export type {
   IGanttEventMap,
+  IRemovedTask,
+  ITaskChange,
   Unsubscribe,
   IEventEmitter,
 } from './types/index.ts'

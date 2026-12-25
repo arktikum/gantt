@@ -5,7 +5,7 @@
  * sorted list — all updated in-place on every add/remove/update.
  */
 
-import type { ITaskInput, ITaskUpdate, Task, TaskId, TaskType } from '@/types/index.ts'
+import type { ITaskInput, ITaskPosition, ITaskUpdate, Task, TaskId, TaskType } from '@/types/index.ts'
 
 import { TaskList } from '@/core/TaskList.ts'
 import { TaskTree } from '@/core/TaskTree.ts'
@@ -61,6 +61,10 @@ export class TaskStore {
 
   get(id: TaskId): Task | undefined {
     return this.tasks.get(id)
+  }
+
+  getAll(): readonly Task[] {
+    return this.tasks.getAll()
   }
 
   getTimings(): ReadonlyMap<TaskId, ITimeRange> {
@@ -171,6 +175,14 @@ export class TaskStore {
 
   getSiblings(taskId: TaskId): readonly TaskId[] {
     return this.tasks.getSiblings(taskId)
+  }
+
+  getPosition(taskId: TaskId): ITaskPosition | undefined {
+    const task = this.tasks.get(taskId)
+    if (!task) return undefined
+
+    const siblings = this.tasks.getSiblings(taskId)
+    return { parentId: task.parentId, beforeId: siblings[siblings.indexOf(taskId) + 1] ?? null }
   }
 
   getLevel(taskId: TaskId): number {

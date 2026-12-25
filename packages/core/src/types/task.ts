@@ -86,6 +86,14 @@ export interface ITaskComputed {
 }
 
 /**
+ * Place of a task among its siblings, `beforeId: null` means last
+ */
+export interface ITaskPosition {
+  readonly parentId: TaskId | null
+  readonly beforeId: TaskId | null
+}
+
+/**
  * Input format for creating/updating tasks - flexible with defaults
  */
 export interface ITaskInput {

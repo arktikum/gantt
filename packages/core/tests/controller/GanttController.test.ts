@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { beforeEach, describe, test } from 'vitest'
 
-import type { TaskId } from '@/types'
+import type { IGanttEventMap, TaskId } from '@/types'
 
 import { GanttController } from '@/controller'
 import { TaskStore } from '@/core'
@@ -668,6 +668,74 @@ describe('GanttController', () => {
       gantt.removeTask('t1')
 
       assert.equal(emitted, true)
+    })
+
+    test('should report previous and current task on update', () => {
+      const previous = gantt.addTask({ id: 't1', name: 'Task', startDate: '2024-01-01', endDate: '2024-01-03' })
+      const payloads: IGanttEventMap['tasks:updated'][] = []
+      gantt.on('tasks:updated', (payload) => payloads.push(payload))
+
+      const current = gantt.updateTask('t1', { startDate: '2024-01-05', endDate: '2024-01-07' })
+
+      assert.deepEqual(payloads, [{ taskIds: ['t1'], changes: [{ previous, current }] }])
+      assert.deepEqual(gantt.updateTask('t1', { startDate: '2024-01-01', endDate: '2024-01-03' }), previous)
+    })
+
+    test('should report positions on move', () => {
+      gantt.addTasks([
+        { id: 'p', name: 'P', type: 'summary' },
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ])
+      const payloads: IGanttEventMap['tasks:moved'][] = []
+      gantt.on('tasks:moved', (payload) => payloads.push(payload))
+
+      gantt.moveTask('a', 'p', null)
+
+      assert.deepEqual(payloads, [
+        { taskId: 'a', from: { parentId: null, beforeId: 'b' }, to: { parentId: 'p', beforeId: null } },
+      ])
+    })
+
+    test('should report removed tasks in tree order with their dependencies', () => {
+      gantt.addTasks([
+        { id: 'p', name: 'P', type: 'summary' },
+        { id: 'c1', name: 'C1', parentId: 'p' },
+        { id: 'c2', name: 'C2', parentId: 'p' },
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ])
+      const dependency = gantt.addDependency({ predecessorId: 'c1', successorId: 'a' })
+      const payloads: IGanttEventMap['tasks:removed'][] = []
+      gantt.on('tasks:removed', (payload) => payloads.push(payload))
+
+      gantt.removeTasks(['a', 'c1', 'p'])
+
+      assert.equal(payloads.length, 1)
+      assert.deepEqual(
+        payloads[0]!.tasks.map(({ task, beforeId }) => [task.id, task.parentId, beforeId]),
+        [
+          ['p', null, 'a'],
+          ['c1', 'p', 'c2'],
+          ['c2', 'p', null],
+          ['a', null, 'b'],
+        ]
+      )
+      assert.deepEqual(payloads[0]!.dependencies, [dependency])
+    })
+
+    test('should report removed dependency', () => {
+      gantt.addTasks([
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ])
+      const dependency = gantt.addDependency({ predecessorId: 'a', successorId: 'b' })
+      const payloads: IGanttEventMap['dependencies:removed'][] = []
+      gantt.on('dependencies:removed', (payload) => payloads.push(payload))
+
+      gantt.removeDependency(dependency.id)
+
+      assert.deepEqual(payloads, [{ dependencyIds: [dependency.id], dependencies: [dependency] }])
     })
 
     test('should unsubscribe from events', () => {

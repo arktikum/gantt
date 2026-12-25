@@ -4,9 +4,19 @@
  */
 
 import type { IDependency, DependencyId } from './dependency.ts'
-import type { Task, TaskId } from './task.ts'
+import type { ITaskPosition, Task, TaskId } from './task.ts'
 import type { ITimelineConfig } from './timeline.ts'
 import type { IViewport } from './viewport.ts'
+
+export interface ITaskChange {
+  readonly previous: Task
+  readonly current: Task
+}
+
+export interface IRemovedTask {
+  readonly task: Task
+  readonly beforeId: TaskId | null
+}
 
 /**
  * Event payload map - maps event types to their payloads
@@ -17,18 +27,26 @@ export interface IGanttEventMap {
   }
   'tasks:updated': {
     readonly taskIds: readonly TaskId[]
+    readonly changes: readonly ITaskChange[]
   }
   'tasks:removed': {
     readonly taskIds: readonly TaskId[]
+    /** Removed tasks including descendants, in tree order (parents before children) */
+    readonly tasks: readonly IRemovedTask[]
+    /** Dependencies removed together with the tasks */
+    readonly dependencies: readonly IDependency[]
   }
   'tasks:moved': {
     readonly taskId: TaskId
+    readonly from: ITaskPosition
+    readonly to: ITaskPosition
   }
   'dependencies:added': {
     readonly dependencies: readonly IDependency[]
   }
   'dependencies:removed': {
     readonly dependencyIds: readonly DependencyId[]
+    readonly dependencies: readonly IDependency[]
   }
   'viewport:changed': {
     readonly viewport: IViewport
