@@ -102,6 +102,7 @@ export type { IBoundHistory } from './history/bindHistory.ts'
 export { createHistory } from './history/history.ts'
 export type { IHistory, IHistoryAction, IWritableHistory } from './history/history.ts'
 
+export { isToday } from './utils/date.ts'
 export { invariant } from './utils/invariant.ts'
 export { requireNotNull } from './utils/require.ts'
 export { LRU } from './utils/lru.ts'

@@ -41,7 +41,7 @@ export function addTime(date: Date, amount: number, unit: string): Date {
       result.setTime(result.getTime() + amount * 7 * MS_PER_DAY)
       break
     case 'm':
-      result.setMonth(result.getMonth() + Math.round(amount))
+      result.setUTCMonth(result.getUTCMonth() + Math.round(amount))
       break
   }
 

@@ -50,10 +50,10 @@ describe('VirtualizationController', () => {
 
     test('should not mark month columns starting on a weekend', () => {
       timeline.updateConfig({
-        startDate: new Date(2024, 8, 1),
-        endDate: new Date(2025, 8, 1),
+        startDate: new Date('2024-09-01'),
+        endDate: new Date('2025-09-01'),
         unit: 'month',
-        holidays: [new Date(2024, 8, 1)],
+        holidays: [new Date('2024-09-01')],
       })
       const { visibleColumns } = new VirtualizationController(
         { rowHeight: 36, overscan: 2, headerHeight: 60 },

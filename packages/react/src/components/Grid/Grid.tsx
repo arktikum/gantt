@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 
+import { isToday } from '@arktikum/gantt-core'
 import { useMemo } from 'react'
 
 import { useContentOffset, useGantt, useLayout, useViewport } from '@/hooks/index.ts'
@@ -53,13 +54,11 @@ export function Grid({ className }: GridProps) {
     const result: TintedColumn[] = []
     const totalWidth = Math.max(timeline.getTotalWidth(), viewport.width)
     const columnCount = config.pixelsPerUnit > 0 ? Math.floor(totalWidth / config.pixelsPerUnit) + 1 : 0
-    const today = new Date().toDateString()
 
     for (let index = firstColumn; index < Math.min(lastColumn, columnCount); index++) {
       const date = timeline.addUnit(config.startDate, config.unit, index)
-      const isWeekend = timeline.isWeekendColumn(date)
-      const isToday = date.toDateString() === today
-      if (isWeekend || isToday) result.push({ index, isWeekend, isToday })
+      const column = { index, isWeekend: timeline.isWeekendColumn(date), isToday: isToday(date) }
+      if (column.isWeekend || column.isToday) result.push(column)
     }
     return result
   }, [timeline, config, viewport.width, firstColumn, lastColumn])

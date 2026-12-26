@@ -52,7 +52,7 @@ export function App() {
       }
     }
     const endDate = new Date(latestDate)
-    endDate.setDate(endDate.getDate() + 14)
+    endDate.setUTCDate(endDate.getUTCDate() + 14)
 
     const taskStore = new TaskStore()
     const gantt = createGantt({

@@ -2,15 +2,19 @@
  * TimelineCalculator - Single responsibility: Time-to-pixel conversions
  *
  * Handles all coordinate transformations between date space and pixel space.
+ * Dates are read in UTC, because a date like '2024-01-01' is parsed as midnight UTC.
  */
 
 import type { ITimelineConfig, ITimelineReader, TimeScaleUnit } from '@/types/index.ts'
 
 import { DEFAULT_TIMELINE_CONFIG } from '@/types/index.ts'
-import { MS_PER_DAY, MS_PER_HOUR } from '@/utils/date.ts'
+import { MS_PER_DAY, MS_PER_HOUR, sameDay } from '@/utils/date.ts'
 import { LRU } from '@/utils/lru.ts'
 
 const LABEL_CACHE = new LRU<string, string>(1000)
+const HOUR_FORMAT = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })
+const DAY_FORMAT = new Intl.DateTimeFormat(undefined, { day: 'numeric', timeZone: 'UTC' })
+const MONTH_FORMAT = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' })
 
 export class TimelineCalculator implements ITimelineReader {
   private _config: ITimelineConfig
@@ -57,19 +61,16 @@ export class TimelineCalculator implements ITimelineReader {
   }
 
   isWorkingDay(date: Date): boolean {
-    const dayOfWeek = date.getDay()
+    const dayOfWeek = date.getUTCDay()
     return this._config.workingDays.includes(dayOfWeek) && !this.isHoliday(date)
   }
 
   isHoliday(date: Date): boolean {
-    return this._config.holidays.some(
-      (h) =>
-        h.getFullYear() === date.getFullYear() && h.getMonth() === date.getMonth() && h.getDate() === date.getDate()
-    )
+    return this._config.holidays.some((holiday) => sameDay(holiday, date))
   }
 
   isWeekend(date: Date): boolean {
-    const day = date.getDay()
+    const day = date.getUTCDay()
     return day === 0 || day === 6
   }
 
@@ -96,14 +97,17 @@ export class TimelineCalculator implements ITimelineReader {
       case 'week':
         return Math.floor(ms / MS_PER_DAY / 7)
       case 'month':
-        return (endDate.getFullYear() - startDate.getFullYear()) * 12 + (endDate.getMonth() - startDate.getMonth())
+        return (
+          (endDate.getUTCFullYear() - startDate.getUTCFullYear()) * 12 +
+          (endDate.getUTCMonth() - startDate.getUTCMonth())
+        )
       case 'quarter':
         return (
-          (endDate.getFullYear() - startDate.getFullYear()) * 4 +
-          (Math.floor(endDate.getMonth() / 3) - Math.floor(startDate.getMonth() / 3))
+          (endDate.getUTCFullYear() - startDate.getUTCFullYear()) * 4 +
+          (Math.floor(endDate.getUTCMonth() / 3) - Math.floor(startDate.getUTCMonth() / 3))
         )
       case 'year':
-        return endDate.getFullYear() - startDate.getFullYear()
+        return endDate.getUTCFullYear() - startDate.getUTCFullYear()
     }
   }
 
@@ -112,22 +116,22 @@ export class TimelineCalculator implements ITimelineReader {
 
     switch (unit) {
       case 'hour':
-        result.setHours(result.getHours() + count)
+        result.setUTCHours(result.getUTCHours() + count)
         break
       case 'day':
-        result.setDate(result.getDate() + count)
+        result.setUTCDate(result.getUTCDate() + count)
         break
       case 'week':
-        result.setDate(result.getDate() + count * 7)
+        result.setUTCDate(result.getUTCDate() + count * 7)
         break
       case 'month':
-        result.setMonth(result.getMonth() + count)
+        result.setUTCMonth(result.getUTCMonth() + count)
         break
       case 'quarter':
-        result.setMonth(result.getMonth() + count * 3)
+        result.setUTCMonth(result.getUTCMonth() + count * 3)
         break
       case 'year':
-        result.setFullYear(result.getFullYear() + count)
+        result.setUTCFullYear(result.getUTCFullYear() + count)
         break
     }
 
@@ -149,17 +153,17 @@ export class TimelineCalculator implements ITimelineReader {
   private doFormatDate(date: Date, unit: TimeScaleUnit): string {
     switch (unit) {
       case 'hour':
-        return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+        return HOUR_FORMAT.format(date)
       case 'day':
-        return date.toLocaleDateString(undefined, { day: 'numeric' })
+        return DAY_FORMAT.format(date)
       case 'week':
         return `W${this.getWeekNumber(date)}`
       case 'month':
-        return date.toLocaleDateString(undefined, { month: 'short' })
+        return MONTH_FORMAT.format(date)
       case 'quarter':
-        return `Q${Math.floor(date.getMonth() / 3) + 1}`
+        return `Q${Math.floor(date.getUTCMonth() / 3) + 1}`
       case 'year':
-        return date.getFullYear().toString()
+        return date.getUTCFullYear().toString()
     }
   }
 
@@ -167,7 +171,7 @@ export class TimelineCalculator implements ITimelineReader {
    * Get ISO week number
    */
   getWeekNumber(date: Date): number {
-    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+    const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()))
     const dayNum = d.getUTCDay() || 7
     d.setUTCDate(d.getUTCDate() + 4 - dayNum)
     const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))

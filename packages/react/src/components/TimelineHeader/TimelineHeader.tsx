@@ -39,29 +39,29 @@ const LABEL_CACHE = new LRU<string, string>(15)
 function getGroup(date: Date, unit: TimeScaleUnit): { key: string; label: string } {
   switch (unit) {
     case 'hour': {
-      const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+      const key = `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()}`
       return {
         key: key,
         label: LABEL_CACHE.getOrPutIfAbsent(key, () =>
-          date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+          date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })
         ),
       }
     }
     case 'day':
     case 'week': {
-      const key = `${date.getFullYear()}-${date.getMonth()}`
+      const key = `${date.getUTCFullYear()}-${date.getUTCMonth()}`
       return {
         key: key,
         label: LABEL_CACHE.getOrPutIfAbsent(key, () =>
-          date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+          date.toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' })
         ),
       }
     }
     case 'month':
     case 'quarter':
       return {
-        key: `${date.getFullYear()}`,
-        label: date.getFullYear().toString(),
+        key: `${date.getUTCFullYear()}`,
+        label: date.getUTCFullYear().toString(),
       }
     case 'year':
       return { key: 'single', label: '' }

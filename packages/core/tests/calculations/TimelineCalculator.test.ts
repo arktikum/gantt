@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { describe, test, beforeEach } from 'vitest'
+import { afterEach, beforeEach, describe, test, vi } from 'vitest'
 
 import type { TimeScaleUnit } from '@/types'
 
@@ -247,7 +247,7 @@ describe('TimelineCalculator', () => {
   })
 
   describe('isWeekendColumn() and isHolidayColumn()', () => {
-    const SUNDAY = new Date(2024, 8, 1)
+    const SUNDAY = new Date('2024-09-01')
 
     test.each<[TimeScaleUnit, boolean]>([
       ['hour', true],
@@ -294,6 +294,45 @@ describe('TimelineCalculator', () => {
     test('should format month', () => {
       const label = calculator.formatDate(new Date('2024-01-15'), 'month')
       assert.ok(label.toLowerCase().includes('jan'))
+    })
+  })
+
+  describe.each(['America/New_York', 'Europe/Berlin'])('in the %s time zone', (timeZone) => {
+    beforeEach(() => {
+      vi.stubEnv('TZ', timeZone)
+    })
+
+    afterEach(() => {
+      vi.unstubAllEnvs()
+    })
+
+    test('should treat Monday as a working day', () => {
+      const monday = new Date('2027-02-15')
+      assert.equal(calculator.isWorkingDay(monday), true)
+      assert.equal(calculator.isWeekend(monday), false)
+    })
+
+    test('should format the first moment of a year', () => {
+      const date = new Date('2027-01-01')
+      assert.equal(calculator.formatDate(date, 'day'), '1')
+      assert.equal(calculator.formatDate(date, 'week'), 'W53')
+      assert.equal(calculator.formatDate(date, 'quarter'), 'Q1')
+      assert.equal(calculator.formatDate(date, 'year'), '2027')
+    })
+
+    test('should start every month column on the first day of the month', () => {
+      calculator.updateConfig({ unit: 'month' })
+      for (let month = 0; month < 12; month++) {
+        const firstDay = new Date(Date.UTC(2024, month, 1))
+        assert.deepEqual(calculator.addUnit(calculator.config.startDate, 'month', month), firstDay)
+        assert.equal(calculator.dateToPixel(firstDay), month * 40)
+      }
+    })
+
+    test('should keep days aligned after a daylight saving time change', () => {
+      const date = new Date('2024-07-19')
+      assert.equal(calculator.dateToPixel(date), 200 * 40)
+      assert.deepEqual(calculator.pixelToDate(200 * 40), date)
     })
   })
 
