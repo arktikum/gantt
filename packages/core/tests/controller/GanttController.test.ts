@@ -535,6 +535,15 @@ describe('GanttController', () => {
       assert.ok(gantt.getTimelineConfig().startDate <= new Date('2024-05-10'))
     })
 
+    test('should keep the same months in view', () => {
+      gantt.setTimelineConfig({ startDate: new Date('2024-03-31'), unit: 'month' })
+      gantt.setViewport({ x: 100 })
+      addTask('2024-03-01', '2024-04-05')
+      gantt.extendTimelineToTask('t1')
+      assert.deepEqual(gantt.getTimelineConfig().startDate, new Date('2024-02-01'))
+      assert.equal(gantt.viewport.x, 100 + 40)
+    })
+
     test('should keep the range when the task fits', () => {
       const config = gantt.getTimelineConfig()
       addTask('2024-01-01', '2024-12-31')

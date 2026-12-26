@@ -70,6 +70,24 @@ describe('TimelineCalculator', () => {
     })
   })
 
+  describe('getColumnDate()', () => {
+    test.each<[TimeScaleUnit, string, string, string]>([
+      ['day', '2024-07-31', '2024-08-01', '2024-08-02'],
+      ['week', '2024-07-29', '2024-08-05', '2024-08-12'],
+      ['month', '2024-07-01', '2024-08-01', '2024-09-01'],
+      ['quarter', '2024-07-01', '2024-10-01', '2025-01-01'],
+      ['year', '2024-01-01', '2025-01-01', '2026-01-01'],
+    ])('should start %s columns on %s, %s and %s for a timeline from July 31', (unit, ...columnDates) => {
+      calculator.updateConfig({ startDate: new Date('2024-07-31'), unit })
+      columnDates.forEach((columnDate, index) => {
+        const date = new Date(columnDate)
+        assert.deepEqual(calculator.getColumnDate(index), date)
+        assert.equal(calculator.dateToPixel(date), index * 40)
+        assert.deepEqual(calculator.pixelToDate(index * 40), date)
+      })
+    })
+  })
+
   describe('getTotalWidth()', () => {
     test('should return total width based on date range', () => {
       const width = calculator.getTotalWidth()

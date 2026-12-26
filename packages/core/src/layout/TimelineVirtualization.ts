@@ -29,15 +29,14 @@ export class TimelineVirtualization implements IDataVirtualization<ITimelineColu
     endIndexInclusive: number
   } {
     const { startIndexInclusive, endIndexInclusive } = this._indexVirtualization.computeVisible(viewport)
-    const startDate = this.timeline.config.startDate
     const timelineUnit = this.timeline.config.unit
     const visibleData: IVisibleItem<ITimelineColumn>[] = []
 
     const pixelsPerUnit = this.timeline.config.pixelsPerUnit
 
     for (let i = startIndexInclusive; i <= endIndexInclusive; i++) {
-      const current = this.timeline.addUnit(startDate, timelineUnit, i)
-      const next = this.timeline.addUnit(startDate, timelineUnit, i + 1)
+      const current = this.timeline.getColumnDate(i)
+      const next = this.timeline.getColumnDate(i + 1)
       // Use index-based calculation for consistent positioning with offsetX
       const x = i * pixelsPerUnit
       const width = pixelsPerUnit

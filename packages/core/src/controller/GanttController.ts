@@ -490,7 +490,7 @@ export class GanttController {
   }
 
   setTimelineConfig(updates: Partial<ITimelineConfig>): void {
-    const previousStart = this.timeline.config.startDate
+    const previousStart = this.timeline.getColumnDate(0)
     this.timeline.updateConfig(updates)
 
     this.recalculate()
@@ -511,7 +511,7 @@ export class GanttController {
 
     if (dates.startDate < startDate) {
       const unitsFromStart = this.timeline.getUnitCountBetween(startDate, dates.startDate)
-      this.setTimelineConfig({ startDate: this.timeline.addUnit(startDate, unit, unitsFromStart - 1) })
+      this.setTimelineConfig({ startDate: this.timeline.getColumnDate(unitsFromStart - 1) })
     }
     if (dates.endDate > endDate) {
       this.setTimelineConfig({ endDate: this.timeline.addUnit(dates.endDate, unit, 1) })

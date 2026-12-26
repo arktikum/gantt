@@ -56,7 +56,7 @@ export function Grid({ className }: GridProps) {
     const columnCount = config.pixelsPerUnit > 0 ? Math.floor(totalWidth / config.pixelsPerUnit) + 1 : 0
 
     for (let index = firstColumn; index < Math.min(lastColumn, columnCount); index++) {
-      const date = timeline.addUnit(config.startDate, config.unit, index)
+      const date = timeline.getColumnDate(index)
       const column = { index, isWeekend: timeline.isWeekendColumn(date), isToday: isToday(date) }
       if (column.isWeekend || column.isToday) result.push(column)
     }

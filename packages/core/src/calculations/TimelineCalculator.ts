@@ -18,9 +18,11 @@ const MONTH_FORMAT = new Intl.DateTimeFormat(undefined, { month: 'short', timeZo
 
 export class TimelineCalculator implements ITimelineReader {
   private _config: ITimelineConfig
+  private _firstColumnDate: Date
 
   constructor(config: Partial<ITimelineConfig> = {}) {
     this._config = { ...DEFAULT_TIMELINE_CONFIG, ...config }
+    this._firstColumnDate = this.getFirstColumnDate()
   }
 
   get config(): ITimelineConfig {
@@ -29,12 +31,17 @@ export class TimelineCalculator implements ITimelineReader {
 
   updateConfig(updates: Partial<ITimelineConfig>): void {
     this._config = { ...this._config, ...updates }
+    this._firstColumnDate = this.getFirstColumnDate()
+  }
+
+  getColumnDate(index: number): Date {
+    return this.addUnit(this._firstColumnDate, this._config.unit, index)
   }
 
   dateToPixel(date: Date): number {
-    const units = Math.max(0, this.getUnitCountBetween(this._config.startDate, date))
-    const floorDate = this.addUnit(this._config.startDate, this._config.unit, units)
-    const nextDate = this.addUnit(floorDate, this._config.unit, 1)
+    const units = Math.max(0, this.getUnitCountBetween(this._firstColumnDate, date))
+    const floorDate = this.getColumnDate(units)
+    const nextDate = this.getColumnDate(units + 1)
     const floorDatePixels = units * this._config.pixelsPerUnit
     const intermediatePixels = Math.floor(
       ((date.getTime() - floorDate.getTime()) / (nextDate.getTime() - floorDate.getTime())) * this._config.pixelsPerUnit
@@ -46,8 +53,8 @@ export class TimelineCalculator implements ITimelineReader {
     const unitIndex = Math.floor(pixel / this._config.pixelsPerUnit)
     const fraction = pixel / this._config.pixelsPerUnit - unitIndex
 
-    const unitDate = this.addUnit(this._config.startDate, this._config.unit, unitIndex)
-    const nextUnitDate = this.addUnit(unitDate, this._config.unit, 1)
+    const unitDate = this.getColumnDate(unitIndex)
+    const nextUnitDate = this.getColumnDate(unitIndex + 1)
 
     const unitMs = unitDate.getTime()
     const nextUnitMs = nextUnitDate.getTime()
@@ -80,6 +87,27 @@ export class TimelineCalculator implements ITimelineReader {
 
   isHolidayColumn(columnStart: Date): boolean {
     return this.isColumnWithinDay() && this.isHoliday(columnStart)
+  }
+
+  /** Columns longer than a day start on the first day of their period, as their labels suggest */
+  private getFirstColumnDate(): Date {
+    const { startDate, unit } = this._config
+    const year = startDate.getUTCFullYear()
+    const month = startDate.getUTCMonth()
+
+    switch (unit) {
+      case 'hour':
+      case 'day':
+        return startDate
+      case 'week':
+        return new Date(Date.UTC(year, month, startDate.getUTCDate() + 1 - (startDate.getUTCDay() || 7)))
+      case 'month':
+        return new Date(Date.UTC(year, month))
+      case 'quarter':
+        return new Date(Date.UTC(year, month - (month % 3)))
+      case 'year':
+        return new Date(Date.UTC(year, 0))
+    }
   }
 
   private isColumnWithinDay(): boolean {
