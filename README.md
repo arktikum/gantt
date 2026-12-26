@@ -12,6 +12,8 @@ Headless, zero-dependency Gantt chart engine with a composable React UI.
 [![License: MIT](https://img.shields.io/badge/license-MIT-6366f1?style=flat-square)](./LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/arktikum/gantt?style=flat-square&color=6366f1)](https://github.com/arktikum/gantt)
 
+![Gantt chart with a task list, dependencies and critical path](./docs/images/gantt-critical-dark.png)
+
 </div>
 
 ---
