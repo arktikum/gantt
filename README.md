@@ -27,6 +27,18 @@ Most Gantt libraries are tied to a single framework, pull in heavy runtime depen
 - **Performant by default** — virtualization means render cost is independent of data size. 1,000,000 tasks render the same number of rows as 1,000.
 - **Ready-made UI** — the official React package is fully composable and themeable; swap any piece for your own.
 
+## See it in action
+
+<p>
+  <a href="https://community.obsidian.md/plugins/arktikum"><img src="./docs/images/obsidian.png" alt="Obsidian" width="32" height="32" align="center"></a>
+  <a href="https://community.obsidian.md/plugins/arktikum"><b>Arktikum for Obsidian</b></a> — turn your notes into a Gantt chart and Kanban board in one click.
+</p>
+
+<p>
+  <a href="https://arktikum.github.io/gantt/"><img src="./docs/images/arktikum.svg" alt="Arktikum" width="32" height="32" align="center"></a>
+  <a href="https://arktikum.github.io/gantt/"><b>Playground</b></a> — drag, zoom and link tasks right in your browser. No install needed.
+</p>
+
 ## Packages
 
 | Package | Description |
@@ -43,10 +55,6 @@ Most Gantt libraries are tied to a single framework, pull in heavy runtime depen
 - Time scales from hours to years, plus working days and holidays
 - Typed event emitter (`on` / `once`) for building custom UIs
 - TypeScript-first, tree-shakeable ESM
-
-## Live demo
-
-[Playground → arktikum.github.io/gantt](https://arktikum.github.io/gantt/)
 
 ## Quick start
 
