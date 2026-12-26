@@ -63,6 +63,8 @@ unsubscribe()
 
 Dates are read in UTC, so `'2024-01-01'` is the same day in every time zone. JavaScript treats `'2024-01-01T09:00'` and `new Date(2024, 0, 1)` as local time, so use `'2024-01-01T09:00Z'` and `new Date(Date.UTC(2024, 0, 1))` instead.
 
+Set `timeline.snapTo` to `'hour'` or `'day'` to make dragged tasks snap to whole UTC hours or days in every time scale. Moving a task keeps its length. In a custom renderer, pass dragged dates through `gantt.getTimeline().snapDate(date)`.
+
 ## Headless means full control
 
 The core emits plain data and typed events — it makes no rendering assumptions. Bring any renderer:

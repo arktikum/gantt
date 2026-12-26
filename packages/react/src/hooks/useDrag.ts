@@ -2,6 +2,9 @@ import type { TaskId } from '@arktikum/gantt-core'
 
 import { useCallback, useRef, useState } from 'react'
 
+import type { DraggedDates } from './getDraggedDates.ts'
+
+import { getDraggedDates } from './getDraggedDates.ts'
 import { useGantt, useTaskStore } from './useGantt.ts'
 
 export type DragType = 'move' | 'resize-start' | 'resize-end'
@@ -29,6 +32,10 @@ function suppressNextClick(): void {
   setTimeout(() => window.removeEventListener('click', handleClick, { capture: true }))
 }
 
+function sameDates(a: DraggedDates, b: DraggedDates): boolean {
+  return a.startDate.getTime() === b.startDate.getTime() && a.endDate.getTime() === b.endDate.getTime()
+}
+
 export function useDrag(onDragEnd?: (taskId: TaskId, startDate: Date, endDate: Date) => void): UseDragResult {
   const controller = useGantt()
   const taskStore = useTaskStore()
@@ -38,7 +45,7 @@ export function useDrag(onDragEnd?: (taskId: TaskId, startDate: Date, endDate: D
   const handleMouseMove = useCallback(
     (e: MouseEvent) => {
       if (!dragRef.current) return
-      const { taskId, type, startX, initialStartDate, initialEndDate } = dragRef.current
+      const { taskId, startX } = dragRef.current
       const deltaX = e.clientX - startX
 
       if (!dragRef.current.active) {
@@ -47,37 +54,24 @@ export function useDrag(onDragEnd?: (taskId: TaskId, startDate: Date, endDate: D
         setDragState(dragRef.current)
       }
 
-      const timeline = controller.getTimeline()
-      const initialStartPx = timeline.dateToPixel(initialStartDate)
-      const initialEndPx = timeline.dateToPixel(initialEndDate)
-
-      let newStartDate: Date
-      let newEndDate: Date
-
-      if (type === 'move') {
-        newStartDate = timeline.pixelToDate(initialStartPx + deltaX)
-        newEndDate = timeline.pixelToDate(initialEndPx + deltaX)
-      } else if (type === 'resize-start') {
-        newStartDate = timeline.pixelToDate(Math.min(initialStartPx + deltaX, initialEndPx - 1))
-        newEndDate = initialEndDate
-      } else {
-        newStartDate = initialStartDate
-        newEndDate = timeline.pixelToDate(Math.max(initialEndPx + deltaX, initialStartPx + 1))
+      const current = taskStore.getTaskDates(taskId)
+      const dragged = getDraggedDates(controller.getTimeline(), dragRef.current, deltaX)
+      if (current && !sameDates(current, dragged)) {
+        controller.updateTask(taskId, dragged)
       }
-
-      controller.updateTask(taskId, { startDate: newStartDate, endDate: newEndDate })
     },
-    [controller]
+    [controller, taskStore]
   )
 
   const handleMouseUp = useCallback(() => {
     if (dragRef.current?.active) {
+      const { taskId, initialStartDate, initialEndDate } = dragRef.current
       suppressNextClick()
-      controller.extendTimelineToTask(dragRef.current.taskId)
+      controller.extendTimelineToTask(taskId)
 
-      const computed = taskStore.getTaskDates(dragRef.current.taskId)
-      if (computed) {
-        onDragEnd?.(dragRef.current.taskId, computed.startDate, computed.endDate)
+      const computed = taskStore.getTaskDates(taskId)
+      if (computed && !sameDates(computed, { startDate: initialStartDate, endDate: initialEndDate })) {
+        onDragEnd?.(taskId, computed.startDate, computed.endDate)
       }
     }
     dragRef.current = null

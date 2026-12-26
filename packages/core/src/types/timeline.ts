@@ -17,6 +17,11 @@ export interface ITimelineConfig {
   readonly unit: TimeScaleUnit
   readonly pixelsPerUnit: number
   /**
+   * Snap dragged dates to whole UTC hours or days
+   * Default: no snapping
+   */
+  readonly snapTo?: 'hour' | 'day'
+  /**
    * Working days (0=Sunday, 1=Monday, ... 6=Saturday)
    * Default: [1, 2, 3, 4, 5] (Monday-Friday)
    */

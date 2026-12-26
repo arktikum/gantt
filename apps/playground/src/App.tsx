@@ -1,4 +1,4 @@
-import type { TimeScaleUnit } from '@arktikum/gantt-core'
+import type { ITimelineConfig, TimeScaleUnit } from '@arktikum/gantt-core'
 
 import { EmptyPlaceholder, Select } from '@arktikum/components-react'
 import {
@@ -34,6 +34,7 @@ export function App() {
   const [sampleSize, setSampleSize] = useState(100)
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
   const [criticalPathEnabled, setCriticalPathEnabled] = useState(true)
+  const [snapTo, setSnapTo] = useState<ITimelineConfig['snapTo']>()
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -87,8 +88,16 @@ export function App() {
     gantt.setCriticalPathEnabled(criticalPathEnabled)
   }, [gantt, criticalPathEnabled])
 
+  useEffect(() => {
+    gantt.setTimelineConfig({ snapTo })
+  }, [gantt, snapTo])
+
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
+  }, [])
+
+  const handleSnapToChange = useCallback((e: ChangeEvent<HTMLSelectElement>) => {
+    setSnapTo((e.target.value || undefined) as ITimelineConfig['snapTo'])
   }, [])
 
   const handleSampleSizeChange = useCallback((e: ChangeEvent<HTMLSelectElement>) => {
@@ -240,6 +249,18 @@ export function App() {
                     {unit.charAt(0).toUpperCase() + unit.slice(1)}
                   </option>
                 ))}
+              </Select>
+            </FloatingToolbarField>
+
+            <FloatingToolbarField label="Snap:">
+              <Select
+                value={snapTo ?? ''}
+                onChange={handleSnapToChange}
+                title="Snap dragged tasks to"
+              >
+                <option value="">Off</option>
+                <option value="hour">Hour</option>
+                <option value="day">Day</option>
               </Select>
             </FloatingToolbarField>
           </FloatingToolbarSection>

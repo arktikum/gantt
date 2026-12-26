@@ -70,6 +70,31 @@ describe('TimelineCalculator', () => {
     })
   })
 
+  describe('snapDate()', () => {
+    const DATE = new Date('2024-01-13T17:40:00Z')
+
+    test('should keep the date when snapTo is not set', () => {
+      assert.deepEqual(calculator.snapDate(DATE), DATE)
+    })
+
+    test.each<TimeScaleUnit>(['hour', 'day', 'week', 'month', 'quarter', 'year'])(
+      'should snap to the nearest hour or day in the %s scale',
+      (unit) => {
+        calculator.updateConfig({ unit, snapTo: 'hour' })
+        assert.deepEqual(calculator.snapDate(DATE), new Date('2024-01-13T18:00:00Z'))
+
+        calculator.updateConfig({ snapTo: 'day' })
+        assert.deepEqual(calculator.snapDate(DATE), new Date('2024-01-14'))
+      }
+    )
+
+    test('should snap in the given direction', () => {
+      calculator.updateConfig({ snapTo: 'day' })
+      assert.deepEqual(calculator.snapDate(DATE, Math.floor), new Date('2024-01-13'))
+      assert.deepEqual(calculator.snapDate(DATE, Math.ceil), new Date('2024-01-14'))
+    })
+  })
+
   describe('getColumnDate()', () => {
     test.each<[TimeScaleUnit, string, string, string]>([
       ['day', '2024-07-31', '2024-08-01', '2024-08-02'],
@@ -86,6 +111,15 @@ describe('TimelineCalculator', () => {
         assert.deepEqual(calculator.pixelToDate(index * 40), date)
       })
     })
+  })
+
+  test.each<[TimeScaleUnit, string]>([
+    ['hour', '2024-07-31T19:00:00Z'],
+    ['day', '2024-07-31'],
+  ])('should start %s columns at %s for a timeline from 19:40', (unit, columnDate) => {
+    calculator.updateConfig({ startDate: new Date('2024-07-31T19:40:00Z'), unit })
+    assert.deepEqual(calculator.getColumnDate(0), new Date(columnDate))
+    assert.equal(calculator.dateToPixel(new Date(columnDate)), 0)
   })
 
   describe('getTotalWidth()', () => {

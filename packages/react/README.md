@@ -69,6 +69,14 @@ function DeadlineMarker({ date }: { date: Date }) {
 }
 ```
 
+## Snapping
+
+By default a dragged bar can stop at any time of day. Set `snapTo` to `'hour'` or `'day'` to snap it to whole UTC hours or days in every time scale:
+
+```tsx
+const gantt = createGantt({ taskStore, timeline: { unit: 'day', snapTo: 'day' } })
+```
+
 ## Theming
 
 Styles are driven by CSS custom properties scoped to `.evg-gantt`. Override them to rebrand, or flip on the built-in dark theme with `data-theme="dark"`:

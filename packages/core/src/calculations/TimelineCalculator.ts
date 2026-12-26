@@ -63,6 +63,15 @@ export class TimelineCalculator implements ITimelineReader {
     return new Date(interpolatedMs)
   }
 
+  /** Returns the date unchanged unless `snapTo` is set */
+  snapDate(date: Date, round: (value: number) => number = Math.round): Date {
+    const { snapTo } = this._config
+    if (!snapTo) return date
+
+    const step = snapTo === 'hour' ? MS_PER_HOUR : MS_PER_DAY
+    return new Date(round(date.getTime() / step) * step)
+  }
+
   getTotalWidth(): number {
     return this.dateToPixel(this._config.endDate)
   }
@@ -89,18 +98,20 @@ export class TimelineCalculator implements ITimelineReader {
     return this.isColumnWithinDay() && this.isHoliday(columnStart)
   }
 
-  /** Columns longer than a day start on the first day of their period, as their labels suggest */
+  /** Columns start at the beginning of their period, as their labels suggest */
   private getFirstColumnDate(): Date {
     const { startDate, unit } = this._config
     const year = startDate.getUTCFullYear()
     const month = startDate.getUTCMonth()
+    const day = startDate.getUTCDate()
 
     switch (unit) {
       case 'hour':
+        return new Date(Date.UTC(year, month, day, startDate.getUTCHours()))
       case 'day':
-        return startDate
+        return new Date(Date.UTC(year, month, day))
       case 'week':
-        return new Date(Date.UTC(year, month, startDate.getUTCDate() + 1 - (startDate.getUTCDay() || 7)))
+        return new Date(Date.UTC(year, month, day + 1 - (startDate.getUTCDay() || 7)))
       case 'month':
         return new Date(Date.UTC(year, month))
       case 'quarter':
