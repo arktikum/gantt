@@ -30,12 +30,12 @@ Most Gantt libraries are tied to a single framework, pull in heavy runtime depen
 ## See it in action
 
 <p>
-  <a href="https://community.obsidian.md/plugins/arktikum"><img src="./docs/images/obsidian.png" alt="Obsidian" width="32" height="32" align="center"></a>
+  <a href="https://community.obsidian.md/plugins/arktikum"><img src="./docs/images/obsidian.png" alt="Obsidian" width="32" height="32" align="absmiddle"></a>
   <a href="https://community.obsidian.md/plugins/arktikum"><b>Arktikum for Obsidian</b></a> — turn your notes into a Gantt chart and Kanban board in one click.
 </p>
 
 <p>
-  <a href="https://arktikum.github.io/gantt/"><img src="./docs/images/arktikum.svg" alt="Arktikum" width="32" height="32" align="center"></a>
+  <a href="https://arktikum.github.io/gantt/"><img src="./docs/images/arktikum.svg" alt="Arktikum" width="32" height="32" align="absmiddle"></a>
   <a href="https://arktikum.github.io/gantt/"><b>Playground</b></a> — drag, zoom and link tasks right in your browser. No install needed.
 </p>
 
