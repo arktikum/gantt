@@ -1,6 +1,6 @@
 import type { ITimelineConfig, TimeScaleUnit } from '@arktikum/gantt-core'
 
-import { EmptyPlaceholder, Select } from '@arktikum/components-react'
+import { EmptyPlaceholder, Select, ThemeIcon } from '@arktikum/components-react'
 import {
   Body,
   Favicon,
@@ -189,7 +189,7 @@ export function App() {
                 onClick={toggleTheme}
                 title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
               >
-                {theme === 'light' ? '☾' : '☀'}
+                <ThemeIcon variant={theme === 'light' ? 'moon' : 'sun'} />
               </Button>
             </FloatingToolbarField>
           </FloatingToolbarSection>
