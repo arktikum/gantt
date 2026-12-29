@@ -1,6 +1,7 @@
 import type { ITimelineConfig, TimeScaleUnit } from '@arktikum/gantt-core'
+import { createGantt, TaskStore } from '@arktikum/gantt-core'
 
-import { EmptyPlaceholder, Select, ThemeIcon } from '@arktikum/components-react'
+import { EmptyPlaceholder, IconButton, Select, SidebarIcon, ThemeIcon } from '@arktikum/components-react'
 import {
   Body,
   Favicon,
@@ -12,15 +13,17 @@ import {
   FloatingToolbarSection,
   Header,
   Layout,
+  type Theme,
+  useBrowserTheme,
 } from '@arktikum/components-site'
-import { createGantt, TaskStore } from '@arktikum/gantt-core'
 import { Gantt } from '@arktikum/gantt-react'
-import { type ChangeEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { type ChangeEvent, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
 import { Button } from '@/components/Button/index.ts'
 import { useHistory } from '@/hooks/useHistory.ts'
 import { useHistoryHotkeys } from '@/hooks/useHistoryHotkeys.ts'
 
+import styles from './App.module.css'
 import { CATEGORIES, generateMockData } from './data/mockData.ts'
 
 import '@arktikum/components-react/styles.css'
@@ -32,11 +35,14 @@ const TIME_UNITS: TimeScaleUnit[] = ['hour', 'day', 'week', 'month', 'quarter', 
 
 export function App() {
   const [sampleSize, setSampleSize] = useState(100)
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  const browserTheme = useBrowserTheme()
+  const [theme, setTheme] = useState<Theme>(browserTheme)
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [sidebarWidth, setSidebarWidth] = useState<number>()
   const [criticalPathEnabled, setCriticalPathEnabled] = useState(true)
   const [snapTo, setSnapTo] = useState<ITimelineConfig['snapTo']>()
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
 
@@ -96,6 +102,13 @@ export function App() {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
   }, [])
 
+  const toggleSidebar = useCallback(() => {
+    setSidebarOpen((prev) => !prev)
+  }, [])
+
+  const sidebarTitle = sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'
+  const themeTitle = theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'
+
   const handleSnapToChange = useCallback((e: ChangeEvent<HTMLSelectElement>) => {
     setSnapTo((e.target.value || undefined) as ITimelineConfig['snapTo'])
   }, [])
@@ -131,20 +144,47 @@ export function App() {
     <Layout>
       <Favicon />
       <Header
+        className={styles.header}
         title="Arktikum Gantt"
         githubLink="https://github.com/arktikum/gantt"
+        toolbar={
+          <>
+            <IconButton
+              onClick={toggleSidebar}
+              title={sidebarTitle}
+              aria-label={sidebarTitle}
+              aria-expanded={sidebarOpen}
+            >
+              <SidebarIcon open={sidebarOpen} />
+            </IconButton>
+            <IconButton
+              className={styles.themeButton}
+              onClick={toggleTheme}
+              title={themeTitle}
+              aria-label={themeTitle}
+            >
+              <ThemeIcon variant={theme === 'light' ? 'moon' : 'sun'} />
+            </IconButton>
+          </>
+        }
       />
 
-      <Body>
+      <Body style={{ padding: '8px' }}>
         <Gantt
           controller={gantt}
           taskStore={taskStore}
+          taskListCollapsible={false}
         >
-          <Gantt.Container>
-            <Gantt.TaskList
-              categories={CATEGORIES}
-              emptyPlaceholder={<EmptyPlaceholder title="No tasks" />}
-            />
+          <Gantt.Container gap={8}>
+            {sidebarOpen && (
+              <Gantt.TaskList
+                categories={CATEGORIES}
+                variant="island"
+                width={sidebarWidth}
+                onWidthChange={setSidebarWidth}
+                emptyPlaceholder={<EmptyPlaceholder title="No tasks" />}
+              />
+            )}
             <Gantt.Chart>
               <Gantt.TimelineHeader />
               <Gantt.ScrollContainer>
@@ -181,16 +221,6 @@ export function App() {
 
             <FloatingToolbarField label="Deps:">
               <FloatingToolbarFieldValue>{gantt.dependencyCount.toLocaleString()}</FloatingToolbarFieldValue>
-            </FloatingToolbarField>
-
-            <FloatingToolbarField label="Theme:">
-              <Button
-                variant="icon"
-                onClick={toggleTheme}
-                title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-              >
-                <ThemeIcon variant={theme === 'light' ? 'moon' : 'sun'} />
-              </Button>
             </FloatingToolbarField>
           </FloatingToolbarSection>
 

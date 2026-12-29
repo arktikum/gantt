@@ -1,8 +1,6 @@
 /* Dark theme. Activate by setting `data-theme="dark"` on any ancestor of the Gantt. */
 [data-theme='dark'] .evg-gantt {
   /* Surface */
-  --gantt-bg: #0e0e11;
-  --gantt-border: #26262b;
   --gantt-text: #f4f4f5;
   --gantt-text-secondary: #9d9da8;
   --gantt-icon-color: #9e9e9e;
@@ -33,14 +31,12 @@
   --gantt-dependency-critical-muted: rgb(63 63 70 / 0.87);
 
   /* Grid */
-  --gantt-grid-line: #1c1c21;
   --gantt-weekend-bg: rgba(255, 255, 255, 0.03);
   --gantt-today-bg: rgba(99, 102, 241, 0.16);
   --gantt-holiday-bg: rgba(248, 113, 113, 0.14);
 
   /* Selection */
   --gantt-selection-bg: rgba(99, 102, 241, 0.18);
-  --gantt-selection-border: #a78bfa;
 
   /* Effects */
   --gantt-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);

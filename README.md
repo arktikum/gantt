@@ -65,6 +65,7 @@ pnpm add @arktikum/gantt-core @arktikum/gantt-react @arktikum/components-react
 ```tsx
 import { createGantt, TaskStore } from '@arktikum/gantt-core'
 import { Gantt } from '@arktikum/gantt-react'
+import '@arktikum/components-react/styles.css'
 import '@arktikum/gantt-react/styles.css'
 
 const taskStore = new TaskStore()

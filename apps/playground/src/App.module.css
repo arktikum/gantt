@@ -1,0 +1,8 @@
+/* Header has no slot on the right side, so its toolbar is stretched to reach the GitHub link */
+.header > div {
+  flex: 1;
+}
+
+.themeButton {
+  margin-left: auto;
+}

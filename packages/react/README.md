@@ -20,6 +20,7 @@ pnpm add @arktikum/gantt-core @arktikum/gantt-react @arktikum/components-react
 ```tsx
 import { createGantt, TaskStore } from '@arktikum/gantt-core'
 import { Gantt } from '@arktikum/gantt-react'
+import '@arktikum/components-react/styles.css'
 import '@arktikum/gantt-react/styles.css'
 
 const taskStore = new TaskStore()
@@ -86,6 +87,8 @@ Styles are driven by CSS custom properties scoped to `.evg-gantt`. Override them
   <Gantt controller={gantt} taskStore={taskStore}>…</Gantt>
 </div>
 ```
+
+The background, borders, grid lines and selection border default to the `--ark-*` colors of `@arktikum/components-react`, so its `styles.css` has to be imported too.
 
 ```css
 .evg-gantt {
