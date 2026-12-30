@@ -113,12 +113,12 @@ function getRandomDependencyType(): 'FS' | 'SS' | 'FF' | 'SF' {
   return 'SF'
 }
 
-export interface MockData {
+export interface GanttData {
   tasks: ITaskInput[]
   dependencies: IDependencyInput[]
 }
 
-export function generateMockData(targetCount: number = 100): MockData {
+export function generateMockData(targetCount: number = 100): GanttData {
   const tasks: ITaskInput[] = []
   const dependencies: IDependencyInput[] = []
 

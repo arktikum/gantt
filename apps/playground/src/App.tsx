@@ -1,4 +1,4 @@
-import type { ITimelineConfig, TimeScaleUnit } from '@arktikum/gantt-core'
+import type { ITaskInput, ITimelineConfig, TimeScaleUnit } from '@arktikum/gantt-core'
 import { createGantt, TaskStore } from '@arktikum/gantt-core'
 
 import { EmptyPlaceholder, IconButton, Select, SidebarIcon, ThemeIcon } from '@arktikum/components-react'
@@ -17,14 +17,19 @@ import {
   useBrowserTheme,
 } from '@arktikum/components-site'
 import { Gantt } from '@arktikum/gantt-react'
+import { parseProject } from '@arktikum/ms-project-file'
 import { type ChangeEvent, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
 import { Button } from '@/components/Button/index.ts'
+import { ImportButton } from '@/components/ImportButton/index.ts'
 import { useHistory } from '@/hooks/useHistory.ts'
 import { useHistoryHotkeys } from '@/hooks/useHistoryHotkeys.ts'
 
+import type { GanttData } from './data/mockData.ts'
+
 import styles from './App.module.css'
 import { CATEGORIES, generateMockData } from './data/mockData.ts'
+import { toGanttData } from './data/msProject.ts'
 
 import '@arktikum/components-react/styles.css'
 import '@arktikum/components-site/styles.css'
@@ -32,9 +37,18 @@ import '@arktikum/gantt-react/styles.css'
 
 const SAMPLE_SIZES = [10, 100, 1_000, 10_000, 100_000, 1_000_000] as const
 const TIME_UNITS: TimeScaleUnit[] = ['hour', 'day', 'week', 'month', 'quarter', 'year']
+const DAYS_BEFORE_FIRST_TASK = 7
+const DAYS_AFTER_LAST_TASK = 14
+
+interface ImportedProject {
+  fileName: string
+  data: GanttData
+}
 
 export function App() {
   const [sampleSize, setSampleSize] = useState(100)
+  const [importedProject, setImportedProject] = useState<ImportedProject | null>(null)
+  const [importError, setImportError] = useState<string | null>(null)
   const browserTheme = useBrowserTheme()
   const [theme, setTheme] = useState<Theme>(browserTheme)
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -46,27 +60,17 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
 
-  const { tasks, dependencies } = useMemo(() => generateMockData(sampleSize), [sampleSize])
+  const { tasks, dependencies } = useMemo(
+    () => importedProject?.data ?? generateMockData(sampleSize),
+    [importedProject, sampleSize]
+  )
 
   const { gantt, taskStore } = useMemo(() => {
-    const startDate = new Date('2024-01-01')
-
-    let latestDate = startDate.getTime()
-    for (const task of tasks) {
-      const end = task.endDate ?? task.startDate
-      if (end) {
-        latestDate = Math.max(latestDate, new Date(end).getTime())
-      }
-    }
-    const endDate = new Date(latestDate)
-    endDate.setUTCDate(endDate.getUTCDate() + 14)
-
     const taskStore = new TaskStore()
     const gantt = createGantt({
       taskStore,
       timeline: {
-        startDate,
-        endDate,
+        ...getTimelineRange(tasks),
         unit: 'day',
         pixelsPerUnit: 30,
       },
@@ -115,7 +119,19 @@ export function App() {
 
   const handleSampleSizeChange = useCallback((e: ChangeEvent<HTMLSelectElement>) => {
     setSampleSize(Number(e.target.value))
+    setImportedProject(null)
+    setImportError(null)
   }, [])
+
+  const importFile = async (file: File) => {
+    try {
+      const data = toGanttData(parseProject(new Uint8Array(await file.arrayBuffer())))
+      setImportedProject({ fileName: file.name, data })
+      setImportError(null)
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : String(error))
+    }
+  }
 
   const handleRemoveAll = useCallback(() => {
     gantt.clear()
@@ -157,14 +173,17 @@ export function App() {
             >
               <SidebarIcon open={sidebarOpen} />
             </IconButton>
-            <IconButton
-              className={styles.themeButton}
-              onClick={toggleTheme}
-              title={themeTitle}
-              aria-label={themeTitle}
-            >
-              <ThemeIcon variant={theme === 'light' ? 'moon' : 'sun'} />
-            </IconButton>
+            <div className={styles.actions}>
+              {importError !== null && <span role="alert">{importError}</span>}
+              <ImportButton onFileSelect={(file) => void importFile(file)} />
+              <IconButton
+                onClick={toggleTheme}
+                title={themeTitle}
+                aria-label={themeTitle}
+              >
+                <ThemeIcon variant={theme === 'light' ? 'moon' : 'sun'} />
+              </IconButton>
+            </div>
           </>
         }
       />
@@ -200,10 +219,11 @@ export function App() {
           <FloatingToolbarSection>
             <FloatingToolbarField label="Sample:">
               <Select
-                value={sampleSize}
+                value={importedProject ? '' : sampleSize}
                 onChange={handleSampleSizeChange}
                 title="Sample size"
               >
+                {importedProject && <option value="">{importedProject.fileName}</option>}
                 {SAMPLE_SIZES.map((size) => (
                   <option
                     key={size}
@@ -310,4 +330,21 @@ export function App() {
       </Body>
     </Layout>
   )
+}
+
+function getTimelineRange(tasks: readonly ITaskInput[]): Pick<ITimelineConfig, 'endDate' | 'startDate'> {
+  let earliest = Infinity
+  let latest = -Infinity
+  for (const { startDate, endDate } of tasks) {
+    if (startDate !== undefined) {
+      earliest = Math.min(earliest, new Date(startDate).getTime())
+      latest = Math.max(latest, new Date(endDate ?? startDate).getTime())
+    }
+  }
+
+  const start = new Date(tasks.length > 0 ? earliest : Date.now())
+  const end = new Date(tasks.length > 0 ? latest : Date.now())
+  start.setUTCDate(start.getUTCDate() - DAYS_BEFORE_FIRST_TASK)
+  end.setUTCDate(end.getUTCDate() + DAYS_AFTER_LAST_TASK)
+  return { startDate: start, endDate: end }
 }

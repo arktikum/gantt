@@ -12,6 +12,9 @@ catalogs:
     '@arktikum/components-site':
       specifier: 0.0.11
       version: 0.0.11
+    '@arktikum/ms-project-file':
+      specifier: 0.1.2
+      version: 0.1.2
     '@types/node':
       specifier: 24.5.0
       version: 24.5.0
@@ -110,6 +113,9 @@ importers:
       '@arktikum/gantt-react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@arktikum/ms-project-file':
+        specifier: 'catalog:'
+        version: 0.1.2
       react:
         specifier: 'catalog:'
         version: 18.3.1
@@ -237,6 +243,10 @@ packages:
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
+
+  '@arktikum/ms-project-file@0.1.2':
+    resolution: {integrity: sha512-8rm/yUSfB81cOj7LUXgmbeEazynfw2hxl2d5p0MqgtrRytDfhmQ33jweWbhSerDyTuVV4MhVAh8/12B/C0KGGQ==}
+    engines: {node: '>=24.0.0', pnpm: '>=10.0.0'}
 
   '@babel/code-frame@7.28.6':
     resolution: {integrity: sha512-JYgintcMjRiCvS8mMECzaEn+m3PfoQiyqukOMCCVQtoJGYJw8j/8LBJEiqkHLkfwCcs74E3pbAUFNg7d9VNJ+Q==}
@@ -3643,6 +3653,8 @@ snapshots:
       '@arktikum/components-react': 0.0.15(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
+
+  '@arktikum/ms-project-file@0.1.2': {}
 
   '@babel/code-frame@7.28.6':
     dependencies:
