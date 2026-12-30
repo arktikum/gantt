@@ -489,9 +489,22 @@ describe('GanttController', () => {
       assert.deepEqual(criticalFlags(), [true, true, true])
     })
 
+    test('should refresh critical path when holidays change', () => {
+      gantt.addTasks([
+        { id: 'a', name: 'A', startDate: new Date('2024-01-01'), endDate: new Date('2024-01-03') },
+        { id: 'b', name: 'B', startDate: new Date('2024-01-04'), endDate: new Date('2024-01-05') },
+      ])
+      gantt.addDependency({ predecessorId: 'a', successorId: 'b' })
+      assert.equal(visibleTask('a')?.isCritical, false)
+
+      gantt.setTimelineConfig({ holidays: [new Date('2024-01-03')] })
+
+      assert.equal(visibleTask('a')?.isCritical, true)
+    })
+
     test('should refresh critical path when group root id is 0', () => {
       gantt.addTask({ id: 0, name: 'A', startDate: new Date('2024-01-01'), endDate: new Date('2024-01-05') })
-      gantt.addTask({ id: 1, name: 'B', startDate: new Date('2024-01-05'), endDate: new Date('2024-01-08') })
+      gantt.addTask({ id: 1, name: 'B', startDate: new Date('2024-01-05'), endDate: new Date('2024-01-09') })
       gantt.addTask({ id: 2, name: 'C', startDate: new Date('2024-01-05'), endDate: new Date('2024-01-12') })
       gantt.addDependency({ predecessorId: 0, successorId: 1 })
       gantt.addDependency({ predecessorId: 0, successorId: 2 })

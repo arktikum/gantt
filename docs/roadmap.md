@@ -26,15 +26,15 @@ Grouped by priority for users of Microsoft Project in general, so it differs fro
 
 ### High: people expect these on day one
 
-| Missing feature                 | What it does in Microsoft Project                                    | In Arktikum Gantt now                                                                                           | Survey             |
-| ------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------ |
-| **Auto-scheduling**             | Moving a task moves everything that depends on it                    | Successors stay. `isDelayed` is calculated, but never shown                                                     | –                  |
-| **Working days in durations**   | "3 days" from Friday ends on Tuesday, skipping weekends and holidays | Durations and lags use calendar days. `workingDays` has no effect, and holidays are only coloured in the header | –                  |
-| **Task table with columns**     | Edit duration, dates, predecessors, % and resources like in Excel    | The list shows only the name                                                                                    | –                  |
-| **Outline editing**             | Indent and outdent, create summaries and milestones                  | New tasks are always normal ones, their type can't change, and a task can't be dropped into an empty summary    | 74% (roll-up)      |
-| **Baseline**                    | Saves the original plan and shows the delay against it               | None                                                                                                            | 89%                |
-| **People on tasks**             | Shows who does what, on the bars and in a column                     | None                                                                                                            | 74%                |
-| **Print, PDF and Excel export** | Shares the plan with people who don't have the tool                  | None                                                                                                            | 63% (spreadsheets) |
+| Missing feature                 | What it does in Microsoft Project                                    | In Arktikum Gantt now                                                                                        | Survey             |
+| ------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------ |
+| **Auto-scheduling**             | Moving a task moves everything that depends on it                    | Successors stay. `isDelayed` is calculated, but never shown                                                  | –                  |
+| **Working days in durations**   | "3 days" from Friday ends on Tuesday, skipping weekends and holidays | Durations and lags use calendar days. `workingDays` and `holidays` are only used for the critical path       | –                  |
+| **Task table with columns**     | Edit duration, dates, predecessors, % and resources like in Excel    | The list shows only the name                                                                                 | –                  |
+| **Outline editing**             | Indent and outdent, create summaries and milestones                  | New tasks are always normal ones, their type can't change, and a task can't be dropped into an empty summary | 74% (roll-up)      |
+| **Baseline**                    | Saves the original plan and shows the delay against it               | None                                                                                                         | 89%                |
+| **People on tasks**             | Shows who does what, on the bars and in a column                     | None                                                                                                         | 74%                |
+| **Print, PDF and Excel export** | Shares the plan with people who don't have the tool                  | None                                                                                                         | 63% (spreadsheets) |
 
 ### Medium: regular use in serious plans
 

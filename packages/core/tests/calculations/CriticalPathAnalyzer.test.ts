@@ -3,7 +3,7 @@ import { beforeEach, describe, test } from 'vitest'
 
 import type { TaskId } from '@/types'
 
-import { CriticalPathAnalyzer, ICriticalPathResult } from '@/calculations'
+import { CriticalPathAnalyzer, ICriticalPathResult, WorkingCalendar } from '@/calculations'
 import { DependencyGraph, TaskStore } from '@/core'
 
 describe('CriticalPathAnalyzer', () => {
@@ -251,6 +251,66 @@ describe('CriticalPathAnalyzer', () => {
 
       // B should be on critical path due to slack threshold
       assert.ok(result.criticalPath.has('b'))
+    })
+  })
+
+  describe('analyze() - days off', () => {
+    // 5 January 2024 is a Friday, and 8 January is a holiday
+    const calendar = new WorkingCalendar({ workingDays: [1, 2, 3, 4, 5], holidays: [new Date('2024-01-08')] })
+
+    beforeEach(() => {
+      analyzer = new CriticalPathAnalyzer(taskStore, {}, calendar)
+    })
+
+    function addTask(id: TaskId, startDate: string, endDate: string): void {
+      taskStore.add({ id, name: String(id), startDate, endDate })
+    }
+
+    test('should not count days off between tasks as slack', () => {
+      addTask('a', '2024-01-04', '2024-01-06')
+      addTask('b', '2024-01-09', '2024-01-11')
+      graph.add({ predecessorId: 'a', successorId: 'b', type: 'FS' })
+
+      const result = analyzer.analyze(graph, new Set(['a', 'b']))
+
+      assert.deepEqual([...result.criticalPath], ['a', 'b'])
+      assert.deepEqual(result.latest.get('a'), taskStore.getTaskDates('a'))
+      assert.deepEqual(result.latest.get('b'), taskStore.getTaskDates('b'))
+    })
+
+    test('should measure slack in working time', () => {
+      addTask('a', '2024-01-04', '2024-01-11')
+      addTask('b', '2024-01-04', '2024-01-05')
+      addTask('c', '2024-01-11', '2024-01-12')
+      graph.add({ predecessorId: 'a', successorId: 'c', type: 'FS' })
+      graph.add({ predecessorId: 'b', successorId: 'c', type: 'FS' })
+
+      const result = analyzer.analyze(graph, new Set(['a', 'b', 'c']))
+
+      // Friday, Tuesday and Wednesday
+      assert.equal(result.taskSlack.get('b'), 3 * MS_PER_DAY)
+    })
+
+    test('should skip days off in a lag', () => {
+      addTask('a', '2024-01-04', '2024-01-05')
+      addTask('b', '2024-01-10', '2024-01-11')
+      graph.add({ predecessorId: 'a', successorId: 'b', type: 'FS', lag: 2 })
+
+      const result = analyzer.analyze(graph, new Set(['a', 'b']))
+
+      assert.deepEqual([...result.criticalPath], ['a', 'b'])
+      assert.equal(result.delayed.size, 0)
+    })
+
+    test('should keep milestones as a single point', () => {
+      addTask('a', '2024-01-04', '2024-01-06')
+      taskStore.add({ id: 'm', name: 'm', type: 'milestone', startDate: '2024-01-09' })
+      graph.add({ predecessorId: 'a', successorId: 'm', type: 'FS' })
+
+      const result = analyzer.analyze(graph, new Set(['a', 'm']))
+
+      assert.deepEqual([...result.criticalPath], ['a', 'm'])
+      assert.deepEqual(result.earliest.get('m'), taskStore.getTaskDates('m'))
     })
   })
 

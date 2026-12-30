@@ -7,6 +7,7 @@
 
 import { CriticalPathAnalyzer, type ICriticalPathResult } from '@/calculations/CriticalPathAnalyzer.ts'
 import { TimelineCalculator } from '@/calculations/TimelineCalculator.ts'
+import { WorkingCalendar } from '@/calculations/WorkingCalendar.ts'
 import { DependencyGraph } from '@/core/DependencyGraph.ts'
 import { TaskStore } from '@/core/TaskStore.ts'
 import { EventEmitter } from '@/events/EventEmitter.ts'
@@ -73,10 +74,14 @@ export class GanttController {
     }
     this.timeline = new TimelineCalculator(timelineConfig)
 
-    this.criticalPathAnalyzer = new CriticalPathAnalyzer(this.taskStore, {
-      ...DEFAULT_CRITICAL_PATH_CONFIG,
-      ...options.criticalPath,
-    })
+    this.criticalPathAnalyzer = new CriticalPathAnalyzer(
+      this.taskStore,
+      {
+        ...DEFAULT_CRITICAL_PATH_CONFIG,
+        ...options.criticalPath,
+      },
+      new WorkingCalendar(timelineConfig)
+    )
 
     const virtConfig: IVirtualizationConfig = {
       ...DEFAULT_VIRTUALIZATION_CONFIG,
@@ -492,6 +497,9 @@ export class GanttController {
   setTimelineConfig(updates: Partial<ITimelineConfig>): void {
     const previousStart = this.timeline.getColumnDate(0)
     this.timeline.updateConfig(updates)
+    if (updates.workingDays || updates.holidays) {
+      this.criticalPathAnalyzer.setCalendar(new WorkingCalendar(this.timeline.config))
+    }
 
     this.recalculate()
 

@@ -8,11 +8,12 @@
 import type { DependencyGraph } from '@/core/DependencyGraph.ts'
 import type { ICriticalPathConfig, TaskId } from '@/types/index.ts'
 
+import { TaskStore } from '@/core'
 import { DEFAULT_CRITICAL_PATH_CONFIG } from '@/types/index.ts'
 import { duration, ITimeRange } from '@/types/time.ts'
 
 import { ConstraintResolver } from './ConstraintResolver.ts'
-import { TaskStore } from '@/core'
+import { WorkingCalendar } from './WorkingCalendar.ts'
 
 export interface ICriticalPathResult {
   /**
@@ -25,7 +26,7 @@ export interface ICriticalPathResult {
   readonly delayed: ReadonlySet<TaskId>
 
   /**
-   * Total slack (float) for each task in milliseconds
+   * Total slack (float) for each task in milliseconds of working time
    */
   readonly taskSlack: ReadonlyMap<TaskId, number>
 
@@ -34,14 +35,19 @@ export interface ICriticalPathResult {
   readonly latest: ReadonlyMap<TaskId, ITimeRange>
 }
 
+const EVERY_DAY = new WorkingCalendar({ workingDays: [0, 1, 2, 3, 4, 5, 6], holidays: [] })
+
 export class CriticalPathAnalyzer {
   private config: ICriticalPathConfig
   private readonly taskStore: TaskStore
+  private calendar: WorkingCalendar
   private dependencyTimeTree: DependencyTimeTree
 
-  constructor(taskStore: TaskStore, config: Partial<ICriticalPathConfig> = {}) {
+  /** Every day is a working day by default */
+  constructor(taskStore: TaskStore, config: Partial<ICriticalPathConfig> = {}, calendar = EVERY_DAY) {
     this.taskStore = taskStore
-    this.dependencyTimeTree = new DependencyTimeTree(this.taskStore)
+    this.calendar = calendar
+    this.dependencyTimeTree = new DependencyTimeTree(this.taskStore, this.calendar)
     this.config = { ...DEFAULT_CRITICAL_PATH_CONFIG, ...config }
   }
 
@@ -51,6 +57,11 @@ export class CriticalPathAnalyzer {
 
   updateConfig(updates: Partial<ICriticalPathConfig>): void {
     this.config = { ...this.config, ...updates }
+  }
+
+  setCalendar(calendar: WorkingCalendar): void {
+    this.calendar = calendar
+    this.reset()
   }
 
   analyze(
@@ -76,7 +87,7 @@ export class CriticalPathAnalyzer {
       if (es && ls) {
         const groupId = dependencyGraph.getTaskGroupId(taskId) ?? taskId
         const slack = ls.getTime() - es.getTime()
-        const taskStart = this.taskStore.getTaskDates(taskId)?.startDate ?? es
+        const taskStart = this.dependencyTimeTree.getTiming(taskId).startDate
 
         taskSlack.set(taskId, slack)
 
@@ -96,8 +107,8 @@ export class CriticalPathAnalyzer {
       criticalPathByGroup,
       delayed,
       taskSlack,
-      earliest,
-      latest,
+      earliest: this.toDates(earliest),
+      latest: this.toDates(latest),
     }
   }
 
@@ -106,7 +117,11 @@ export class CriticalPathAnalyzer {
   }
 
   reset(): void {
-    this.dependencyTimeTree = new DependencyTimeTree(this.taskStore)
+    this.dependencyTimeTree = new DependencyTimeTree(this.taskStore, this.calendar)
+  }
+
+  private toDates(timings: ReadonlyMap<TaskId, ITimeRange>): Map<TaskId, ITimeRange> {
+    return new Map([...timings].map(([taskId, timing]) => [taskId, this.calendar.fromWorkingTime(timing)]))
   }
 
   /**
@@ -163,15 +178,22 @@ export class CriticalPathAnalyzer {
   }
 }
 
+/** All the dates here are in working time */
 class DependencyTimeTree {
   private readonly _earliest = new Map<TaskId | null, Map<TaskId, ITimeRange>>()
   private readonly _latest = new Map<TaskId | null, Map<TaskId, ITimeRange>>()
   private readonly _groupEnds = new Map<TaskId, Date>()
   private readonly _taskToGroupId = new Map<TaskId, TaskId | null>()
   private readonly _taskStore: TaskStore
+  private readonly _calendar: WorkingCalendar
 
-  constructor(taskStore: TaskStore) {
+  constructor(taskStore: TaskStore, calendar: WorkingCalendar) {
     this._taskStore = taskStore
+    this._calendar = calendar
+  }
+
+  getTiming(taskId: TaskId): ITimeRange {
+    return this._calendar.toWorkingTime(this._taskStore.getTaskDates(taskId)!)
   }
 
   clear(taskId: TaskId): void {
@@ -224,7 +246,7 @@ class DependencyTimeTree {
       (id) => dependencyGraph.getPredecessorIds(id),
       (id) => {
         const predecessors = dependencyGraph.getPredecessors(id)
-        const timing = this._taskStore.getTaskDates(id)!
+        const timing = this.getTiming(id)
         const constrainedStart = ConstraintResolver.calculateEarliestStart(
           predecessors,
           this._earliest.get(groupId) ?? new Map(),
@@ -264,7 +286,7 @@ class DependencyTimeTree {
       (id) => dependencyGraph.getSuccessorIds(id),
       (id) => {
         const successors = dependencyGraph.getSuccessors(id)
-        const timing = this._taskStore.getTaskDates(id)!
+        const timing = this.getTiming(id)
         const constrainedFinish = ConstraintResolver.calculateLatestFinish(
           successors,
           this._latest.get(groupId) ?? new Map(),

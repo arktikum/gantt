@@ -65,6 +65,8 @@ Dates are read in UTC, so `'2024-01-01'` is the same day in every time zone. Jav
 
 Set `timeline.snapTo` to `'hour'` or `'day'` to make dragged tasks snap to whole UTC hours or days in every time scale. Moving a task keeps its length. In a custom renderer, pass dragged dates through `gantt.getTimeline().snapDate(date)`.
 
+The critical path is calculated in working time: `timeline.workingDays` (Monday to Friday by default) and `timeline.holidays` are skipped, so a weekend between two tasks isn't slack.
+
 ## Headless means full control
 
 The core emits plain data and typed events — it makes no rendering assumptions. Bring any renderer:

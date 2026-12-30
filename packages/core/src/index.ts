@@ -90,6 +90,7 @@ export { ConstraintResolver } from './calculations/ConstraintResolver.ts'
 export type { IConstraintResult } from './calculations/ConstraintResolver.ts'
 export { CriticalPathAnalyzer } from './calculations/CriticalPathAnalyzer.ts'
 export type { ICriticalPathResult } from './calculations/CriticalPathAnalyzer.ts'
+export { WorkingCalendar } from './calculations/WorkingCalendar.ts'
 
 export { LayoutEngine } from './layout/LayoutEngine.ts'
 export { routeDependency } from './layout/routeDependency.ts'
