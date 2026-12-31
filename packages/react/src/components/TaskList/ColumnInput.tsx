@@ -7,12 +7,13 @@ interface ColumnInputProps {
   type: 'date' | 'number'
   label: string
   value: string
+  step?: 'any'
   onCommit: (value: string) => void
   onEditEnd: () => void
 }
 
 /** Saves the value when it loses the focus, except after Escape */
-export function ColumnInput({ type, label, value, onCommit, onEditEnd }: ColumnInputProps) {
+export function ColumnInput({ type, label, value, step, onCommit, onEditEnd }: ColumnInputProps) {
   const isCancelledRef = useRef(false)
 
   return (
@@ -22,6 +23,7 @@ export function ColumnInput({ type, label, value, onCommit, onEditEnd }: ColumnI
       aria-label={label}
       autoFocus
       defaultValue={value}
+      step={step}
       min={type === 'date' ? '1000-01-01' : undefined}
       onFocus={(e) => e.target.select()}
       onKeyDown={(e) => {

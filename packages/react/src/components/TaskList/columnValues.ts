@@ -1,13 +1,13 @@
-import type { ITaskUpdate, TaskType } from '@arktikum/gantt-core'
+import type { ITaskUpdate, TaskType, WorkingCalendar } from '@arktikum/gantt-core'
 
-import { moveDates, MS_PER_DAY, type TaskDates } from '@/components/TaskEditor/taskDates.ts'
+import { MS_PER_DAY, type TaskDates } from '@/components/TaskEditor/taskDates.ts'
 
 import type { TaskListColumn } from './columns.ts'
 
 import { getLastDay } from './getLastDay.ts'
 
 const EDITABLE_COLUMNS: Record<TaskType, readonly TaskListColumn[]> = {
-  task: ['start', 'end', 'progress'],
+  task: ['start', 'end', 'duration', 'progress'],
   milestone: ['start'],
   summary: [],
 }
@@ -21,12 +21,22 @@ export function toDay(date: Date): string {
 }
 
 /** `value` is a day like 2024-01-05 for the dates. The time of the day doesn't change. */
-export function getColumnUpdate(column: TaskListColumn, value: string, dates: TaskDates): ITaskUpdate {
+export function getColumnUpdate(
+  column: TaskListColumn,
+  value: string,
+  dates: TaskDates,
+  calendar: WorkingCalendar
+): ITaskUpdate {
   switch (column) {
     case 'start':
-      return moveDates(dates, moveToDay(dates.startDate, dates.startDate, value))
+      return calendar.moveTo(dates, moveToDay(dates.startDate, dates.startDate, value))
     case 'end': {
       const endDate = moveToDay(dates.endDate, getLastDay(dates), value)
+      return endDate > dates.startDate ? { endDate } : {}
+    }
+    case 'duration': {
+      // There is no valid date for a very long duration
+      const endDate = calendar.getEndDate(dates.startDate, Number(value))
       return endDate > dates.startDate ? { endDate } : {}
     }
     case 'progress':

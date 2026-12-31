@@ -36,11 +36,3 @@ export function applyDraft(dates: TaskDates, draft: TaskDraft): TaskDates {
   const endDate = draft.endDate ?? (hasDuration ? dates.endDate : new Date(startDate.getTime() + MS_PER_DAY))
   return { startDate, endDate }
 }
-
-/** Moves the start and keeps the duration */
-export function moveDates({ startDate, endDate }: TaskDates, newStartDate: Date): TaskDates {
-  return {
-    startDate: newStartDate,
-    endDate: new Date(newStartDate.getTime() + endDate.getTime() - startDate.getTime()),
-  }
-}

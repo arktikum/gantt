@@ -44,6 +44,7 @@ export class GanttController {
   private readonly dependencyGraph: DependencyGraph
 
   private readonly timeline: TimelineCalculator
+  private calendar: WorkingCalendar
   private criticalPathAnalyzer: CriticalPathAnalyzer
 
   private layoutEngine: LayoutEngine
@@ -74,6 +75,7 @@ export class GanttController {
       ...options.timeline,
     }
     this.timeline = new TimelineCalculator(timelineConfig)
+    this.calendar = new WorkingCalendar(timelineConfig)
 
     this.criticalPathAnalyzer = new CriticalPathAnalyzer(
       this.taskStore,
@@ -81,7 +83,7 @@ export class GanttController {
         ...DEFAULT_CRITICAL_PATH_CONFIG,
         ...options.criticalPath,
       },
-      new WorkingCalendar(timelineConfig)
+      this.calendar
     )
 
     const virtConfig: IVirtualizationConfig = {
@@ -524,6 +526,10 @@ export class GanttController {
     return this.timeline
   }
 
+  getCalendar(): WorkingCalendar {
+    return this.calendar
+  }
+
   getTimelineConfig(): ITimelineConfig {
     return this.timeline.config
   }
@@ -532,7 +538,8 @@ export class GanttController {
     const previousStart = this.timeline.getColumnDate(0)
     this.timeline.updateConfig(updates)
     if (updates.workingDays || updates.holidays) {
-      this.criticalPathAnalyzer.setCalendar(new WorkingCalendar(this.timeline.config))
+      this.calendar = new WorkingCalendar(this.timeline.config)
+      this.criticalPathAnalyzer.setCalendar(this.calendar)
     }
 
     this.recalculate()

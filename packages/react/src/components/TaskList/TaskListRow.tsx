@@ -19,6 +19,8 @@ export interface TaskListRowProps extends ColumnEditingProps {
   task: Task
   /** Unlike the dates of `task`, they are also known for a summary */
   dates: ITaskComputed['dates']
+  /** In working days */
+  duration: number
   columns?: readonly TaskListColumn[]
   category?: ITaskCategory
   level: number
@@ -46,6 +48,7 @@ export interface TaskListRowProps extends ColumnEditingProps {
 export const TaskListRow = memo(function TaskListRow({
   task,
   dates,
+  duration,
   columns,
   category,
   level,
@@ -123,6 +126,7 @@ export const TaskListRow = memo(function TaskListRow({
           column={column}
           task={task}
           dates={dates}
+          duration={duration}
           activeColumn={activeColumn}
           isEditingColumn={isEditingColumn}
           onColumnChange={onColumnChange}

@@ -77,8 +77,7 @@ export class TimelineCalculator implements ITimelineReader {
   }
 
   isWorkingDay(date: Date): boolean {
-    const dayOfWeek = date.getUTCDay()
-    return this._config.workingDays.includes(dayOfWeek) && !this.isHoliday(date)
+    return !this.isWeekend(date) && !this.isHoliday(date)
   }
 
   isHoliday(date: Date): boolean {
@@ -86,8 +85,7 @@ export class TimelineCalculator implements ITimelineReader {
   }
 
   isWeekend(date: Date): boolean {
-    const day = date.getUTCDay()
-    return day === 0 || day === 6
+    return !this._config.workingDays.includes(date.getUTCDay())
   }
 
   isWeekendColumn(columnStart: Date): boolean {

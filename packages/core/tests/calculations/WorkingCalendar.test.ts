@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import { describe, test } from 'vitest'
+
+import { WorkingCalendar } from '@/calculations'
+
+/** Friday 5 January 2024 is followed by a weekend, and then by holidays on Monday and Tuesday in some tests */
+const HOLIDAYS = [new Date('2024-01-08'), new Date('2024-01-09')]
+
+describe('WorkingCalendar', () => {
+  const createCalendar = (holidays: Date[] = []) => new WorkingCalendar({ workingDays: [1, 2, 3, 4, 5], holidays })
+  const range = (startDate: string, endDate: string) => ({ startDate: new Date(startDate), endDate: new Date(endDate) })
+
+  test.each([
+    ['over a weekend', '2024-01-05', 3, '2024-01-10', []],
+    ['until a weekend', '2024-01-04', 2, '2024-01-06', []],
+    ['over a weekend with holidays', '2024-01-05', 2, '2024-01-11', HOLIDAYS],
+    ['with a time', '2024-01-04T09:00Z', 1.25, '2024-01-05T15:00Z', []],
+    ['with a time over a weekend', '2024-01-05T09:00Z', 1.25, '2024-01-08T15:00Z', []],
+    ['on days off', '2024-01-06', 2, '2024-01-08', []],
+    ['from a day off', '2024-01-06', 3, '2024-01-11', []],
+    ['of a milestone', '2024-01-05', 0, '2024-01-05', []],
+  ])('should count the duration %s', (_name, start, duration, end, holidays) => {
+    const calendar = createCalendar(holidays)
+    assert.deepEqual(calendar.getEndDate(new Date(start), duration), new Date(end))
+    assert.equal(calendar.getDuration(range(start, end)), duration)
+  })
+
+  test('should keep the working days of a moved range', () => {
+    const calendar = createCalendar(HOLIDAYS)
+    assert.deepEqual(
+      calendar.moveTo(range('2024-01-02', '2024-01-05'), new Date('2024-01-05')),
+      range('2024-01-05', '2024-01-12')
+    )
+    assert.deepEqual(
+      calendar.moveTo(range('2024-01-05', '2024-01-12'), new Date('2024-01-02')),
+      range('2024-01-02', '2024-01-05')
+    )
+  })
+
+  test('should skip days off', () => {
+    const calendar = createCalendar(HOLIDAYS)
+    assert.deepEqual(calendar.skipDaysOff(new Date('2024-01-06T13:00Z')), new Date('2024-01-10'))
+    assert.deepEqual(calendar.skipDaysOff(new Date('2024-01-09T13:00Z'), 'previous'), new Date('2024-01-05'))
+    for (const to of ['next', 'previous'] as const) {
+      assert.deepEqual(calendar.skipDaysOff(new Date('2024-01-05T13:00Z'), to), new Date('2024-01-05T13:00Z'))
+    }
+  })
+})

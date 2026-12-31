@@ -6,6 +6,15 @@ export const CATEGORIES: readonly ITaskCategory[] = [
   { id: 'done', title: 'Done', color: '#22c55e' },
 ]
 
+/** Public holidays in the US */
+export const HOLIDAYS: readonly Date[] = [
+  new Date('2024-01-15'),
+  new Date('2024-02-19'),
+  new Date('2024-05-27'),
+  new Date('2024-06-19'),
+  new Date('2024-07-04'),
+]
+
 const PROJECT_NAMES = ['Project Alpha', 'Project Beta']
 
 const PHASE_NAMES = ['Planning', 'Design', 'Development', 'Testing', 'Deployment']

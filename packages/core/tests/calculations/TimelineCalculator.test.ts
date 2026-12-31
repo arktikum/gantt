@@ -298,6 +298,12 @@ describe('TimelineCalculator', () => {
     })
   })
 
+  test('should treat only weekdays that are not working as a weekend', () => {
+    const timeline = new TimelineCalculator({ workingDays: [0, 1, 2, 3, 4] })
+    assert.equal(timeline.isWeekend(new Date('2024-01-05')), true)
+    assert.equal(timeline.isWeekend(new Date('2024-01-07')), false)
+  })
+
   describe('isWeekendColumn() and isHolidayColumn()', () => {
     const SUNDAY = new Date('2024-09-01')
 

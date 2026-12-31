@@ -28,7 +28,7 @@
 }
 
 /*
- * Non-periodic column tints (weekends / today). These can't be expressed in a
+ * Non-periodic column tints (weekends / holidays / today). These can't be expressed in a
  * repeating gradient, so they stay as a small overlay under the gridlines.
  */
 .shade {
@@ -43,4 +43,8 @@
 
 .shade.today {
   background: var(--gantt-today-bg);
+}
+
+.shade.holiday {
+  background: var(--gantt-holiday-bg);
 }

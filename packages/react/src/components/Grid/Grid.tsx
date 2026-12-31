@@ -10,6 +10,7 @@ import styles from './Grid.module.css'
 interface TintedColumn {
   index: number
   isWeekend: boolean
+  isHoliday: boolean
   isToday: boolean
 }
 
@@ -57,8 +58,13 @@ export function Grid({ className }: GridProps) {
 
     for (let index = firstColumn; index < Math.min(lastColumn, columnCount); index++) {
       const date = timeline.getColumnDate(index)
-      const column = { index, isWeekend: timeline.isWeekendColumn(date), isToday: isToday(date) }
-      if (column.isWeekend || column.isToday) result.push(column)
+      const column = {
+        index,
+        isWeekend: timeline.isWeekendColumn(date),
+        isHoliday: timeline.isHolidayColumn(date),
+        isToday: isToday(date),
+      }
+      if (column.isWeekend || column.isHoliday || column.isToday) result.push(column)
     }
     return result
   }, [timeline, config, viewport.width, firstColumn, lastColumn])
@@ -74,12 +80,13 @@ export function Grid({ className }: GridProps) {
 
   return (
     <div className={`${styles.grid} ${className ?? ''}`}>
-      {/* Weekend/today tints are calendar-based and can't be expressed in a
+      {/* Weekend/holiday/today tints are calendar-based and can't be expressed in a
           repeating gradient, so render them as a thin overlay. */}
-      {tintedColumns.map(({ index, isWeekend, isToday }) => {
+      {tintedColumns.map(({ index, isWeekend, isHoliday, isToday }) => {
         const classNames = [styles.shade]
         if (isWeekend) classNames.push(styles.weekend)
         if (isToday) classNames.push(styles.today)
+        if (isHoliday) classNames.push(styles.holiday)
 
         return (
           <div

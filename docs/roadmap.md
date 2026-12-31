@@ -8,17 +8,16 @@ Construction is the priority, but the features are useful for other teams too.
 
 | #  | Feature                                                             | Why for construction                                                  | Why for everyone else              |
 | -- | ------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------- |
-| 1  | **Working days and holidays** in durations and lags                 | Site calendars, weather days                                          | Weekends and public holidays       |
-| 2  | **Auto-scheduling** of dependent tasks, with a manual mode          | A late delivery moves all later work                                  | Same                               |
-| 3  | **Task table**                                                      | Plans with hundreds of rows by phase and floor                        | Building a plan without the mouse  |
-| 4  | **Custom fields**, with grouping and filtering                      | Trade (68%) and location (84%)                                        | Status, department, client, sprint |
-| 5  | **Baseline** and comparing two versions                             | Proving delays to the owner (89% use baselines, 68% compare versions) | Plan versus reality                |
-| 6  | **Print, PDF and Excel export**                                     | The schedule is often part of the contract                            | Status reports                     |
-| 7  | **Progress tracking**: status date, actual dates, late tasks        | Monthly or weekly updates                                             | Weekly status                      |
-| 8  | **Deadlines, constraints** and a critical path of the whole project | Contract dates, slack                                                 | Launch dates                       |
-| 9  | **People and crews on tasks**                                       | Crews and subcontractors (74%)                                        | Who does what                      |
-| 10 | **Several calendars**                                               | Different crews and shifts (63%)                                      | Part-time staff, other countries   |
-| 11 | **Costs**                                                           | Budget by task (79%)                                                  | Agencies, some IT                  |
+| 1  | **Auto-scheduling** of dependent tasks, with a manual mode          | A late delivery moves all later work                                  | Same                               |
+| 2  | **Task table**                                                      | Plans with hundreds of rows by phase and floor                        | Building a plan without the mouse  |
+| 3  | **Custom fields**, with grouping and filtering                      | Trade (68%) and location (84%)                                        | Status, department, client, sprint |
+| 4  | **Baseline** and comparing two versions                             | Proving delays to the owner (89% use baselines, 68% compare versions) | Plan versus reality                |
+| 5  | **Print, PDF and Excel export**                                     | The schedule is often part of the contract                            | Status reports                     |
+| 6  | **Progress tracking**: status date, actual dates, late tasks        | Monthly or weekly updates                                             | Weekly status                      |
+| 7  | **Deadlines, constraints** and a critical path of the whole project | Contract dates, slack                                                 | Launch dates                       |
+| 8  | **People and crews on tasks**                                       | Crews and subcontractors (74%)                                        | Who does what                      |
+| 9  | **Several calendars**                                               | Different crews and shifts (63%)                                      | Part-time staff, other countries   |
+| 10 | **Costs**                                                           | Budget by task (79%)                                                  | Agencies, some IT                  |
 
 ## All missing features
 
@@ -29,8 +28,7 @@ Grouped by priority for users of Microsoft Project in general, so it differs fro
 | Missing feature                 | What it does in Microsoft Project                                    | In Arktikum Gantt now                                                                                  | Survey             |
 | ------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------ |
 | **Auto-scheduling**             | Moving a task moves everything that depends on it                    | Successors stay. `isDelayed` is calculated, but never shown                                            | –                  |
-| **Working days in durations**   | "3 days" from Friday ends on Tuesday, skipping weekends and holidays | Durations and lags use calendar days. `workingDays` and `holidays` are only used for the critical path | –                  |
-| **Task table with columns**     | Edit duration, dates, predecessors, % and resources like in Excel    | The name, start, end and % can be edited, but there are no other columns                               | –                  |
+| **Task table with columns**     | Edit duration, dates, predecessors, % and resources like in Excel    | The name, start, end, duration and % can be edited. Predecessors and people have no columns            | –                  |
 | **Baseline**                    | Saves the original plan and shows the delay against it               | None                                                                                                   | 89%                |
 | **People on tasks**             | Shows who does what, on the bars and in a column                     | None                                                                                                   | 74%                |
 | **Print, PDF and Excel export** | Shares the plan with people who don't have the tool                  | None                                                                                                   | 63% (spreadsheets) |
@@ -46,7 +44,7 @@ Grouped by priority for users of Microsoft Project in general, so it differs fro
 | **Editing links**              | Change the type or lag of a link                                   | It has to be deleted and created again                                                                        | –                 |
 | **Notes and custom fields**    | Descriptions, status, department                                   | Name and one category                                                                                         | 68% (trade codes) |
 | **Costs**                      | Budget by task and resource                                        | None                                                                                                          | 79%               |
-| **Several calendars**          | Different working days per person or team                          | One, for display only                                                                                         | 63%               |
+| **Several calendars**          | Different working days per person or team                          | One for the whole plan                                                                                        | 63%               |
 | **Templates**                  | Start from a typical plan. Belongs in the app, not the library     | None                                                                                                          | 79%               |
 
 ### Low: specialists, or rarely used

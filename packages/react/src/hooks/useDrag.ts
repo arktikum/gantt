@@ -55,7 +55,7 @@ export function useDrag(onDragEnd?: (taskId: TaskId, startDate: Date, endDate: D
       }
 
       const current = taskStore.getTaskDates(taskId)
-      const dragged = getDraggedDates(controller.getTimeline(), dragRef.current, deltaX)
+      const dragged = getDraggedDates(controller.getTimeline(), controller.getCalendar(), dragRef.current, deltaX)
       if (current && !sameDates(current, dragged)) {
         controller.updateTask(taskId, dragged)
       }

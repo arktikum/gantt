@@ -1,6 +1,6 @@
 import type { ITimelineConfig, TimeScaleUnit } from '@arktikum/gantt-core'
 
-import { TimelineCalculator } from '@arktikum/gantt-core'
+import { TimelineCalculator, WorkingCalendar } from '@arktikum/gantt-core'
 import assert from 'node:assert/strict'
 import { describe, test } from 'vitest'
 
@@ -13,12 +13,15 @@ interface DragOptions {
   end?: string
   unit?: TimeScaleUnit
   snapTo?: ITimelineConfig['snapTo'] | null
+  workingDays?: number[]
 }
+
+const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6]
 
 function drag(
   type: DragType,
   deltaX: number,
-  { start = '2024-01-10', end = '2024-01-13', unit = 'day', snapTo = 'day' }: DragOptions = {}
+  { start = '2024-01-10', end = '2024-01-13', unit = 'day', snapTo = 'day', workingDays = EVERY_DAY }: DragOptions = {}
 ) {
   const timeline = new TimelineCalculator({
     startDate: new Date('2024-01-01'),
@@ -27,6 +30,7 @@ function drag(
     pixelsPerUnit: 40,
     snapTo: snapTo ?? undefined,
   })
+  const calendar = new WorkingCalendar({ workingDays, holidays: [] })
   const state = {
     taskId: 't1',
     type,
@@ -35,7 +39,7 @@ function drag(
     initialEndDate: new Date(end),
     active: true,
   }
-  const { startDate, endDate } = getDraggedDates(timeline, state, deltaX)
+  const { startDate, endDate } = getDraggedDates(timeline, calendar, state, deltaX)
   return [startDate.toISOString(), endDate.toISOString()]
 }
 
@@ -55,6 +59,19 @@ describe('getDraggedDates()', () => {
     assert.deepEqual(drag('move', 19), dates('2024-01-10', '2024-01-13'))
     assert.deepEqual(drag('move', 21), dates('2024-01-11', '2024-01-14'))
     assert.deepEqual(drag('move', -21), dates('2024-01-09', '2024-01-12'))
+  })
+
+  test('should keep the working days of a moved task and not start it on a day off', () => {
+    const options = { workingDays: [1, 2, 3, 4, 5] }
+    assert.deepEqual(drag('move', 80, options), dates('2024-01-12', '2024-01-17'))
+    assert.deepEqual(drag('move', 120, options), dates('2024-01-15', '2024-01-18'))
+    assert.deepEqual(drag('move', -120, options), dates('2024-01-05', '2024-01-10'))
+    assert.deepEqual(drag('resize-end', 40, options), dates('2024-01-10', '2024-01-14'))
+  })
+
+  test('should not cut the days off at the end when the start snaps back', () => {
+    const options = { workingDays: [1, 2, 3, 4, 5], start: '2024-01-11', end: '2024-01-15' }
+    assert.deepEqual(drag('move', 6, options), dates('2024-01-11', '2024-01-15'))
   })
 
   test('should snap a moved task to the nearest hour', () => {

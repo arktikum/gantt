@@ -1,4 +1,4 @@
-import type { TimelineCalculator } from '@arktikum/gantt-core'
+import type { TimelineCalculator, WorkingCalendar } from '@arktikum/gantt-core'
 
 import type { DragState } from './useDrag.ts'
 
@@ -7,7 +7,12 @@ export interface DraggedDates {
   endDate: Date
 }
 
-export function getDraggedDates(timeline: TimelineCalculator, drag: DragState, deltaX: number): DraggedDates {
+export function getDraggedDates(
+  timeline: TimelineCalculator,
+  calendar: WorkingCalendar,
+  drag: DragState,
+  deltaX: number
+): DraggedDates {
   const { type, initialStartDate, initialEndDate } = drag
   if (deltaX === 0) {
     return { startDate: initialStartDate, endDate: initialEndDate }
@@ -19,8 +24,10 @@ export function getDraggedDates(timeline: TimelineCalculator, drag: DragState, d
   switch (type) {
     case 'move': {
       const startDate = timeline.snapDate(timeline.pixelToDate(startPx + deltaX))
-      const duration = initialEndDate.getTime() - initialStartDate.getTime()
-      return { startDate, endDate: new Date(startDate.getTime() + duration) }
+      const initialDates = { startDate: initialStartDate, endDate: initialEndDate }
+      if (startDate.getTime() === initialStartDate.getTime()) return initialDates
+
+      return calendar.moveTo(initialDates, calendar.skipDaysOff(startDate, deltaX > 0 ? 'next' : 'previous'))
     }
     // When the nearest snap point would leave the task empty, a resize takes the one on the other side of the pointer
     case 'resize-start': {

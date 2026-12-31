@@ -28,7 +28,7 @@ import { useHistoryHotkeys } from '@/hooks/useHistoryHotkeys.ts'
 import type { GanttData } from './data/mockData.ts'
 
 import styles from './App.module.css'
-import { CATEGORIES, generateMockData } from './data/mockData.ts'
+import { CATEGORIES, generateMockData, HOLIDAYS } from './data/mockData.ts'
 import { toGanttData } from './data/msProject.ts'
 
 import '@arktikum/components-react/styles.css'
@@ -74,6 +74,7 @@ export function App() {
         ...getTimelineRange(tasks),
         unit: 'day',
         pixelsPerUnit: 30,
+        holidays: importedProject ? [] : HOLIDAYS,
       },
       virtualization: {
         rowHeight: 36,
@@ -90,7 +91,7 @@ export function App() {
     gantt.addDependencies(dependencies)
 
     return { gantt, taskStore }
-  }, [tasks, dependencies])
+  }, [tasks, dependencies, importedProject])
 
   const { undo, redo, reset: resetHistory } = useHistory(gantt)
   useHistoryHotkeys({ undo, redo })

@@ -59,10 +59,10 @@ Slotted components: `Gantt.Toolbar`, `Gantt.Container`, `Gantt.TaskList`, `Gantt
 
 ### Task list columns
 
-The task list shows only the names by default. Pass `columns` to add `'start'`, `'end'` and `'progress'` in any order:
+The task list shows only the names by default. Pass `columns` to add `'start'`, `'end'`, `'duration'` and `'progress'` in any order:
 
 ```tsx
-<Gantt.TaskList columns={['start', 'end', 'progress']} />
+<Gantt.TaskList columns={['start', 'end', 'duration', 'progress']} />
 ```
 
 Pass `onColumnsChange` too, and the header gets a menu where the user shows and hides the columns:
@@ -73,7 +73,7 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 <Gantt.TaskList columns={columns} onColumnsChange={setColumns} />
 ```
 
-`'end'` is the last day of a task: a task until January 6 at 00:00 UTC ends on January 5. Progress is shown only for normal tasks.
+`'end'` is the last day of a task: a task until January 6 at 00:00 UTC ends on January 5. `'duration'` is in working days, which `timeline.workingDays` and `timeline.holidays` define. Progress is shown only for normal tasks.
 
 ### Editing
 
@@ -92,12 +92,12 @@ It also turns on the shortcuts, which work while the focus is inside the Gantt:
 The name and the columns are also edited in the list itself, by a double click or with the keyboard:
 
 - the arrows move between the tasks and the columns
-- `Enter` or `F2` edits the value, and `Enter` saves it. After a date or the progress, the next task becomes active
+- `Enter` or `F2` edits the value, and `Enter` saves it. After a value in a column, the next task becomes active
 - `Enter` in the last row also adds a new task below, and `Escape` removes it again while it has no name
 - `Tab` and `Shift+Tab` save the value and edit the next or the previous one in the row
 - `Escape` cancels
 
-A new start moves the task, and a new end changes its duration. The dates and the progress of a summary can't be edited, because they come from its subtasks. A milestone has only a start.
+A new start moves the task and keeps its working days. A new end changes its duration, and a new duration changes its end. The dates, the duration and the progress of a summary can't be edited, because they come from its subtasks. A milestone has only a start.
 
 ### Custom chart layers
 

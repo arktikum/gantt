@@ -38,10 +38,8 @@ export function useTaskCreation(): UseTaskCreationResult {
   const createTaskAtPosition = useCallback(
     (chartX: number, chartY: number): TaskId => {
       const timeline = controller.getTimeline()
-      const config = controller.getTimelineConfig()
-
       const startDate = timeline.pixelToDate(chartX)
-      const endDate = timeline.pixelToDate(chartX + config.pixelsPerUnit)
+      const endDate = timeline.pixelToDate(chartX + controller.getTimelineConfig().pixelsPerUnit)
 
       const rowIndex = Math.floor(chartY / controller.getRowHeight())
       const taskAtRow = controller.getTaskAtRow(rowIndex)
@@ -87,10 +85,8 @@ export function useTaskCreation(): UseTaskCreationResult {
   )
 
   const createTaskAtToday = useCallback((): TaskId => {
-    const timeline = controller.getTimeline()
     const startDate = getStartDate()
-    const startPx = timeline.dateToPixel(startDate)
-    const endDate = timeline.pixelToDate(startPx + controller.getTimelineConfig().pixelsPerUnit)
+    const endDate = controller.getCalendar().getEndDate(startDate, 1)
 
     return addAfterSelected({ name: generateName(), startDate, endDate })
   }, [controller, generateName, getStartDate, addAfterSelected])

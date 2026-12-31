@@ -1,4 +1,4 @@
-export type TaskListColumn = 'start' | 'end' | 'progress'
+export type TaskListColumn = 'start' | 'end' | 'duration' | 'progress'
 
 interface ColumnConfig {
   name: string
@@ -10,6 +10,7 @@ interface ColumnConfig {
 export const COLUMNS: Record<TaskListColumn, ColumnConfig> = {
   start: { name: 'Start', title: 'Start', width: 72 },
   end: { name: 'End', title: 'End', width: 72 },
+  duration: { name: 'Duration', title: 'Duration', width: 80 },
   progress: { name: 'Progress', title: '%', width: 48 },
 }
 

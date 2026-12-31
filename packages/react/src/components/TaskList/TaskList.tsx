@@ -1,5 +1,5 @@
 import type { ListDropPosition } from '@arktikum/components-react'
-import type { ITaskCategory, ITaskComputed, ITaskUpdate, TaskId } from '@arktikum/gantt-core'
+import type { ITaskCategory, ITaskComputed, TaskId } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
 import { CollapseIcon, IconButton, List, ListHeader, ListHeaderColumn, Sidebar } from '@arktikum/components-react'
@@ -18,6 +18,7 @@ import type { TaskListRowProps } from './TaskListRow.tsx'
 import { AddTaskMenu } from './AddTaskMenu.tsx'
 import { COLUMNS, getColumnsWidth } from './columns.ts'
 import { ColumnsMenu } from './ColumnsMenu.tsx'
+import { getColumnUpdate } from './columnValues.ts'
 import { getDroppedTaskPosition, getDropPosition } from './dropPosition.ts'
 import styles from './TaskList.module.css'
 import { TaskListRow } from './TaskListRow.tsx'
@@ -206,11 +207,14 @@ export function TaskList({
   )
 
   const handleColumnChange = useCallback(
-    (taskId: TaskId, updates: ITaskUpdate) => {
-      controller.updateTask(taskId, updates)
+    (taskId: TaskId, column: TaskListColumn, value: string) => {
+      const dates = taskStore.getTaskDates(taskId)
+      if (!dates) return
+
+      controller.updateTask(taskId, getColumnUpdate(column, value, dates, controller.getCalendar()))
       controller.extendTimelineToTask(taskId)
     },
-    [controller]
+    [controller, taskStore]
   )
 
   const focusList = useCallback(() => content?.focus({ preventScroll: true }), [content])
@@ -273,6 +277,7 @@ export function TaskList({
     const rowProps: TaskListRowProps = {
       task: row.task,
       dates: row.dates,
+      duration: controller.getCalendar().getDuration(row.dates),
       columns,
       category: categories?.find((it) => it.id === row.task.categoryId),
       level: row.level,

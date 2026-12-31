@@ -40,6 +40,38 @@ export class WorkingCalendar {
     return { startDate: start, endDate: new Date(lastMoment.getTime() + 1) }
   }
 
+  /** In working days. A range that is only on days off has its calendar length. */
+  getDuration({ startDate, endDate }: ITimeRange): number {
+    return (this.getWorkingLength(startDate, endDate) || endDate.getTime() - startDate.getTime()) / MS_PER_DAY
+  }
+
+  getEndDate(startDate: Date, duration: number): Date {
+    const length = duration * MS_PER_DAY
+    const calendarEnd = new Date(startDate.getTime() + length)
+    if (this.getWorkingLength(startDate, calendarEnd) === 0) return calendarEnd
+
+    const start = this.dateToWorkingTime(startDate)
+    return this.fromWorkingTime({ startDate: start, endDate: new Date(start.getTime() + length) }).endDate
+  }
+
+  /** Keeps the duration */
+  moveTo(range: ITimeRange, startDate: Date): ITimeRange {
+    return { startDate, endDate: this.getEndDate(startDate, this.getDuration(range)) }
+  }
+
+  /** The start of the next or the previous working day for a day off, otherwise the date itself */
+  skipDaysOff(date: Date, to: 'next' | 'previous' = 'next'): Date {
+    const workingTime = this.dateToWorkingTime(date)
+    const nextDate = this.workingTimeToDate(workingTime)
+    if (to === 'next' || nextDate.getTime() === date.getTime()) return nextDate
+
+    return this.workingTimeToDate(new Date(workingTime.getTime() - MS_PER_DAY))
+  }
+
+  private getWorkingLength(startDate: Date, endDate: Date): number {
+    return this.dateToWorkingTime(endDate).getTime() - this.dateToWorkingTime(startDate).getTime()
+  }
+
   private dateToWorkingTime(date: Date): Date {
     const day = Math.floor(date.getTime() / MS_PER_DAY)
     const isWorkingDay = this.isWorkingWeekday(day) && !this.holidays.includes(day)

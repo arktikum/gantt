@@ -63,9 +63,22 @@ unsubscribe()
 
 Dates are read in UTC, so `'2024-01-01'` is the same day in every time zone. JavaScript treats `'2024-01-01T09:00'` and `new Date(2024, 0, 1)` as local time, so use `'2024-01-01T09:00Z'` and `new Date(Date.UTC(2024, 0, 1))` instead.
 
-Set `timeline.snapTo` to `'hour'` or `'day'` to make dragged tasks snap to whole UTC hours or days in every time scale. Moving a task keeps its length. In a custom renderer, pass dragged dates through `gantt.getTimeline().snapDate(date)`.
+Set `timeline.snapTo` to `'hour'` or `'day'` to make dragged tasks snap to whole UTC hours or days in every time scale. In a custom renderer, pass dragged dates through `gantt.getTimeline().snapDate(date)`.
 
-The critical path is calculated in working time: `timeline.workingDays` (Monday to Friday by default) and `timeline.holidays` are skipped, so a weekend between two tasks isn't slack.
+## Working days
+
+`timeline.workingDays` (Monday to Friday by default) and `timeline.holidays` define the working days. The critical path skips the days off, so a weekend between two tasks isn't slack. `gantt.getCalendar()` counts durations in working days:
+
+```ts
+const calendar = gantt.getCalendar()
+
+const friday = new Date('2024-01-05')
+const endDate = calendar.getEndDate(friday, 3) // 2024-01-10, because the last day is Tuesday
+calendar.getDuration({ startDate: friday, endDate }) // 3
+calendar.moveTo({ startDate: friday, endDate }, new Date('2024-01-08')) // still 3 working days
+```
+
+Tasks store only their dates, so changing the working days changes durations, but doesn't move tasks. `duration` in `addTask()` and `updateTask()` is still in calendar days.
 
 ## Headless means full control
 
