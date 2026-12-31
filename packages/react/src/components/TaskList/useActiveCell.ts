@@ -88,7 +88,6 @@ export function useActiveCell(columns: readonly TaskListColumn[] = []): UseActiv
       case 'Delete':
         // Removes the task when its name is active, which is surprising for the other cells
         if (activeColumn === null) return
-        e.stopPropagation()
         break
       default:
         return

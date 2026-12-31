@@ -3,19 +3,17 @@ import type { ITaskCategory, ITaskComputed, ITaskUpdate, TaskId } from '@arktiku
 import type { ReactNode } from 'react'
 
 import { CollapseIcon, IconButton, List, ListHeader, ListHeaderColumn, Sidebar } from '@arktikum/components-react'
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 
 import { TaskEditor } from '@/components/TaskEditor/index.ts'
-import { useTaskListCollapseContext } from '@/context/index.ts'
-import { useContentOffset, useGantt, useLayout, useOutline, useSelection, useTaskEditing } from '@/hooks/index.ts'
-import { useTaskStore } from '@/hooks/useGantt.ts'
+import { useGanttContext, useTaskListCollapseContext } from '@/context/index.ts'
+import { useContentOffset, useLayout, useSelection, useTaskEditing } from '@/hooks/index.ts'
 import { usePinnedAxes } from '@/hooks/usePinnedAxes.ts'
 import { useScrollSync } from '@/hooks/useScrollSync.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
 import type { TaskListColumn } from './columns.ts'
 import type { TaskListRowProps } from './TaskListRow.tsx'
-import type { TaskActions } from './TaskMenuItems.tsx'
 
 import { AddTaskMenu } from './AddTaskMenu.tsx'
 import { COLUMNS, getColumnsWidth } from './columns.ts'
@@ -42,8 +40,6 @@ export interface TaskListProps {
   columns?: readonly TaskListColumn[]
   /** Adds a menu to the header where the user shows and hides `columns`. */
   onColumnsChange?: (columns: TaskListColumn[]) => void
-  /** Adds a menu that creates a task, a milestone or a summary, and a menu in the rows that edits, indents, outdents or removes a task */
-  editable?: boolean
   onTaskClick?: (taskId: TaskId) => void
   onNavigate?: (taskId: TaskId, e: React.MouseEvent) => void
   renderRow?: (props: TaskListRowProps) => ReactNode
@@ -61,7 +57,6 @@ export function TaskList({
   categories,
   columns,
   onColumnsChange,
-  editable = false,
   onTaskClick,
   onNavigate,
   renderRow,
@@ -73,8 +68,7 @@ export function TaskList({
   collapseIcon,
   emptyPlaceholder,
 }: TaskListProps) {
-  const controller = useGantt()
-  const taskStore = useTaskStore()
+  const { controller, taskStore, editable } = useGanttContext()
   const layout = useLayout()
   const visibleTasks = useVisibleTasks()
   const { offsetY } = useContentOffset()
@@ -82,7 +76,6 @@ export function TaskList({
   const [content, setContent] = useState<HTMLDivElement | null>(null)
   const { selectTask, selectRange, selectedTaskIds } = useSelection()
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
-  const { indent, outdent } = useOutline({ hotkeys: editable })
   const {
     activeTaskId,
     activeColumn,
@@ -219,10 +212,10 @@ export function TaskList({
     wasEditingRef.current = editingTaskId !== null
   }, [editable, editingTaskId, content])
 
-  const actions = useMemo<TaskActions>(
-    () => ({ edit: setEditorTaskId, indent, outdent, remove: (taskId) => controller.removeTask(taskId) }),
-    [controller, indent, outdent]
-  )
+  const handleEditorClose = () => {
+    setEditorTaskId(null)
+    content?.focus({ preventScroll: true })
+  }
 
   const handleWidthChange = (width: number) => {
     setCurrentWidth(width)
@@ -282,8 +275,7 @@ export function TaskList({
       onToggleCollapse: handleToggleCollapse,
       onCommitEdit: handleCommitEdit,
       onCancelEdit: handleCancelEdit,
-      actions: editable ? actions : undefined,
-      canIndent: taskStore.getPosition(row.id)?.afterId != null,
+      onEdit: editable ? setEditorTaskId : undefined,
       activeColumn: isActive ? activeColumn : null,
       isEditingColumn: isActive && isEditingColumn,
       onColumnChange: handleColumnChange,
@@ -343,7 +335,7 @@ export function TaskList({
           key={editorTask.id}
           task={editorTask}
           categories={categories}
-          onClose={() => setEditorTaskId(null)}
+          onClose={handleEditorClose}
         />
       )}
     </Sidebar>

@@ -51,7 +51,6 @@ export const MilestoneMarker = memo(function MilestoneMarker({
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return
-    e.preventDefault()
     onDragStart(task.id, 'move', e.clientX)
   }
 

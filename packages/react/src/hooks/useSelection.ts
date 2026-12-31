@@ -1,8 +1,7 @@
 import type { TaskId } from '@arktikum/gantt-core'
 
-import { useCallback, useEffect, useReducer, useRef } from 'react'
+import { useCallback, useEffect, useReducer } from 'react'
 
-import { isTextField } from './isTextField.ts'
 import { useGantt } from './useGantt.ts'
 
 export interface UseSelectionResult {
@@ -15,34 +14,13 @@ export interface UseSelectionResult {
 
 /**
  * Subscribe to selection changes and get selection state with actions.
- * Handles Backspace/Delete to remove selected tasks.
  */
 export function useSelection(): UseSelectionResult {
   const controller = useGantt()
   const [, forceUpdate] = useReducer((x: number) => x + 1, 0)
-  const selectedRef = useRef<ReadonlySet<TaskId>>(new Set())
 
   useEffect(() => {
-    return controller.on('selection:changed', () => {
-      selectedRef.current = controller.getSelectedTaskIds()
-      forceUpdate()
-    })
-  }, [controller])
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (selectedRef.current.size === 0) return
-      if (e.key !== 'Backspace' && e.key !== 'Delete') return
-
-      if (isTextField(e.target)) return
-
-      e.preventDefault()
-      const ids = selectedRef.current
-      controller.removeTasks([...ids])
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
+    return controller.on('selection:changed', forceUpdate)
   }, [controller])
 
   const selectTask = useCallback(

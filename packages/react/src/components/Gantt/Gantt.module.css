@@ -8,4 +8,5 @@
   color: var(--gantt-text);
   background: var(--gantt-bg);
   overflow: hidden;
+  outline: none;
 }

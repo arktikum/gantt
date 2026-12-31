@@ -10,7 +10,6 @@ import { MilestoneIcon } from '@/components/icons/MilestoneIcon.tsx'
 
 import type { TaskListColumn } from './columns.ts'
 import type { ColumnEditingProps } from './TaskListRowColumn.tsx'
-import type { TaskActions } from './TaskMenuItems.tsx'
 
 import styles from './TaskListRow.module.css'
 import { TaskListRowColumn } from './TaskListRowColumn.tsx'
@@ -34,9 +33,8 @@ export interface TaskListRowProps extends ColumnEditingProps {
   onToggleCollapse: (taskId: TaskId, e: React.MouseEvent) => void
   onCommitEdit: (taskId: TaskId, name: string) => void
   onCancelEdit: (taskId: TaskId) => void
-  /** Adds a menu to the row */
-  actions?: TaskActions
-  canIndent?: boolean
+  /** Opens the task editor. Adds a menu to the row. */
+  onEdit?: (taskId: TaskId) => void
   draggable?: boolean
   onDragStart?: (taskId: TaskId, e: React.DragEvent<HTMLDivElement>) => void
   onDragOver?: (taskId: TaskId, e: React.DragEvent<HTMLDivElement>) => void
@@ -61,8 +59,7 @@ export const TaskListRow = memo(function TaskListRow({
   onToggleCollapse,
   onCommitEdit,
   onCancelEdit,
-  actions,
-  canIndent = false,
+  onEdit,
   activeColumn,
   isEditingColumn,
   onColumnChange,
@@ -94,12 +91,10 @@ export const TaskListRow = memo(function TaskListRow({
         </>
       }
       menuItems={
-        actions && (
+        onEdit && (
           <TaskMenuItems
             taskId={task.id}
-            actions={actions}
-            canIndent={canIndent}
-            canOutdent={level > 0}
+            onEdit={onEdit}
           />
         )
       }

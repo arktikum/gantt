@@ -193,6 +193,7 @@ export function App() {
         <Gantt
           controller={gantt}
           taskStore={taskStore}
+          editable
           taskListCollapsible={false}
         >
           <Gantt.Container gap={8}>
@@ -201,7 +202,6 @@ export function App() {
                 categories={CATEGORIES}
                 columns={columns}
                 onColumnsChange={setColumns}
-                editable
                 variant="island"
                 width={sidebarWidth}
                 onWidthChange={setSidebarWidth}

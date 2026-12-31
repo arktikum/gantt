@@ -2,32 +2,37 @@ import type { TaskId } from '@arktikum/gantt-core'
 
 import { EditIcon, MenuItem, MenuSection, TrashIcon } from '@arktikum/components-react'
 
+import type { Command } from '@/types/command.ts'
+
+import { indentCommand, outdentCommand } from '@/commands/commands.ts'
+import { getShortcutLabel } from '@/commands/shortcuts.ts'
 import { IndentIcon } from '@/components/icons/IndentIcon.tsx'
 import { OutdentIcon } from '@/components/icons/OutdentIcon.tsx'
-
-export interface TaskActions {
-  edit: (taskId: TaskId) => void
-  indent: (taskId: TaskId) => void
-  outdent: (taskId: TaskId) => void
-  remove: (taskId: TaskId) => void
-}
+import { useGanttContext } from '@/context/index.ts'
 
 interface TaskMenuItemsProps {
   taskId: TaskId
-  actions: TaskActions
-  canIndent: boolean
-  canOutdent: boolean
+  onEdit: (taskId: TaskId) => void
 }
 
-export function TaskMenuItems({ taskId, actions, canIndent, canOutdent }: TaskMenuItemsProps) {
-  const modifiers = navigator.platform.startsWith('Mac') ? '⌥⇧' : 'Alt+Shift+'
+export function TaskMenuItems({ taskId, onEdit }: TaskMenuItemsProps) {
+  const { controller, taskStore } = useGanttContext()
+  const selectedIds = controller.getSelectedTaskIds()
+  const context = { controller, taskStore, taskIds: selectedIds.has(taskId) ? [...selectedIds] : [taskId] }
+
+  const getCommandProps = ({ name, shortcuts, isEnabled, run }: Command) => ({
+    children: name,
+    shortcut: shortcuts[0] && getShortcutLabel(shortcuts[0]),
+    disabled: !isEnabled(context),
+    onClick: () => run(context),
+  })
 
   return (
     <>
       <MenuSection>
         <MenuItem
           icon={<EditIcon />}
-          onClick={() => actions.edit(taskId)}
+          onClick={() => onEdit(taskId)}
         >
           Edit
         </MenuItem>
@@ -35,25 +40,17 @@ export function TaskMenuItems({ taskId, actions, canIndent, canOutdent }: TaskMe
       <MenuSection>
         <MenuItem
           icon={<IndentIcon />}
-          shortcut={`${modifiers}→`}
-          disabled={!canIndent}
-          onClick={() => actions.indent(taskId)}
-        >
-          Indent
-        </MenuItem>
+          {...getCommandProps(indentCommand)}
+        />
         <MenuItem
           icon={<OutdentIcon />}
-          shortcut={`${modifiers}←`}
-          disabled={!canOutdent}
-          onClick={() => actions.outdent(taskId)}
-        >
-          Outdent
-        </MenuItem>
+          {...getCommandProps(outdentCommand)}
+        />
       </MenuSection>
       <MenuSection>
         <MenuItem
           icon={<TrashIcon />}
-          onClick={() => actions.remove(taskId)}
+          onClick={() => controller.removeTask(taskId)}
         >
           Remove
         </MenuItem>

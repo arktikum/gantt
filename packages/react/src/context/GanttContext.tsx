@@ -9,6 +9,7 @@ import type { GanttComponents } from '@/types/components.ts'
 export interface GanttContextValue {
   controller: GanttController
   taskStore: TaskStore
+  editable: boolean
   containerRef: RefObject<HTMLDivElement>
   components?: GanttComponents
 }
@@ -18,16 +19,17 @@ const GanttContext = createContext<GanttContextValue | null>(null)
 export interface GanttProviderProps {
   controller: GanttController
   taskStore: TaskStore
+  editable?: boolean
   components?: GanttComponents
   children: ReactNode
 }
 
-export function GanttProvider({ controller, taskStore, components, children }: GanttProviderProps) {
+export function GanttProvider({ controller, taskStore, editable = false, components, children }: GanttProviderProps) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   const value = useMemo(
-    () => ({ controller, taskStore, containerRef, components }),
-    [controller, taskStore, components]
+    () => ({ controller, taskStore, editable, containerRef, components }),
+    [controller, taskStore, editable, components]
   )
 
   return <GanttContext.Provider value={value}>{children}</GanttContext.Provider>

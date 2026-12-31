@@ -21,7 +21,7 @@ import { TimelineHeader } from '@/components/TimelineHeader/index.ts'
 import { Toolbar } from '@/components/Toolbar/index.ts'
 import { CONNECTOR_CSS_VARS } from '@/connector.ts'
 import { ConnectionDragProvider, GanttProvider, TaskListCollapseProvider, useGanttContext } from '@/context/index.ts'
-import { useDependencySelection, useSelection } from '@/hooks/index.ts'
+import { useDependencySelection, useHotkeys, useSelection } from '@/hooks/index.ts'
 
 import type { GanttChartProps } from './GanttChart.tsx'
 import type { GanttContainerProps } from './GanttContainer.tsx'
@@ -33,6 +33,8 @@ import { GanttContainer } from './GanttContainer.tsx'
 export interface GanttProps {
   controller: GanttController
   taskStore: TaskStore
+  /** Shortcuts for the selection, menus in the task list and editing of its cells. Doesn't affect dragging in the chart. */
+  editable?: boolean
   children?: ReactNode
   className?: string
   components?: GanttComponents
@@ -46,6 +48,7 @@ export interface GanttProps {
 export function Gantt({
   controller,
   taskStore,
+  editable,
   children,
   className,
   components,
@@ -57,6 +60,7 @@ export function Gantt({
     <GanttProvider
       controller={controller}
       taskStore={taskStore}
+      editable={editable}
       components={components}
     >
       <ConnectionDragProvider onConnectionCreated={onConnectionCreated}>
@@ -74,12 +78,15 @@ export function Gantt({
 function GanttRoot({ className, children }: { className?: string; children?: ReactNode }) {
   const { selectedTaskIds } = useSelection()
   const { selectedDependencyId } = useDependencySelection()
+  const handleKeyDown = useHotkeys()
   const hasSelected = selectedTaskIds.size > 0 || selectedDependencyId !== null
 
   return (
     <div
       className={`evg-gantt ${styles.gantt} ${hasSelected ? 'has-selected' : ''} ${className ?? ''}`}
       style={CONNECTOR_CSS_VARS}
+      tabIndex={-1}
+      onKeyDown={handleKeyDown}
     >
       {children}
     </div>
