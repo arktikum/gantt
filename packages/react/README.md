@@ -57,6 +57,24 @@ export function App() {
 
 Slotted components: `Gantt.Toolbar`, `Gantt.Container`, `Gantt.TaskList`, `Gantt.Chart`, `Gantt.TimelineHeader`, `Gantt.ScrollContainer`, `Gantt.Grid`, `Gantt.TaskBars`, `Gantt.Dependencies`.
 
+### Task list columns
+
+The task list shows only the names by default. Pass `columns` to add `'start'`, `'end'` and `'progress'` in any order:
+
+```tsx
+<Gantt.TaskList columns={['start', 'end', 'progress']} />
+```
+
+Pass `onColumnsChange` too, and the header gets a menu where the user shows and hides the columns:
+
+```tsx
+const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
+
+<Gantt.TaskList columns={columns} onColumnsChange={setColumns} />
+```
+
+`'end'` is the last day of a task: a task until January 6 at 00:00 UTC ends on January 5. Progress is shown only for normal tasks.
+
 ### Custom chart layers
 
 Content inside `Gantt.ScrollContainer` scrolls natively. Position elements in chart coordinates and subtract `useContentOffset()`, which is only non-zero along an axis too long for native scrolling, where the content is pinned to the viewport:

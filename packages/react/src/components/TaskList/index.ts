@@ -1,3 +1,5 @@
+export type { TaskListColumn } from './columns.ts'
+
 export { TaskList } from './TaskList.tsx'
 export type { TaskListProps } from './TaskList.tsx'
 

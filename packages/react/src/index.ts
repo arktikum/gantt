@@ -83,6 +83,7 @@ export type {
   SummaryBarProps,
   TaskBarProps,
   TaskBarsProps,
+  TaskListColumn,
   TaskListProps,
   TaskListRowProps,
   TimelineHeaderCellProps,

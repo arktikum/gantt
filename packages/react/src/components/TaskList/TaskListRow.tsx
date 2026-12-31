@@ -1,4 +1,4 @@
-import type { ITaskCategory, TaskId } from '@arktikum/gantt-core'
+import type { ITaskCategory, ITaskComputed, TaskId } from '@arktikum/gantt-core'
 import type { CSSProperties } from 'react'
 
 import { ListItem } from '@arktikum/components-react'
@@ -7,10 +7,16 @@ import { memo } from 'react'
 
 import { MilestoneIcon } from '@/components/icons/MilestoneIcon.tsx'
 
+import type { TaskListColumn } from './columns.ts'
+
 import styles from './TaskListRow.module.css'
+import { TaskListRowColumn } from './TaskListRowColumn.tsx'
 
 export interface TaskListRowProps {
   task: Task
+  /** Unlike the dates of `task`, they are also known for a summary */
+  dates: ITaskComputed['dates']
+  columns?: readonly TaskListColumn[]
   category?: ITaskCategory
   level: number
   y: number
@@ -33,6 +39,8 @@ export interface TaskListRowProps {
 
 export const TaskListRow = memo(function TaskListRow({
   task,
+  dates,
+  columns,
   category,
   level,
   y,
@@ -60,7 +68,9 @@ export const TaskListRow = memo(function TaskListRow({
       name={task.name}
       icon={
         <>
-          {task.type === 'milestone' && <MilestoneIcon className={styles.milestoneIcon} />}
+          {task.type === 'milestone' && (
+            <MilestoneIcon className={columns ? styles.milestoneIconAfterColumns : styles.milestoneIcon} />
+          )}
           {category && (
             <span
               className={styles.categoryDot}
@@ -85,6 +95,15 @@ export const TaskListRow = memo(function TaskListRow({
       onDragOver={onDragOver}
       onDrop={onDrop}
       onDragEnd={onDragEnd}
-    />
+    >
+      {columns?.map((column) => (
+        <TaskListRowColumn
+          key={column}
+          column={column}
+          task={task}
+          dates={dates}
+        />
+      ))}
+    </ListItem>
   )
 })

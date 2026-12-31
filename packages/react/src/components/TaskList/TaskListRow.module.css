@@ -2,6 +2,13 @@
   color: var(--gantt-icon-color);
 }
 
+.milestoneIconAfterColumns {
+  composes: milestoneIcon;
+
+  /* Takes no space, so that the columns stay aligned when there is also a category */
+  margin-left: -16px;
+}
+
 .categoryDot {
   flex-shrink: 0;
   width: 6px;

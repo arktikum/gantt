@@ -1,0 +1,4 @@
+/* Keeps the space, so that the names of all columns are aligned */
+.hidden {
+  visibility: hidden;
+}

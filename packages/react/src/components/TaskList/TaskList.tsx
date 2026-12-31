@@ -1,7 +1,7 @@
 import type { ITaskCategory, ITaskComputed, TaskId } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
-import { CollapseIcon, IconButton, List, ListHeader, Sidebar } from '@arktikum/components-react'
+import { CollapseIcon, IconButton, List, ListHeader, ListHeaderColumn, Sidebar } from '@arktikum/components-react'
 import { Fragment, useCallback, useEffect, useState } from 'react'
 
 import { useTaskListCollapseContext } from '@/context/index.ts'
@@ -11,10 +11,16 @@ import { usePinnedAxes } from '@/hooks/usePinnedAxes.ts'
 import { useScrollSync } from '@/hooks/useScrollSync.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
+import type { TaskListColumn } from './columns.ts'
 import type { TaskListRowProps } from './TaskListRow.tsx'
 
+import { COLUMNS, getColumnsWidth } from './columns.ts'
+import { ColumnsMenu } from './ColumnsMenu.tsx'
 import styles from './TaskList.module.css'
 import { TaskListRow } from './TaskListRow.tsx'
+
+const DEFAULT_WIDTH = 250
+const DEFAULT_MIN_WIDTH = 160
 
 const SCROLL_AXES = ['y'] as const
 
@@ -26,6 +32,10 @@ export interface TaskListProps {
   variant?: 'island' | 'default'
   title?: string
   categories?: readonly ITaskCategory[]
+  /** Columns after the name, in the given order. They make the default `width` and `minWidth` larger. */
+  columns?: readonly TaskListColumn[]
+  /** Adds a menu to the header where the user shows and hides `columns`. */
+  onColumnsChange?: (columns: TaskListColumn[]) => void
   withHeaderActions?: boolean
   onTaskClick?: (taskId: TaskId) => void
   onNavigate?: (taskId: TaskId, e: React.MouseEvent) => void
@@ -40,14 +50,16 @@ export interface TaskListProps {
 
 export function TaskList({
   className,
-  title = 'Tasks',
+  title,
   categories,
+  columns,
+  onColumnsChange,
   withHeaderActions,
   onTaskClick,
   onNavigate,
   renderRow,
   variant,
-  minWidth = 160,
+  minWidth,
   maxWidth = 600,
   width,
   onWidthChange,
@@ -68,6 +80,7 @@ export function TaskList({
   const collapsible = taskListCollapse?.collapsible === true
   // Kept here, because the sidebar is unmounted while the list is collapsed
   const [currentWidth, setCurrentWidth] = useState(width)
+  const columnsWidth = getColumnsWidth(columns)
   const [draggedId, setDraggedId] = useState<TaskId | null>(null)
   const [dropTarget, setDropTarget] = useState<{ taskId: TaskId; position: 'before' | 'after' } | null>(null)
 
@@ -172,6 +185,14 @@ export function TaskList({
     onWidthChange?.(width)
   }
 
+  const handleColumnsChange = (columns: TaskListColumn[]) => {
+    // The columns must not take the space of the names
+    if (currentWidth !== undefined) {
+      handleWidthChange(Math.min(maxWidth, currentWidth + getColumnsWidth(columns) - columnsWidth))
+    }
+    onColumnsChange?.(columns)
+  }
+
   if (collapsible && taskListCollapse.collapsed) return null
 
   const headerActions = (
@@ -185,6 +206,12 @@ export function TaskList({
         >
           +
         </button>
+      )}
+      {onColumnsChange && (
+        <ColumnsMenu
+          columns={columns ?? []}
+          onChange={handleColumnsChange}
+        />
       )}
       {collapsible && (
         <IconButton
@@ -204,6 +231,8 @@ export function TaskList({
   const renderTask = (row: ITaskComputed) => {
     const rowProps: TaskListRowProps = {
       task: row.task,
+      dates: row.dates,
+      columns,
       category: categories?.find((it) => it.id === row.task.categoryId),
       level: row.level,
       y: row.layout.y - offsetY,
@@ -230,9 +259,9 @@ export function TaskList({
     <Sidebar
       className={className}
       variant={variant}
-      minWidth={minWidth}
+      minWidth={minWidth ?? DEFAULT_MIN_WIDTH + columnsWidth}
       maxWidth={maxWidth}
-      width={currentWidth}
+      width={currentWidth ?? (columns && DEFAULT_WIDTH + columnsWidth)}
       onWidthChange={handleWidthChange}
     >
       <List
@@ -240,7 +269,16 @@ export function TaskList({
           <ListHeader
             title={title}
             actions={headerActions}
-          />
+          >
+            {columns?.map((column) => (
+              <ListHeaderColumn
+                key={column}
+                width={COLUMNS[column].width}
+              >
+                {COLUMNS[column].title}
+              </ListHeaderColumn>
+            ))}
+          </ListHeader>
         }
         items={visibleTasks.length > 0 ? LIST_ITEMS : []}
         emptyPlaceholder={emptyPlaceholder}

@@ -16,7 +16,7 @@ import {
   type Theme,
   useBrowserTheme,
 } from '@arktikum/components-site'
-import { Gantt } from '@arktikum/gantt-react'
+import { Gantt, type TaskListColumn } from '@arktikum/gantt-react'
 import { parseProject } from '@arktikum/ms-project-file'
 import { type ChangeEvent, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
@@ -52,6 +52,7 @@ export function App() {
   const browserTheme = useBrowserTheme()
   const [theme, setTheme] = useState<Theme>(browserTheme)
   const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
   const [sidebarWidth, setSidebarWidth] = useState<number>()
   const [criticalPathEnabled, setCriticalPathEnabled] = useState(true)
   const [snapTo, setSnapTo] = useState<ITimelineConfig['snapTo']>()
@@ -198,6 +199,8 @@ export function App() {
             {sidebarOpen && (
               <Gantt.TaskList
                 categories={CATEGORIES}
+                columns={columns}
+                onColumnsChange={setColumns}
                 variant="island"
                 width={sidebarWidth}
                 onWidthChange={setSidebarWidth}
