@@ -76,7 +76,9 @@ export class TaskStore {
     const existing = this.tasks.get(id)
     if (!existing) return undefined
 
-    const updated = this.applyUpdates(existing, updates)
+    const { type = existing.type, startDate } = updates
+    const task = type === existing.type ? existing : this.changeType(existing, type, startDate)
+    const updated = this.applyUpdates(task, updates)
     this.tasks.set(updated)
     this.updateDates(updated)
 
@@ -411,6 +413,19 @@ export class TaskStore {
         }
       }
     }
+  }
+
+  private changeType(task: Task, type: TaskType, startDate?: ITaskUpdate['startDate']): Task {
+    const dates = this.timings.get(task.id)!
+    const hasDuration = dates.endDate > dates.startDate
+
+    return this.createTask(task.id, {
+      ...task,
+      type,
+      startDate: startDate ?? dates.startDate,
+      // A milestone has no duration, so a task made from it gets the default one
+      endDate: hasDuration ? dates.endDate : undefined,
+    })
   }
 
   private applyUpdates(task: Task, updates: ITaskUpdate): Task {

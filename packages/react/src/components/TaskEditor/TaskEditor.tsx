@@ -1,4 +1,4 @@
-import type { ITaskCategory, Task } from '@arktikum/gantt-core'
+import type { ITaskCategory, Task, TaskType } from '@arktikum/gantt-core'
 import type { FormEvent, KeyboardEvent } from 'react'
 
 import {
@@ -9,14 +9,18 @@ import {
   IconButton,
   Input,
   Select,
+  Switcher,
+  SwitcherItem,
   ValueInput,
 } from '@arktikum/components-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 
 import { useGantt } from '@/hooks/index.ts'
+import { useTaskStore } from '@/hooks/useGantt.ts'
 
 import type { TaskDraft } from './taskDraft.ts'
 
+import { applyDraft } from './taskDates.ts'
 import { TaskDatesRows } from './TaskDatesRows.tsx'
 import styles from './TaskEditor.module.css'
 
@@ -29,9 +33,13 @@ export interface TaskEditorProps {
 /** Panel at the bottom of the task list. Pass the id of the task as `key`, so that every task gets its own draft. */
 export function TaskEditor({ task, categories = [], onClose }: TaskEditorProps) {
   const controller = useGantt()
+  const taskStore = useTaskStore()
   const ref = useRef<HTMLDivElement>(null)
   const id = useId()
   const [draft, setDraft] = useState<TaskDraft>({})
+  const type = draft.type ?? task.type
+  const savedDates = taskStore.getTaskDates(task.id)
+  const hasSubtasks = taskStore.getChildren(task.id).length > 0
   const categoryId = draft.categoryId === undefined ? task.categoryId : draft.categoryId
 
   // The list scrolls together with the chart, so its last rows need the space that the panel takes
@@ -83,7 +91,6 @@ export function TaskEditor({ task, categories = [], onClose }: TaskEditorProps) 
         onSubmit={handleSubmit}
       >
         <div className={styles.header}>
-          Edit task
           <IconButton
             title="Close"
             onClick={onClose}
@@ -104,12 +111,28 @@ export function TaskEditor({ task, categories = [], onClose }: TaskEditorProps) 
               onChange={(e) => change({ name: e.target.value })}
             />
           </FormRow>
-          <TaskDatesRows
-            task={task}
-            draft={draft}
-            onChange={change}
-          />
-          {task.type === 'task' && (
+          {!hasSubtasks && (
+            <FormRow label="Type">
+              <Switcher
+                className={styles.type}
+                aria-label="Type"
+                size="small"
+                value={type}
+                onValueChange={(value) => change({ type: value as TaskType })}
+              >
+                <SwitcherItem value="task">Task</SwitcherItem>
+                <SwitcherItem value="milestone">Milestone</SwitcherItem>
+              </Switcher>
+            </FormRow>
+          )}
+          {savedDates && (
+            <TaskDatesRows
+              type={type}
+              dates={applyDraft(savedDates, draft)}
+              onChange={change}
+            />
+          )}
+          {type === 'task' && (
             <FormRow
               label="Progress"
               htmlFor={`${id}-progress`}
@@ -120,7 +143,7 @@ export function TaskEditor({ task, categories = [], onClose }: TaskEditorProps) 
                 style={{ width: 60 }}
                 min={0}
                 max={100}
-                value={String(draft.progress ?? task.progress)}
+                value={String(draft.progress ?? (task.type === 'task' ? task.progress : 0))}
                 onChange={(value) => change({ progress: Number(value) })}
               />
               %

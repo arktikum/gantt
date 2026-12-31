@@ -1,21 +1,22 @@
-import type { Task } from '@arktikum/gantt-core'
+import type { TaskType } from '@arktikum/gantt-core'
 
 import { DateInput, DateRangeRows, FormRow } from '@arktikum/components-react'
+import { useState } from 'react'
 
-import type { TaskDraft } from './taskDraft.ts'
+import { isMidnight, moveDates, takesWholeDays, type TaskDates, toLocalDate, toUtcDate } from './taskDates.ts'
 
-import { isMidnight, takesWholeDays, toLocalDate, toUtcDate } from './taskDates.ts'
-
-interface TaskDatesRowsProps {
-  task: Task
-  draft: TaskDraft
-  onChange: (changes: TaskDraft) => void
+interface DatesRowsProps {
+  dates: TaskDates
+  onChange: (dates: TaskDates) => void
 }
 
-export function TaskDatesRows({ task, draft, onChange }: TaskDatesRowsProps) {
-  switch (task.type) {
-    case 'task': {
-      const dates = { startDate: draft.startDate ?? task.startDate, endDate: draft.endDate ?? task.endDate }
+interface TaskDatesRowsProps extends DatesRowsProps {
+  type: TaskType
+}
+
+export function TaskDatesRows({ type, dates, onChange }: TaskDatesRowsProps) {
+  switch (type) {
+    case 'task':
       return (
         <DateRangeRows
           value={{
@@ -28,20 +29,31 @@ export function TaskDatesRows({ task, draft, onChange }: TaskDatesRowsProps) {
           }
         />
       )
-    }
     case 'milestone':
       return (
-        <FormRow label="Date">
-          <DateInput
-            label="Milestone"
-            value={toLocalDate(draft.startDate ?? task.date)}
-            withTime={!isMidnight(task.date)}
-            onChange={(date) => onChange({ startDate: toUtcDate(date) })}
-          />
-        </FormRow>
+        <MilestoneDateRow
+          dates={dates}
+          onChange={onChange}
+        />
       )
     case 'summary':
       // Its dates depend on the subtasks
       return null
   }
+}
+
+function MilestoneDateRow({ dates, onChange }: DatesRowsProps) {
+  // Stays the same during editing, otherwise the time input disappears when the user enters 00:00
+  const [withTime] = useState(() => !isMidnight(dates.startDate))
+
+  return (
+    <FormRow label="Date">
+      <DateInput
+        label="Milestone"
+        value={toLocalDate(dates.startDate)}
+        withTime={withTime}
+        onChange={(date) => onChange(moveDates(dates, toUtcDate(date)))}
+      />
+    </FormRow>
+  )
 }

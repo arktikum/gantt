@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'vitest'
 
-import { takesWholeDays, toLocalDate, toUtcDate } from '@/components/TaskEditor/taskDates.ts'
+import { applyDraft, moveDates, takesWholeDays, toLocalDate, toUtcDate } from '@/components/TaskEditor/taskDates.ts'
 
 describe('toLocalDate', () => {
   test('should keep the day and the time of the chart', () => {
@@ -18,5 +18,25 @@ describe('takesWholeDays', () => {
     ['2024-01-05T00:00Z', '2024-01-05T00:00Z', false],
   ])('%s - %s: %s', (startDate, endDate, expected) => {
     assert.equal(takesWholeDays({ startDate: new Date(startDate), endDate: new Date(endDate) }), expected)
+  })
+})
+
+describe('applyDraft', () => {
+  test('should give a milestone one day after its new date', () => {
+    const date = new Date('2024-01-05')
+    assert.deepEqual(applyDraft({ startDate: date, endDate: date }, { startDate: new Date('2024-02-01') }), {
+      startDate: new Date('2024-02-01'),
+      endDate: new Date('2024-02-02'),
+    })
+  })
+})
+
+describe('moveDates', () => {
+  test('should keep the duration', () => {
+    const dates = { startDate: new Date('2024-01-05'), endDate: new Date('2024-01-08') }
+    assert.deepEqual(moveDates(dates, new Date('2024-02-01')), {
+      startDate: new Date('2024-02-01'),
+      endDate: new Date('2024-02-04'),
+    })
   })
 })

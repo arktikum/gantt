@@ -22,12 +22,8 @@
 
 .header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: 10px 12px 8px;
-  color: var(--ark-list-header-color);
-  font-size: 12px;
-  font-weight: 600;
 }
 
 .fields {
@@ -36,6 +32,11 @@
   min-height: 0;
   padding: 0 12px 12px;
   overflow-y: auto;
+}
+
+/* The switcher is 6px higher than the inputs, this keeps it in line with the label */
+.type {
+  margin: -3px 0;
 }
 
 .footer {

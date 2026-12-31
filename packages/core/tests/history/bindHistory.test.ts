@@ -86,6 +86,17 @@ describe('bindHistory()', () => {
     assertUndoRedo(() => gantt.updateTask('m', { startDate: '2024-02-01' }))
   })
 
+  test.each([
+    ['a', 'milestone'],
+    ['a', 'summary'],
+    ['m', 'task'],
+    ['m', 'summary'],
+    ['p', 'task'],
+    ['p', 'milestone'],
+  ] as const)('should undo and redo changing the type of %s to %s', (id, type) => {
+    assertUndoRedo(() => gantt.updateTask(id, { type }))
+  })
+
   test('should undo and redo position change', () => {
     assertUndoRedo(() => gantt.moveTask('c1', null, 'a'))
   })

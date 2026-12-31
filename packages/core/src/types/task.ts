@@ -117,6 +117,7 @@ export interface ITaskInsertion {
 
 export type ITaskUpdate = {
   name?: string
+  type?: TaskType
   startDate?: Date | string | number
   endDate?: Date | string | number
   duration?: number

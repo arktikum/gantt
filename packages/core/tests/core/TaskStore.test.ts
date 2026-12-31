@@ -214,6 +214,52 @@ describe('TaskStore', () => {
       }
     })
 
+    test('should turn a task into a milestone at its start', () => {
+      store.add({
+        id: 'a',
+        name: 'A',
+        startDate: '2024-01-01',
+        endDate: '2024-01-05',
+        progress: 50,
+        categoryId: 'todo',
+      })
+
+      assert.deepEqual(store.update('a', { type: 'milestone' }), {
+        id: 'a',
+        type: 'milestone',
+        name: 'A',
+        date: new Date('2024-01-01'),
+        parentId: null,
+        categoryId: 'todo',
+      })
+    })
+
+    test('should turn a milestone into a one-day task', () => {
+      store.add({ id: 'a', name: 'A', type: 'milestone', startDate: '2024-01-01' })
+      store.add({ id: 'b', name: 'B', type: 'milestone', startDate: '2024-01-01' })
+
+      store.update('a', { type: 'task' })
+      store.update('b', { type: 'task', startDate: '2024-02-01' })
+
+      assert.deepEqual(store.getTaskDates('a'), { startDate: new Date('2024-01-01'), endDate: new Date('2024-01-02') })
+      assert.deepEqual(store.getTaskDates('b'), { startDate: new Date('2024-02-01'), endDate: new Date('2024-02-02') })
+    })
+
+    test('should take the dates of a new summary from its children and keep them when it is a task again', () => {
+      store.add({ id: 'root', name: 'Root', type: 'summary' })
+      store.add({ id: 'a', name: 'A', parentId: 'root', startDate: '2024-01-01', endDate: '2024-01-02' })
+      store.add({ id: 'b', name: 'B', parentId: 'a', startDate: '2024-02-01', endDate: '2024-02-05' })
+      const dates = { startDate: new Date('2024-02-01'), endDate: new Date('2024-02-05') }
+
+      store.update('a', { type: 'summary' })
+      assert.deepEqual(store.getTaskDates('a'), dates)
+      assert.deepEqual(store.getTaskDates('root'), dates)
+
+      store.remove('b')
+      store.update('a', { type: 'task' })
+      assert.deepEqual(store.getTaskDates('a'), dates)
+    })
+
     test('should return undefined for non-existent task', () => {
       const updated = store.update('non-existent', { name: 'Updated' })
 

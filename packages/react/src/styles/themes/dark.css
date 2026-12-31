@@ -40,7 +40,7 @@
 
   /* Effects */
   --gantt-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
-  --gantt-panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.24), 0 4px 12px rgba(0, 0, 0, 0.28);
+  --gantt-panel-shadow: none;
   --gantt-glow: 0 0 0 3px rgba(129, 140, 248, 0.3);
   --gantt-radius: 6px;
 }

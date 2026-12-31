@@ -57,13 +57,13 @@ What works:
 
 - Showing a tree of any depth, if it comes from the data.
 - Collapsing and expanding summaries.
+- Switching a task between a normal one and a milestone in the edit panel.
 - Dragging a task to another place in the list, also next to the tasks of another group.
 
 What is missing:
 
 - Indent and outdent, with buttons or the keyboard.
 - Creating a summary or a milestone in the chart. A new task is always a normal one.
-- Changing the type of a task. `updateTask` doesn't support it.
 - Dropping a task into an empty summary, because it can only be dropped before or after another task.
 
 So a plan can be rearranged, but its structure can't be built from scratch.
