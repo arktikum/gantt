@@ -60,7 +60,7 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@arktikum/components-react": ">=0.0.4",
+    "@arktikum/components-react": ">=0.0.17",
     "@arktikum/gantt-core": ">=0.0.16",
     "react": ">=18.0.0",
     "react-dom": ">=18.0.0"

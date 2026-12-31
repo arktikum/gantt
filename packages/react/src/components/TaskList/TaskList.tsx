@@ -1,18 +1,11 @@
 import type { ITaskCategory, ITaskComputed, TaskId } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
-import { List } from '@arktikum/components-react'
-import { Fragment, useCallback, useState } from 'react'
+import { CollapseIcon, IconButton, List, ListHeader, Sidebar } from '@arktikum/components-react'
+import { Fragment, useCallback, useEffect, useState } from 'react'
 
 import { useTaskListCollapseContext } from '@/context/index.ts'
-import {
-  useContentOffset,
-  useGantt,
-  useLayout,
-  useSelection,
-  useTaskCreation,
-  useTaskEditing,
-} from '@/hooks/index.ts'
+import { useContentOffset, useGantt, useLayout, useSelection, useTaskCreation, useTaskEditing } from '@/hooks/index.ts'
 import { useTaskStore } from '@/hooks/useGantt.ts'
 import { usePinnedAxes } from '@/hooks/usePinnedAxes.ts'
 import { useScrollSync } from '@/hooks/useScrollSync.ts'
@@ -72,8 +65,13 @@ export function TaskList({
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
   const { createTaskAtToday } = useTaskCreation()
   const taskListCollapse = useTaskListCollapseContext()
+  const collapsible = taskListCollapse?.collapsible === true
+  // Kept here, because the sidebar is unmounted while the list is collapsed
+  const [currentWidth, setCurrentWidth] = useState(width)
   const [draggedId, setDraggedId] = useState<TaskId | null>(null)
   const [dropTarget, setDropTarget] = useState<{ taskId: TaskId; position: 'before' | 'after' } | null>(null)
+
+  useEffect(() => setCurrentWidth(width), [width])
 
   useScrollSync(content?.parentElement ?? null, { axes: SCROLL_AXES })
 
@@ -169,15 +167,34 @@ export function TaskList({
     [stopEditing]
   )
 
+  const handleWidthChange = (width: number) => {
+    setCurrentWidth(width)
+    onWidthChange?.(width)
+  }
+
+  if (collapsible && taskListCollapse.collapsed) return null
+
   const headerActions = (
-    <button
-      className={styles.addButton}
-      type="button"
-      title="Add task"
-      onClick={createTaskAtToday}
-    >
-      +
-    </button>
+    <>
+      {withHeaderActions && (
+        <button
+          className={styles.addButton}
+          type="button"
+          title="Add task"
+          onClick={createTaskAtToday}
+        >
+          +
+        </button>
+      )}
+      {collapsible && (
+        <IconButton
+          title="Collapse list"
+          onClick={taskListCollapse.collapse}
+        >
+          {collapseIcon ?? <CollapseIcon />}
+        </IconButton>
+      )}
+    </>
   )
 
   // The chart may be shorter than the list because of its horizontal scrollbar. Both need
@@ -210,31 +227,34 @@ export function TaskList({
   }
 
   return (
-    <List
+    <Sidebar
       className={className}
       variant={variant}
-      title={title}
-      headerActions={withHeaderActions ? headerActions : undefined}
-      collapsible={taskListCollapse?.collapsible === true}
-      collapsed={taskListCollapse?.collapsed === true}
-      onCollapse={taskListCollapse?.collapse}
-      collapseIcon={collapseIcon}
-      items={visibleTasks.length > 0 ? LIST_ITEMS : []}
-      emptyPlaceholder={emptyPlaceholder}
-      getItemId={(item) => item}
       minWidth={minWidth}
       maxWidth={maxWidth}
-      width={width}
-      onWidthChange={onWidthChange}
-      renderItem={() => (
-        <div
-          ref={setContent}
-          className={styles.rows}
-          style={{ height: contentHeight }}
-        >
-          <div className={pinned.y ? styles.pinned : undefined}>{visibleTasks.map(renderTask)}</div>
-        </div>
-      )}
-    />
+      width={currentWidth}
+      onWidthChange={handleWidthChange}
+    >
+      <List
+        header={
+          <ListHeader
+            title={title}
+            actions={headerActions}
+          />
+        }
+        items={visibleTasks.length > 0 ? LIST_ITEMS : []}
+        emptyPlaceholder={emptyPlaceholder}
+        getItemId={(item) => item}
+        renderItem={() => (
+          <div
+            ref={setContent}
+            className={styles.rows}
+            style={{ height: contentHeight }}
+          >
+            <div className={pinned.y ? styles.pinned : undefined}>{visibleTasks.map(renderTask)}</div>
+          </div>
+        )}
+      />
+    </Sidebar>
   )
 }
