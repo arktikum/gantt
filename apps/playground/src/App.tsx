@@ -201,6 +201,7 @@ export function App() {
                 categories={CATEGORIES}
                 columns={columns}
                 onColumnsChange={setColumns}
+                editable
                 variant="island"
                 width={sidebarWidth}
                 onWidthChange={setSidebarWidth}

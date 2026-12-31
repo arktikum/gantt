@@ -1,7 +1,7 @@
 import type { ITaskCategory, ITaskComputed, TaskId } from '@arktikum/gantt-core'
 import type { CSSProperties } from 'react'
 
-import { ListItem } from '@arktikum/components-react'
+import { EditIcon, ListItem, MenuItem, TrashIcon } from '@arktikum/components-react'
 import { Task } from '@arktikum/gantt-core'
 import { memo } from 'react'
 
@@ -30,6 +30,9 @@ export interface TaskListRowProps {
   onToggleCollapse: (taskId: TaskId, e: React.MouseEvent) => void
   onCommitEdit: (taskId: TaskId, name: string) => void
   onCancelEdit: (taskId: TaskId) => void
+  /** Together with `onRemove`, adds a menu to the row */
+  onEdit?: (taskId: TaskId) => void
+  onRemove?: (taskId: TaskId) => void
   draggable?: boolean
   onDragStart?: (taskId: TaskId, e: React.DragEvent<HTMLDivElement>) => void
   onDragOver?: (taskId: TaskId, e: React.DragEvent<HTMLDivElement>) => void
@@ -54,6 +57,8 @@ export const TaskListRow = memo(function TaskListRow({
   onToggleCollapse,
   onCommitEdit,
   onCancelEdit,
+  onEdit,
+  onRemove,
   draggable,
   onDragStart,
   onDragOver,
@@ -79,6 +84,25 @@ export const TaskListRow = memo(function TaskListRow({
             />
           )}
         </>
+      }
+      menuItems={
+        onEdit &&
+        onRemove && (
+          <>
+            <MenuItem
+              icon={<EditIcon />}
+              onClick={() => onEdit(task.id)}
+            >
+              Edit
+            </MenuItem>
+            <MenuItem
+              icon={<TrashIcon />}
+              onClick={() => onRemove(task.id)}
+            >
+              Remove
+            </MenuItem>
+          </>
+        )
       }
       isSelected={isSelected}
       isEditing={isEditing}

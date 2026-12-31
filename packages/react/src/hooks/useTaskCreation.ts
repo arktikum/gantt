@@ -25,6 +25,7 @@ export function useTaskCreation(): UseTaskCreationResult {
       controller.clearSelection()
       controller.selectTask(taskId)
       controller.startEditing(taskId)
+      controller.extendTimelineToTask(taskId)
       controller.scrollToTask(taskId)
     },
     [controller]

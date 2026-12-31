@@ -75,6 +75,14 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 
 `'end'` is the last day of a task: a task until January 6 at 00:00 UTC ends on January 5. Progress is shown only for normal tasks.
 
+### Editing in the task list
+
+`editable` adds a button to the header that creates a task, and a menu to the rows, where the user edits the name of a task or removes the task with its subtasks:
+
+```tsx
+<Gantt.TaskList editable />
+```
+
 ### Custom chart layers
 
 Content inside `Gantt.ScrollContainer` scrolls natively. Position elements in chart coordinates and subtract `useContentOffset()`, which is only non-zero along an axis too long for native scrolling, where the content is pinned to the viewport:

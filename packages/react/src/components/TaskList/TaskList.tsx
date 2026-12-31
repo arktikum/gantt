@@ -1,7 +1,15 @@
 import type { ITaskCategory, ITaskComputed, TaskId } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
-import { CollapseIcon, IconButton, List, ListHeader, ListHeaderColumn, Sidebar } from '@arktikum/components-react'
+import {
+  CollapseIcon,
+  IconButton,
+  List,
+  ListHeader,
+  ListHeaderColumn,
+  PlusIcon,
+  Sidebar,
+} from '@arktikum/components-react'
 import { Fragment, useCallback, useEffect, useState } from 'react'
 
 import { useTaskListCollapseContext } from '@/context/index.ts'
@@ -36,7 +44,8 @@ export interface TaskListProps {
   columns?: readonly TaskListColumn[]
   /** Adds a menu to the header where the user shows and hides `columns`. */
   onColumnsChange?: (columns: TaskListColumn[]) => void
-  withHeaderActions?: boolean
+  /** Adds a button that creates a task and a menu in the rows that edits the name of a task or removes the task */
+  editable?: boolean
   onTaskClick?: (taskId: TaskId) => void
   onNavigate?: (taskId: TaskId, e: React.MouseEvent) => void
   renderRow?: (props: TaskListRowProps) => ReactNode
@@ -54,7 +63,7 @@ export function TaskList({
   categories,
   columns,
   onColumnsChange,
-  withHeaderActions,
+  editable = false,
   onTaskClick,
   onNavigate,
   renderRow,
@@ -74,7 +83,7 @@ export function TaskList({
   const pinned = usePinnedAxes()
   const [content, setContent] = useState<HTMLDivElement | null>(null)
   const { selectTask, selectRange, selectedTaskIds } = useSelection()
-  const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
+  const { editingTaskId, startEditing, commitEdit, stopEditing } = useTaskEditing()
   const { createTaskAtToday } = useTaskCreation()
   const taskListCollapse = useTaskListCollapseContext()
   const collapsible = taskListCollapse?.collapsible === true
@@ -180,6 +189,13 @@ export function TaskList({
     [stopEditing]
   )
 
+  const handleRemove = useCallback(
+    (taskId: TaskId) => {
+      controller.removeTask(taskId)
+    },
+    [controller]
+  )
+
   const handleWidthChange = (width: number) => {
     setCurrentWidth(width)
     onWidthChange?.(width)
@@ -197,16 +213,6 @@ export function TaskList({
 
   const headerActions = (
     <>
-      {withHeaderActions && (
-        <button
-          className={styles.addButton}
-          type="button"
-          title="Add task"
-          onClick={createTaskAtToday}
-        >
-          +
-        </button>
-      )}
       {onColumnsChange && (
         <ColumnsMenu
           columns={columns ?? []}
@@ -219,6 +225,14 @@ export function TaskList({
           onClick={taskListCollapse.collapse}
         >
           {collapseIcon ?? <CollapseIcon />}
+        </IconButton>
+      )}
+      {editable && (
+        <IconButton
+          title="Add task"
+          onClick={createTaskAtToday}
+        >
+          <PlusIcon />
         </IconButton>
       )}
     </>
@@ -246,6 +260,8 @@ export function TaskList({
       onToggleCollapse: handleToggleCollapse,
       onCommitEdit: handleCommitEdit,
       onCancelEdit: handleCancelEdit,
+      onEdit: editable ? startEditing : undefined,
+      onRemove: editable ? handleRemove : undefined,
       draggable: editingTaskId !== row.id,
       onDragStart: handleDragStart,
       onDragOver: handleDragOver,
