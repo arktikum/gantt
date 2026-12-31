@@ -14,6 +14,8 @@ export interface IViewport {
   readonly y: number // vertical scroll position (pixels)
   readonly width: number // visible width (pixels)
   readonly height: number // visible height (pixels)
+  /** Height at the bottom where rows are covered, e.g. by a panel. Adds as much scroll space after the last row */
+  readonly bottomInset?: number
 }
 
 export interface IViewportAxis {

@@ -1,0 +1,57 @@
+/* The list takes the other half of the sidebar */
+.panel {
+  flex: 0 0 50%;
+  box-sizing: border-box;
+  min-height: 0;
+
+  /* The sidebar has 4px of its own space at the right side */
+  padding: 8px 4px 8px 8px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--ark-surface);
+  border-radius: 12px;
+  box-shadow: var(--gantt-panel-shadow);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 8px;
+  color: var(--ark-list-header-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fields {
+  flex: 1;
+  align-content: start;
+  min-height: 0;
+  padding: 0 12px 12px;
+  overflow-y: auto;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 8px 12px;
+}
+
+.footer button.apply,
+.footer button.apply:hover {
+  background: var(--ark-text);
+  border-color: transparent;
+  color: var(--ark-surface);
+}
+
+.footer button.apply:hover {
+  opacity: 0.85;
+}

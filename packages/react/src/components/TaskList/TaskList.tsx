@@ -12,6 +12,7 @@ import {
 } from '@arktikum/components-react'
 import { Fragment, useCallback, useEffect, useState } from 'react'
 
+import { TaskEditor } from '@/components/TaskEditor/index.ts'
 import { useTaskListCollapseContext } from '@/context/index.ts'
 import { useContentOffset, useGantt, useLayout, useSelection, useTaskCreation, useTaskEditing } from '@/hooks/index.ts'
 import { useTaskStore } from '@/hooks/useGantt.ts'
@@ -44,7 +45,7 @@ export interface TaskListProps {
   columns?: readonly TaskListColumn[]
   /** Adds a menu to the header where the user shows and hides `columns`. */
   onColumnsChange?: (columns: TaskListColumn[]) => void
-  /** Adds a button that creates a task and a menu in the rows that edits the name of a task or removes the task */
+  /** Adds a button that creates a task and a menu in the rows that opens a task editor or removes the task */
   editable?: boolean
   onTaskClick?: (taskId: TaskId) => void
   onNavigate?: (taskId: TaskId, e: React.MouseEvent) => void
@@ -83,13 +84,15 @@ export function TaskList({
   const pinned = usePinnedAxes()
   const [content, setContent] = useState<HTMLDivElement | null>(null)
   const { selectTask, selectRange, selectedTaskIds } = useSelection()
-  const { editingTaskId, startEditing, commitEdit, stopEditing } = useTaskEditing()
+  const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
   const { createTaskAtToday } = useTaskCreation()
   const taskListCollapse = useTaskListCollapseContext()
   const collapsible = taskListCollapse?.collapsible === true
   // Kept here, because the sidebar is unmounted while the list is collapsed
   const [currentWidth, setCurrentWidth] = useState(width)
   const columnsWidth = getColumnsWidth(columns)
+  const [editorTaskId, setEditorTaskId] = useState<TaskId | null>(null)
+  const editorTask = editable && editorTaskId !== null ? taskStore.get(editorTaskId) : undefined
   const [draggedId, setDraggedId] = useState<TaskId | null>(null)
   const [dropTarget, setDropTarget] = useState<{ taskId: TaskId; position: 'before' | 'after' } | null>(null)
 
@@ -260,7 +263,7 @@ export function TaskList({
       onToggleCollapse: handleToggleCollapse,
       onCommitEdit: handleCommitEdit,
       onCancelEdit: handleCancelEdit,
-      onEdit: editable ? startEditing : undefined,
+      onEdit: editable ? setEditorTaskId : undefined,
       onRemove: editable ? handleRemove : undefined,
       draggable: editingTaskId !== row.id,
       onDragStart: handleDragStart,
@@ -309,6 +312,14 @@ export function TaskList({
           </div>
         )}
       />
+      {editorTask && (
+        <TaskEditor
+          key={editorTask.id}
+          task={editorTask}
+          categories={categories}
+          onClose={() => setEditorTaskId(null)}
+        />
+      )}
     </Sidebar>
   )
 }

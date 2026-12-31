@@ -324,7 +324,13 @@ export class GanttController {
     const prev = this._viewport
     const next = { ...prev, ...viewport }
 
-    if (next.x === prev.x && next.y === prev.y && next.width === prev.width && next.height === prev.height) {
+    if (
+      next.x === prev.x &&
+      next.y === prev.y &&
+      next.width === prev.width &&
+      next.height === prev.height &&
+      next.bottomInset === prev.bottomInset
+    ) {
       return
     }
 

@@ -168,6 +168,15 @@ describe('VirtualizationController', () => {
       assert.ok(newViewport.y > 0)
     })
 
+    test('should bring task above the covered bottom of the viewport', () => {
+      const viewport: IViewport = { x: 0, y: 0, width: 800, height: 400, bottomInset: 200 }
+
+      const newViewport = controller.scrollToTask(10, new Date('2024-01-15'), new Date('2024-01-20'), viewport)
+
+      // The bottom of row 10 is at 11 * 36px = 396px
+      assert.equal(newViewport.y, 196)
+    })
+
     test('should scroll to bring task into view horizontally', () => {
       const viewport: IViewport = { x: 0, y: 0, width: 400, height: 400 }
 

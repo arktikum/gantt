@@ -49,8 +49,8 @@ export class VirtualizationController {
     return this.timeline.getTotalWidth()
   }
 
-  private get totalHeight(): number {
-    return this.taskStore.visibleSize * this._config.rowHeight
+  private getTotalHeight({ bottomInset = 0 }: IViewport): number {
+    return this.taskStore.visibleSize * this._config.rowHeight + bottomInset
   }
 
   private scaleX(viewport: IViewport): number {
@@ -60,8 +60,9 @@ export class VirtualizationController {
   }
 
   private scaleY(viewport: IViewport): number {
-    return this.totalHeight - MAX_SCROLL_AXIS_SIZE > 1
-      ? (this.totalHeight - viewport.height) / (MAX_SCROLL_AXIS_SIZE - viewport.height)
+    const totalHeight = this.getTotalHeight(viewport)
+    return totalHeight - MAX_SCROLL_AXIS_SIZE > 1
+      ? (totalHeight - viewport.height) / (MAX_SCROLL_AXIS_SIZE - viewport.height)
       : 1
   }
 
@@ -69,7 +70,7 @@ export class VirtualizationController {
     const { overscan } = this._config
 
     const totalWidth = Math.max(this.totalWidth, viewport.width)
-    const totalHeight = this.totalHeight
+    const totalHeight = this.getTotalHeight(viewport)
     const scaleX = this.scaleX(viewport)
     const scaleY = this.scaleY(viewport)
     const upscaledViewport = upscaleViewport(viewport, scaleX, scaleY)
@@ -165,12 +166,13 @@ export class VirtualizationController {
 
     const rowTop = rowIndex * rowHeight
     const rowBottom = rowTop + rowHeight
-    const viewportBottom = upscaledViewport.y + upscaledViewport.height
+    const uncoveredHeight = upscaledViewport.height - (currentViewport.bottomInset ?? 0)
+    const viewportBottom = upscaledViewport.y + uncoveredHeight
 
     if (rowTop < upscaledViewport.y) {
       newY = rowTop
     } else if (rowBottom > viewportBottom) {
-      newY = rowBottom - upscaledViewport.height
+      newY = rowBottom - uncoveredHeight
     }
 
     const taskStartX = this.timeline.dateToPixel(taskStartDate)

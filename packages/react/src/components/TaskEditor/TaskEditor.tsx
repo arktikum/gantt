@@ -1,0 +1,165 @@
+import type { ITaskCategory, Task } from '@arktikum/gantt-core'
+import type { FormEvent, KeyboardEvent } from 'react'
+
+import {
+  Button,
+  CloseIcon,
+  FormLayout,
+  FormRow,
+  IconButton,
+  Input,
+  Select,
+  ValueInput,
+} from '@arktikum/components-react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
+
+import { useGantt } from '@/hooks/index.ts'
+
+import type { TaskDraft } from './taskDraft.ts'
+
+import { TaskDatesRows } from './TaskDatesRows.tsx'
+import styles from './TaskEditor.module.css'
+
+export interface TaskEditorProps {
+  task: Task
+  categories?: readonly ITaskCategory[]
+  onClose: () => void
+}
+
+/** Panel at the bottom of the task list. Pass the id of the task as `key`, so that every task gets its own draft. */
+export function TaskEditor({ task, categories = [], onClose }: TaskEditorProps) {
+  const controller = useGantt()
+  const ref = useRef<HTMLDivElement>(null)
+  const id = useId()
+  const [draft, setDraft] = useState<TaskDraft>({})
+  const categoryId = draft.categoryId === undefined ? task.categoryId : draft.categoryId
+
+  // The list scrolls together with the chart, so its last rows need the space that the panel takes
+  useLayoutEffect(() => {
+    const panel = ref.current
+    if (!panel) return
+
+    const updateInset = () => controller.setViewport({ bottomInset: panel.offsetHeight })
+    updateInset()
+    const observer = new ResizeObserver(updateInset)
+    observer.observe(panel)
+    return () => {
+      observer.disconnect()
+      controller.setViewport({ bottomInset: 0 })
+    }
+  }, [controller])
+
+  useLayoutEffect(() => {
+    controller.scrollToTask(task.id)
+  }, [controller, task.id])
+
+  const change = (changes: TaskDraft) => setDraft((current) => ({ ...current, ...changes }))
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    if (Object.keys(draft).length > 0) {
+      controller.updateTask(task.id, draft)
+      controller.extendTimelineToTask(task.id)
+    }
+    onClose()
+  }
+
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') onClose()
+    // The hotkeys that remove the selected tasks
+    if (e.key === 'Backspace' || e.key === 'Delete') e.stopPropagation()
+  }
+
+  return (
+    <div
+      ref={ref}
+      className={styles.panel}
+      role="region"
+      aria-label="Edit task"
+      onKeyDown={handleKeyDown}
+    >
+      <form
+        className={styles.card}
+        onSubmit={handleSubmit}
+      >
+        <div className={styles.header}>
+          Edit task
+          <IconButton
+            title="Close"
+            onClick={onClose}
+          >
+            <CloseIcon />
+          </IconButton>
+        </div>
+        <FormLayout className={styles.fields}>
+          <FormRow
+            label="Name"
+            htmlFor={`${id}-name`}
+          >
+            <Input
+              id={`${id}-name`}
+              autoFocus
+              required
+              value={draft.name ?? task.name}
+              onChange={(e) => change({ name: e.target.value })}
+            />
+          </FormRow>
+          <TaskDatesRows
+            task={task}
+            draft={draft}
+            onChange={change}
+          />
+          {task.type === 'task' && (
+            <FormRow
+              label="Progress"
+              htmlFor={`${id}-progress`}
+            >
+              <ValueInput
+                id={`${id}-progress`}
+                type="number"
+                style={{ width: 60 }}
+                min={0}
+                max={100}
+                value={String(draft.progress ?? task.progress)}
+                onChange={(value) => change({ progress: Number(value) })}
+              />
+              %
+            </FormRow>
+          )}
+          {categories.length > 0 && (
+            <FormRow
+              label="Category"
+              htmlFor={`${id}-category`}
+            >
+              <Select
+                id={`${id}-category`}
+                width="fullWidth"
+                value={categories.findIndex((it) => it.id === categoryId)}
+                onChange={(e) => change({ categoryId: categories[Number(e.target.value)]?.id ?? null })}
+              >
+                <option value={-1}>No category</option>
+                {categories.map((category, index) => (
+                  <option
+                    key={category.id}
+                    value={index}
+                  >
+                    {category.title}
+                  </option>
+                ))}
+              </Select>
+            </FormRow>
+          )}
+        </FormLayout>
+        <div className={styles.footer}>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button
+            className={styles.apply}
+            type="submit"
+          >
+            Apply
+          </Button>
+        </div>
+      </form>
+    </div>
+  )
+}
