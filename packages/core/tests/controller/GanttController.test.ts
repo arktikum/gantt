@@ -388,6 +388,22 @@ describe('GanttController', () => {
     })
   })
 
+  test('should update the critical path of a linked summary when its subtask is moved out', () => {
+    gantt = new GanttController({ criticalPath: { enabled: true, slackThreshold: 0 } })
+    gantt.addTasks([
+      { id: 'p', name: 'P', type: 'summary' },
+      { id: 'p1', name: 'P1', parentId: 'p', startDate: '2024-01-01', endDate: '2024-01-03' },
+      { id: 'p2', name: 'P2', parentId: 'p', startDate: '2024-01-03', endDate: '2024-01-10' },
+      { id: 'next', name: 'Next', startDate: '2024-01-03', endDate: '2024-01-05' },
+    ])
+    gantt.addDependency({ predecessorId: 'p', successorId: 'next' })
+    assert.equal(visibleTask('next')?.isDelayed, true)
+
+    gantt.moveTask('p2', null, 'p')
+
+    assert.equal(visibleTask('next')?.isDelayed, false)
+  })
+
   describe('dependencies between nested tasks', () => {
     beforeEach(() => {
       gantt.addTasks([

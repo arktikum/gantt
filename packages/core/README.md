@@ -92,4 +92,5 @@ for (const row of gantt.getLayout().visibleRows) {
 | `EventEmitter` | Typed publish/subscribe |
 | `bindHistory(controller)` | Undo/redo for controller changes: `back()`, `forward()` and `dispose()`. Changes made in `controller.batch(run)` are one step |
 | `bindToHistory(controller, history)` | Same as `bindHistory`, but records into an existing history |
+| `indentTasks(controller, taskStore, ids)`, `outdentTasks(…)` | Move tasks under the task above or one level up, and return the ids of the moved ones |
 | `createHistory()` | Standalone undo/redo stack: `push(action)`, `back()` and `forward()`. `createHistory<T>()` passes the `T` given to `back` and `forward` to the actions |

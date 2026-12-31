@@ -240,7 +240,11 @@ export class GanttController {
     }
 
     const from = this.taskStore.getPosition(taskId)
+    this.invalidateTaskCache(taskId)
+
     const moved = this.taskStore.moveTask(taskId, parentId, afterId)
+    this.invalidateTaskCache(taskId)
+
     if (from && moved) {
       this.recalculate()
       this.events.emit('tasks:moved', { taskId, from, to: { parentId, afterId } })

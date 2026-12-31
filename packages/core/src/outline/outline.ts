@@ -1,0 +1,64 @@
+import type { GanttController } from '@/controller/GanttController.ts'
+import type { TaskStore } from '@/core/TaskStore.ts'
+import type { ITaskPosition, TaskId } from '@/types/index.ts'
+
+export function indentTasks(
+  controller: GanttController,
+  taskStore: TaskStore,
+  ids: readonly TaskId[]
+): readonly TaskId[] {
+  const indent = (id: TaskId): boolean => {
+    const parentId = taskStore.getPosition(id)?.afterId ?? null
+    if (parentId === null || ids.includes(parentId)) return false
+
+    const afterId = taskStore.getChildren(parentId).at(-1) ?? null
+    if (!moveTask(controller, taskStore, id, { parentId, afterId })) return false
+
+    if (taskStore.get(parentId)?.type !== 'summary') {
+      controller.updateTask(parentId, { type: 'summary' })
+    }
+    controller.setCollapsed(parentId, false)
+    return true
+  }
+
+  return controller.batch(() => getOutermostTasks(taskStore, ids).filter(indent))
+}
+
+export function outdentTasks(
+  controller: GanttController,
+  taskStore: TaskStore,
+  ids: readonly TaskId[]
+): readonly TaskId[] {
+  const outdent = (id: TaskId): boolean => {
+    const parentId = taskStore.get(id)?.parentId ?? null
+    const parent = parentId !== null ? taskStore.get(parentId) : undefined
+    if (!parent) return false
+
+    if (!moveTask(controller, taskStore, id, { parentId: parent.parentId, afterId: parent.id })) return false
+
+    if (parent.type === 'summary' && taskStore.getChildren(parent.id).length === 0) {
+      controller.updateTask(parent.id, { type: 'task' })
+    }
+    return true
+  }
+
+  return controller.batch(() => getOutermostTasks(taskStore, ids).toReversed().filter(outdent).toReversed())
+}
+
+function moveTask(
+  controller: GanttController,
+  taskStore: TaskStore,
+  id: TaskId,
+  { parentId, afterId }: ITaskPosition
+): boolean {
+  controller.moveTask(id, parentId, afterId)
+  return taskStore.get(id)?.parentId === parentId
+}
+
+function getOutermostTasks(taskStore: TaskStore, ids: readonly TaskId[]): readonly TaskId[] {
+  const given = new Set(ids)
+  return taskStore
+    .getAll()
+    .map((task) => task.id)
+    .filter((id) => given.has(id) && !taskStore.ancestors(id).some((it) => given.has(it)))
+}
