@@ -14,6 +14,7 @@ function task(id: TaskId, parentId: TaskId | null = null): Task {
     endDate: new Date(),
     progress: 0,
     finished: false,
+    pinned: false,
     parentId,
   }
 }

@@ -80,6 +80,20 @@ calendar.moveTo({ startDate: friday, endDate }, new Date('2024-01-08')) // still
 
 Tasks store only their dates, so changing the working days changes durations, but doesn't move tasks. `duration` in `addTask()` and `updateTask()` is still in calendar days.
 
+## Auto-scheduling
+
+`updateTask()` changes only the given task. Call `scheduleTasks()` after it to move the tasks that would start earlier than their dependencies allow:
+
+```ts
+gantt.updateTask('design', { endDate: new Date('2024-01-20') })
+scheduleTasks(gantt, taskStore, ['design']) // the ids of the moved tasks
+```
+
+- Tasks move to the first allowed working day and keep their duration. They only move later, so the gaps between them stay.
+- Subtasks of a summary move together with it.
+- Tasks that have already started and tasks with `pinned: true` stay where they are.
+- `scheduleTasks()` joins the last change of the dates in the history. Put other changes into the same `gantt.batch()`.
+
 ## Headless means full control
 
 The core emits plain data and typed events — it makes no rendering assumptions. Bring any renderer:
@@ -106,4 +120,5 @@ for (const row of gantt.getLayout().visibleRows) {
 | `bindHistory(controller)` | Undo/redo for controller changes: `back()`, `forward()` and `dispose()`. Changes made in `controller.batch(run)` are one step |
 | `bindToHistory(controller, history)` | Same as `bindHistory`, but records into an existing history |
 | `indentTasks(controller, taskStore, ids)`, `outdentTasks(…)` | Move tasks under the task above or one level up, and return the ids of the moved ones |
+| `scheduleTasks(controller, taskStore, ids)` | Moves the tasks that start earlier than their dependencies allow, and returns the ids of the moved ones |
 | `createHistory()` | Standalone undo/redo stack: `push(action)`, `back()` and `forward()`. `createHistory<T>()` passes the `T` given to `back` and `forward` to the actions |

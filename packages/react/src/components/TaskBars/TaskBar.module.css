@@ -56,6 +56,11 @@
   outline: 1px solid var(--gantt-bar-finished-border-muted);
 }
 
+.bar.warning:not(.connectionTarget) {
+  outline: 2px solid var(--gantt-start-warning);
+  outline-offset: 2px;
+}
+
 /* The bar itself can't clip: connector dots and outside labels overflow it. */
 .progressClip {
   position: absolute;

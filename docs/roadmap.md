@@ -8,16 +8,15 @@ Construction is the priority, but the features are useful for other teams too.
 
 | #  | Feature                                                             | Why for construction                                                  | Why for everyone else              |
 | -- | ------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------- |
-| 1  | **Auto-scheduling** of dependent tasks, with a manual mode          | A late delivery moves all later work                                  | Same                               |
-| 2  | **Task table**                                                      | Plans with hundreds of rows by phase and floor                        | Building a plan without the mouse  |
-| 3  | **Custom fields**, with grouping and filtering                      | Trade (68%) and location (84%)                                        | Status, department, client, sprint |
-| 4  | **Baseline** and comparing two versions                             | Proving delays to the owner (89% use baselines, 68% compare versions) | Plan versus reality                |
-| 5  | **Print, PDF and Excel export**                                     | The schedule is often part of the contract                            | Status reports                     |
-| 6  | **Progress tracking**: status date, actual dates, late tasks        | Monthly or weekly updates                                             | Weekly status                      |
-| 7  | **Deadlines, constraints** and a critical path of the whole project | Contract dates, slack                                                 | Launch dates                       |
-| 8  | **People and crews on tasks**                                       | Crews and subcontractors (74%)                                        | Who does what                      |
-| 9  | **Several calendars**                                               | Different crews and shifts (63%)                                      | Part-time staff, other countries   |
-| 10 | **Costs**                                                           | Budget by task (79%)                                                  | Agencies, some IT                  |
+| 1  | **Task table**                                                      | Plans with hundreds of rows by phase and floor                        | Building a plan without the mouse  |
+| 2  | **Custom fields**, with grouping and filtering                      | Trade (68%) and location (84%)                                        | Status, department, client, sprint |
+| 3  | **Baseline** and comparing two versions                             | Proving delays to the owner (89% use baselines, 68% compare versions) | Plan versus reality                |
+| 4  | **Print, PDF and Excel export**                                     | The schedule is often part of the contract                            | Status reports                     |
+| 5  | **Progress tracking**: status date, actual dates, late tasks        | Monthly or weekly updates                                             | Weekly status                      |
+| 6  | **Deadlines, constraints** and a critical path of the whole project | Contract dates, slack                                                 | Launch dates                       |
+| 7  | **People and crews on tasks**                                       | Crews and subcontractors (74%)                                        | Who does what                      |
+| 8  | **Several calendars**                                               | Different crews and shifts (63%)                                      | Part-time staff, other countries   |
+| 9  | **Costs**                                                           | Budget by task (79%)                                                  | Agencies, some IT                  |
 
 ## All missing features
 
@@ -27,7 +26,6 @@ Grouped by priority for users of Microsoft Project in general, so it differs fro
 
 | Missing feature                 | What it does in Microsoft Project                                    | In Arktikum Gantt now                                                                                  | Survey             |
 | ------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------ |
-| **Auto-scheduling**             | Moving a task moves everything that depends on it                    | Successors stay. `isDelayed` is calculated, but never shown                                            | –                  |
 | **Task table with columns**     | Edit duration, dates, predecessors, % and resources like in Excel    | The name, start, end, duration and % can be edited. Predecessors and people have no columns            | –                  |
 | **Baseline**                    | Saves the original plan and shows the delay against it               | None                                                                                                   | 89%                |
 | **People on tasks**             | Shows who does what, on the bars and in a column                     | None                                                                                                   | 74%                |
@@ -41,6 +39,7 @@ Grouped by priority for users of Microsoft Project in general, so it differs fro
 | **Filter, sort and group**     | Shows only late tasks, one person's tasks, and so on               | `sorting` and `filtering` options exist but do nothing                                                        | –                 |
 | **Project-wide critical path** | Shows what delays the final date, and how much slack each task has | Calculated for each linked chain, so a short chain that ends months early is also critical. Slack isn't shown | –                 |
 | **Progress tracking**          | Summary %, status date, actual dates, late tasks                   | Only % on normal tasks. Summaries have none                                                                   | –                 |
+| **Closing gaps**               | Tasks move earlier when the ones before them end earlier           | Auto-scheduling only moves tasks later. A separate command could close the gaps                               | –                 |
 | **Editing links**              | Change the type or lag of a link                                   | It has to be deleted and created again                                                                        | –                 |
 | **Notes and custom fields**    | Descriptions, status, department                                   | Name and one category                                                                                         | 68% (trade codes) |
 | **Costs**                      | Budget by task and resource                                        | None                                                                                                          | 79%               |

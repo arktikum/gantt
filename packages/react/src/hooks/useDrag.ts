@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from 'react'
 import type { DraggedDates } from './getDraggedDates.ts'
 
 import { getDraggedDates } from './getDraggedDates.ts'
+import { useAutoScheduling } from './useAutoScheduling.ts'
 import { useGantt, useTaskStore } from './useGantt.ts'
 
 export type DragType = 'move' | 'resize-start' | 'resize-end'
@@ -39,6 +40,7 @@ function sameDates(a: DraggedDates, b: DraggedDates): boolean {
 export function useDrag(onDragEnd?: (taskId: TaskId, startDate: Date, endDate: Date) => void): UseDragResult {
   const controller = useGantt()
   const taskStore = useTaskStore()
+  const schedule = useAutoScheduling()
   const [dragState, setDragState] = useState<DragState | null>(null)
   const dragRef = useRef<DragState | null>(null)
 
@@ -67,7 +69,7 @@ export function useDrag(onDragEnd?: (taskId: TaskId, startDate: Date, endDate: D
     if (dragRef.current?.active) {
       const { taskId, initialStartDate, initialEndDate } = dragRef.current
       suppressNextClick()
-      controller.extendTimelineToTask(taskId)
+      schedule(taskId)
 
       const computed = taskStore.getTaskDates(taskId)
       if (computed && !sameDates(computed, { startDate: initialStartDate, endDate: initialEndDate })) {
@@ -78,7 +80,7 @@ export function useDrag(onDragEnd?: (taskId: TaskId, startDate: Date, endDate: D
     setDragState(null)
     document.removeEventListener('mousemove', handleMouseMove)
     document.removeEventListener('mouseup', handleMouseUp)
-  }, [controller, taskStore, handleMouseMove, onDragEnd])
+  }, [taskStore, schedule, handleMouseMove, onDragEnd])
 
   const startDrag = useCallback(
     (taskId: TaskId, type: DragType, clientX: number) => {

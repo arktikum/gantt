@@ -20,6 +20,7 @@ const ROOT_TASK: Task = {
   endDate: new Date(),
   progress: 0,
   finished: false,
+  pinned: false,
 }
 
 export class TaskTree {

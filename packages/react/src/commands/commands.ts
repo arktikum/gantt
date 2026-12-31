@@ -1,4 +1,4 @@
-import type { TaskId } from '@arktikum/gantt-core'
+import type { TaskId, TaskStore } from '@arktikum/gantt-core'
 
 import { indentTasks, moveTasksDown, moveTasksUp, outdentTasks } from '@arktikum/gantt-core'
 
@@ -44,6 +44,16 @@ export const moveDownCommand: Command = {
   run: (context) => showMovedTasks(context, moveTasksDown(context.controller, context.taskStore, context.taskIds)),
 }
 
+export const keepInPlaceCommand: Command = {
+  name: 'Keep in place',
+  shortcuts: [],
+  isEnabled: ({ taskStore, taskIds }) => taskIds.some((id) => taskStore.get(id)?.type !== 'summary'),
+  run: ({ controller, taskStore, taskIds }) => {
+    const pinned = !areInPlace(taskStore, taskIds)
+    controller.updateTasks(new Map(taskIds.map((id) => [id, { pinned }])))
+  },
+}
+
 const removeTasksCommand: Command = {
   name: 'Remove tasks',
   shortcuts: REMOVE_SHORTCUTS,
@@ -69,6 +79,13 @@ export const COMMANDS: readonly Command[] = [
   removeTasksCommand,
   removeLinkCommand,
 ]
+
+export function areInPlace(taskStore: TaskStore, taskIds: readonly TaskId[]): boolean {
+  return taskIds.every((id) => {
+    const task = taskStore.get(id)
+    return task?.type === 'summary' || task?.pinned
+  })
+}
 
 function showMovedTasks({ controller }: CommandContext, [firstId]: readonly TaskId[]): void {
   if (firstId === undefined) return

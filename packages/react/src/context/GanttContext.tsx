@@ -10,6 +10,7 @@ export interface GanttContextValue {
   controller: GanttController
   taskStore: TaskStore
   editable: boolean
+  autoScheduling: boolean
   containerRef: RefObject<HTMLDivElement>
   components?: GanttComponents
 }
@@ -20,16 +21,24 @@ export interface GanttProviderProps {
   controller: GanttController
   taskStore: TaskStore
   editable?: boolean
+  autoScheduling?: boolean
   components?: GanttComponents
   children: ReactNode
 }
 
-export function GanttProvider({ controller, taskStore, editable = false, components, children }: GanttProviderProps) {
+export function GanttProvider({
+  controller,
+  taskStore,
+  editable = false,
+  autoScheduling = false,
+  components,
+  children,
+}: GanttProviderProps) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   const value = useMemo(
-    () => ({ controller, taskStore, editable, containerRef, components }),
-    [controller, taskStore, editable, components]
+    () => ({ controller, taskStore, editable, autoScheduling, containerRef, components }),
+    [controller, taskStore, editable, autoScheduling, components]
   )
 
   return <GanttContext.Provider value={value}>{children}</GanttContext.Provider>

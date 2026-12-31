@@ -1,6 +1,7 @@
-import type { TaskId } from '@arktikum/gantt-core'
+import type { GanttController, Task, TaskId, TaskStore } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
+import { startsTooEarly } from '@arktikum/gantt-core'
 import { Fragment, useCallback, useRef } from 'react'
 
 import type { MilestoneMarkerProps } from '@/components'
@@ -8,12 +9,11 @@ import type { ConnectionSide } from '@/hooks/useConnectionDrag.ts'
 
 import { MilestoneMarker } from '@/components'
 import { TaskIsland } from '@/components/TaskIsland/TaskIsland.tsx'
-import { useConnectionDragContext } from '@/context/index.ts'
+import { useConnectionDragContext, useGanttContext } from '@/context/index.ts'
 import {
   useContentOffset,
   useDependencySelection,
   useDrag,
-  useGantt,
   useLayout,
   useSelection,
   useTaskCreation,
@@ -49,7 +49,7 @@ export function TaskBars({
   renderSummaryBar,
   renderMilestone,
 }: TaskBarsProps) {
-  const controller = useGantt()
+  const { controller, taskStore, autoScheduling } = useGanttContext()
   const visibleTasks = useVisibleTasks()
   const layout = useLayout()
   const { selectTask, selectRange, selectedTaskIds, clearSelection } = useSelection()
@@ -148,6 +148,7 @@ export function TaskBars({
           const isBeingDragged = dragState?.taskId === task.id
           const isTarget = connectionTargetId === task.id
           const isSelected = selectedTaskIds.has(task.id)
+          const warning = autoScheduling ? getStartWarning(controller, taskStore, task) : undefined
 
           if (task.type == 'milestone') {
             const props: MilestoneMarkerProps = {
@@ -155,6 +156,7 @@ export function TaskBars({
               offsetX,
               offsetY,
               isSelected,
+              warning,
               isDragging: isBeingDragged,
               onClick: handleClick,
               onDoubleClick: handleDoubleClick,
@@ -204,6 +206,7 @@ export function TaskBars({
             offsetX,
             offsetY,
             isSelected,
+            warning,
             onClick: handleClick,
             onDoubleClick: handleDoubleClick,
             onDragStart: startDrag,
@@ -236,4 +239,10 @@ export function TaskBars({
       </div>
     </>
   )
+}
+
+/** Auto-scheduling doesn't move pinned tasks, so the user has to see that they start too early */
+function getStartWarning(controller: GanttController, taskStore: TaskStore, task: Task): string | undefined {
+  const isPinned = task.type !== 'summary' && task.pinned
+  return isPinned && startsTooEarly(controller, taskStore, task.id) ? 'Starts earlier than its links allow' : undefined
 }

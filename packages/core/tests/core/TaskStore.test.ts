@@ -229,6 +229,7 @@ describe('TaskStore', () => {
         type: 'milestone',
         name: 'A',
         date: new Date('2024-01-01'),
+        pinned: false,
         parentId: null,
         categoryId: 'todo',
       })

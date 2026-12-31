@@ -68,6 +68,10 @@ export class WorkingCalendar {
     return this.workingTimeToDate(new Date(workingTime.getTime() - MS_PER_DAY))
   }
 
+  addWorkingTime(date: Date, milliseconds: number): Date {
+    return this.workingTimeToDate(new Date(this.dateToWorkingTime(date).getTime() + milliseconds))
+  }
+
   private getWorkingLength(startDate: Date, endDate: Date): number {
     return this.dateToWorkingTime(endDate).getTime() - this.dateToWorkingTime(startDate).getTime()
   }

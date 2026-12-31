@@ -36,6 +36,8 @@ export interface ITaskStandard extends ITaskBase, ITaskHierarchy {
   readonly type: 'task'
   progress: number // 0-100
   finished: boolean
+  /** Auto-scheduling never moves the task */
+  pinned: boolean
   startDate: Date
   endDate: Date
 }
@@ -54,6 +56,7 @@ export interface ITaskSummary extends ITaskBase, ITaskHierarchy {
 export interface ITaskMilestone extends ITaskBase {
   readonly type: 'milestone'
   date: Date
+  pinned: boolean
   parentId: TaskId | null
 }
 
@@ -105,6 +108,7 @@ export interface ITaskInput {
   duration?: number // alternative to endDate (in days)
   progress?: number
   finished?: boolean
+  pinned?: boolean
   parentId?: TaskId | null
   categoryId?: CategoryId
 }
@@ -123,5 +127,6 @@ export type ITaskUpdate = {
   duration?: number
   progress?: number
   finished?: boolean
+  pinned?: boolean
   categoryId?: CategoryId | null // null clears the category
 }

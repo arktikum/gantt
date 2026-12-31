@@ -15,7 +15,7 @@ import {
 } from '@arktikum/components-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 
-import { useGantt } from '@/hooks/index.ts'
+import { useAutoScheduling, useGantt } from '@/hooks/index.ts'
 import { useTaskStore } from '@/hooks/useGantt.ts'
 
 import type { TaskDraft } from './taskDraft.ts'
@@ -34,6 +34,7 @@ export interface TaskEditorProps {
 export function TaskEditor({ task, categories = [], onClose }: TaskEditorProps) {
   const controller = useGantt()
   const taskStore = useTaskStore()
+  const schedule = useAutoScheduling()
   const ref = useRef<HTMLDivElement>(null)
   const id = useId()
   const [draft, setDraft] = useState<TaskDraft>({})
@@ -66,8 +67,10 @@ export function TaskEditor({ task, categories = [], onClose }: TaskEditorProps) 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     if (Object.keys(draft).length > 0) {
-      controller.updateTask(task.id, draft)
-      controller.extendTimelineToTask(task.id)
+      controller.batch(() => {
+        controller.updateTask(task.id, draft)
+        if (draft.startDate || draft.endDate || draft.type) schedule(task.id)
+      })
     }
     onClose()
   }

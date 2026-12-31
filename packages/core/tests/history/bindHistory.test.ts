@@ -6,6 +6,7 @@ import type { IDependencyInput, ITaskUpdate } from '@/types'
 import { GanttController } from '@/controller'
 import { DependencyGraph, TaskStore } from '@/core'
 import { bindHistory, bindToHistory, createHistory, IBoundHistory, IWritableHistory } from '@/history'
+import { scheduleTasks } from '@/scheduling'
 
 describe('bindHistory()', () => {
   let taskStore: TaskStore
@@ -67,10 +68,10 @@ describe('bindHistory()', () => {
   test('should undo and redo only the changed fields', () => {
     const updates: ITaskUpdate[] = []
     gantt.updateTask('a', { name: 'New', startDate: '2024-01-06', endDate: '2024-01-07', categoryId: 'x' })
-    const updateTask = gantt.updateTask.bind(gantt)
-    gantt.updateTask = (id, update) => {
-      updates.push(update)
-      return updateTask(id, update)
+    const updateTasks = gantt.updateTasks.bind(gantt)
+    gantt.updateTasks = (changes) => {
+      updates.push(...changes.values())
+      return updateTasks(changes)
     }
 
     history.back()
@@ -378,6 +379,28 @@ describe('bindHistory()', () => {
       assert.deepEqual(second.links(), ['bc', 'cd', 'ab'])
       second.binding.forward()
       assert.deepEqual(second.links(), ['bc', 'cd'])
+    })
+  })
+
+  test('should undo a new dependency together with the tasks that it moved', () => {
+    assertUndoRedo(() => {
+      gantt.batch(() => {
+        gantt.addDependency({ predecessorId: 'c1', successorId: 'm', lag: 10 })
+        assert.deepEqual(scheduleTasks(gantt, taskStore, ['m']), ['m'])
+      })
+    })
+  })
+
+  test('should undo a drag together with the tasks that it moved', () => {
+    gantt.addDependency({ predecessorId: 'c1', successorId: 'c2' })
+    gantt.updateTask('c2', { progress: 0 })
+    history.dispose()
+    history = bindHistory(gantt)
+
+    assertUndoRedo(() => {
+      gantt.updateTask('c1', { endDate: new Date('2024-01-04') })
+      gantt.updateTask('c1', { endDate: new Date('2024-01-05') })
+      assert.deepEqual(scheduleTasks(gantt, taskStore, ['c1']), ['c2'])
     })
   })
 })

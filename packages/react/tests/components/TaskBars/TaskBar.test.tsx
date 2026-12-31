@@ -22,6 +22,7 @@ function createTask(position: ILabelLayout['position']): ITaskComputed {
       parentId: null,
       progress: 0,
       finished: false,
+      pinned: false,
       startDate,
       endDate,
     },

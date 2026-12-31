@@ -1,3 +1,4 @@
+export { useAutoScheduling } from './useAutoScheduling.ts'
 export { useConnectionDrag } from './useConnectionDrag.ts'
 export type { ConnectionDragState, ConnectionSide, UseConnectionDragResult } from './useConnectionDrag.ts'
 export { useConnectionInteraction } from './useConnectionInteraction.ts'

@@ -551,13 +551,13 @@ describe('GanttController', () => {
     })
   })
 
-  describe('extendTimelineToTask()', () => {
+  describe('extendTimelineToTasks()', () => {
     const addTask = (startDate: string, endDate: string) =>
       gantt.addTask({ id: 't1', name: 'Task', startDate: new Date(startDate), endDate: new Date(endDate) })
 
     test('should extend the end', () => {
       addTask('2024-12-30', '2025-01-10')
-      gantt.extendTimelineToTask('t1')
+      gantt.extendTimelineToTasks(['t1'])
       assert.deepEqual(gantt.getTimelineConfig().endDate, new Date('2025-01-11'))
       assert.equal(gantt.viewport.x, 0)
     })
@@ -565,7 +565,7 @@ describe('GanttController', () => {
     test('should extend the start and keep the same dates in view', () => {
       gantt.setViewport({ x: 100 })
       addTask('2023-12-29', '2024-01-05')
-      gantt.extendTimelineToTask('t1')
+      gantt.extendTimelineToTasks(['t1'])
       assert.deepEqual(gantt.getTimelineConfig().startDate, new Date('2023-12-28'))
       assert.equal(gantt.viewport.x, 100 + 4 * 40)
     })
@@ -573,7 +573,7 @@ describe('GanttController', () => {
     test('should extend the start within the same calendar unit', () => {
       gantt.setTimelineConfig({ startDate: new Date('2024-05-15'), unit: 'month' })
       addTask('2024-05-10', '2024-06-10')
-      gantt.extendTimelineToTask('t1')
+      gantt.extendTimelineToTasks(['t1'])
       assert.ok(gantt.getTimelineConfig().startDate <= new Date('2024-05-10'))
     })
 
@@ -581,7 +581,7 @@ describe('GanttController', () => {
       gantt.setTimelineConfig({ startDate: new Date('2024-03-31'), unit: 'month' })
       gantt.setViewport({ x: 100 })
       addTask('2024-03-01', '2024-04-05')
-      gantt.extendTimelineToTask('t1')
+      gantt.extendTimelineToTasks(['t1'])
       assert.deepEqual(gantt.getTimelineConfig().startDate, new Date('2024-02-01'))
       assert.equal(gantt.viewport.x, 100 + 40)
     })
@@ -589,7 +589,7 @@ describe('GanttController', () => {
     test('should keep the range when the task fits', () => {
       const config = gantt.getTimelineConfig()
       addTask('2024-01-01', '2024-12-31')
-      gantt.extendTimelineToTask('t1')
+      gantt.extendTimelineToTasks(['t1'])
       assert.equal(gantt.getTimelineConfig(), config)
     })
   })
@@ -729,7 +729,7 @@ describe('GanttController', () => {
 
       const current = gantt.updateTask('t1', { startDate: '2024-01-05', endDate: '2024-01-07' })
 
-      assert.deepEqual(payloads, [{ taskId: 't1', change: { previous, current } }])
+      assert.deepEqual(payloads, [{ changes: [{ previous, current }] }])
       assert.deepEqual(gantt.updateTask('t1', { startDate: '2024-01-01', endDate: '2024-01-03' }), previous)
     })
 

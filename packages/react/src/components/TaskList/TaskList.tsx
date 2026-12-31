@@ -7,7 +7,14 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 
 import { TaskEditor } from '@/components/TaskEditor/index.ts'
 import { useGanttContext, useTaskListCollapseContext } from '@/context/index.ts'
-import { useContentOffset, useLayout, useSelection, useTaskCreation, useTaskEditing } from '@/hooks/index.ts'
+import {
+  useAutoScheduling,
+  useContentOffset,
+  useLayout,
+  useSelection,
+  useTaskCreation,
+  useTaskEditing,
+} from '@/hooks/index.ts'
 import { usePinnedAxes } from '@/hooks/usePinnedAxes.ts'
 import { useScrollSync } from '@/hooks/useScrollSync.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
@@ -70,6 +77,7 @@ export function TaskList({
   emptyPlaceholder,
 }: TaskListProps) {
   const { controller, taskStore, editable } = useGanttContext()
+  const schedule = useAutoScheduling()
   const layout = useLayout()
   const visibleTasks = useVisibleTasks()
   const { offsetY } = useContentOffset()
@@ -212,9 +220,9 @@ export function TaskList({
       if (!dates) return
 
       controller.updateTask(taskId, getColumnUpdate(column, value, dates, controller.getCalendar()))
-      controller.extendTimelineToTask(taskId)
+      if (column !== 'progress') schedule(taskId)
     },
-    [controller, taskStore]
+    [controller, taskStore, schedule]
   )
 
   const focusList = useCallback(() => content?.focus({ preventScroll: true }), [content])

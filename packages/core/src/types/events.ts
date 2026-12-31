@@ -29,8 +29,7 @@ export interface IGanttEventMap {
     readonly afterIds?: readonly (TaskId | null)[]
   }
   'tasks:updated': {
-    readonly taskId: TaskId
-    readonly change: ITaskChange
+    readonly changes: readonly ITaskChange[]
   }
   'tasks:removed': {
     readonly taskIds: readonly TaskId[]

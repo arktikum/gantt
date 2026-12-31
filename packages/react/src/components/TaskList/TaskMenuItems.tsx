@@ -4,8 +4,16 @@ import { EditIcon, MenuItem, MenuSection, TrashIcon } from '@arktikum/components
 
 import type { Command } from '@/types/command.ts'
 
-import { indentCommand, moveDownCommand, moveUpCommand, outdentCommand } from '@/commands/commands.ts'
+import {
+  areInPlace,
+  indentCommand,
+  keepInPlaceCommand,
+  moveDownCommand,
+  moveUpCommand,
+  outdentCommand,
+} from '@/commands/commands.ts'
 import { getShortcutLabel } from '@/commands/shortcuts.ts'
+import { CheckIcon } from '@/components/icons/CheckIcon.tsx'
 import { IndentIcon } from '@/components/icons/IndentIcon.tsx'
 import { MoveDownIcon } from '@/components/icons/MoveDownIcon.tsx'
 import { MoveUpIcon } from '@/components/icons/MoveUpIcon.tsx'
@@ -20,7 +28,7 @@ interface TaskMenuItemsProps {
 }
 
 export function TaskMenuItems({ taskId, onEdit, focusList }: TaskMenuItemsProps) {
-  const { controller, taskStore } = useGanttContext()
+  const { controller, taskStore, autoScheduling } = useGanttContext()
   const selectedIds = controller.getSelectedTaskIds()
   const context = { controller, taskStore, taskIds: selectedIds.has(taskId) ? [...selectedIds] : [taskId] }
 
@@ -43,6 +51,18 @@ export function TaskMenuItems({ taskId, onEdit, focusList }: TaskMenuItemsProps)
         >
           Edit
         </MenuItem>
+        {autoScheduling && (
+          <MenuItem
+            icon={
+              <CheckIcon
+                visibility={areInPlace(taskStore, context.taskIds) ? undefined : 'hidden'}
+                role="img"
+                aria-label="On"
+              />
+            }
+            {...getCommandProps(keepInPlaceCommand)}
+          />
+        )}
       </MenuSection>
       <MenuSection>
         <MenuItem

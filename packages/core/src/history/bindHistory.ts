@@ -33,7 +33,7 @@ export function bindToHistory(controller: GanttController, history: IWritableHis
 
   const unsubscribes = [
     controller.on('tasks:added', (added) => record(addTasksAction(added))),
-    controller.on('tasks:updated', ({ change }) => record(updateAction(change))),
+    controller.on('tasks:updated', ({ changes }) => record(updateAction(changes))),
     controller.on('tasks:removed', (removed) => record(removeTasksAction(removed))),
     controller.on('tasks:moved', (move) => {
       if (move.from.parentId !== move.to.parentId || move.from.afterId !== move.to.afterId) {
@@ -61,17 +61,24 @@ export function bindToHistory(controller: GanttController, history: IWritableHis
 }
 
 interface UpdateAction extends IHistoryAction<GanttController> {
-  kind: 'updateTask'
-  change: ITaskChange
+  kind: 'updateTasks'
+  changes: readonly ITaskChange[]
 }
 
 const MERGEABLE_FIELDS: readonly (readonly string[])[] = [['startDate', 'endDate', 'date'], ['progress']]
 
-function canMerge(last: ITaskChange, next: ITaskChange): boolean {
+/** `next` can have more tasks, because the ones after a dragged task move at the end of the drag */
+function canMerge(last: readonly ITaskChange[], next: readonly ITaskChange[]): boolean {
+  const nextIds = new Set(next.map(({ current }) => current.id))
   return (
-    last.current.id === next.current.id &&
-    MERGEABLE_FIELDS.some((fields) => changesOnly(last, fields) && changesOnly(next, fields))
+    last.every(({ current }) => nextIds.has(current.id)) &&
+    MERGEABLE_FIELDS.some((fields) => [...last, ...next].every((change) => changesOnly(change, fields)))
   )
+}
+
+function mergeChanges(last: readonly ITaskChange[], next: readonly ITaskChange[]): readonly ITaskChange[] {
+  const lastPrevious = new Map(last.map(({ previous }) => [previous.id, previous]))
+  return next.map(({ previous, current }) => ({ previous: lastPrevious.get(current.id) ?? previous, current }))
 }
 
 function changesOnly({ previous, current }: ITaskChange, fields: readonly string[]): boolean {
@@ -87,19 +94,24 @@ function changedFields(from: Task, to: Task): ITaskUpdate {
 }
 
 function isUpdateAction(action: IHistoryAction<GanttController>): action is UpdateAction {
-  return action.kind === 'updateTask'
+  return action.kind === 'updateTasks'
 }
 
-function updateAction(change: ITaskChange): UpdateAction {
-  const { previous, current } = change
+function updateAction(changes: readonly ITaskChange[]): UpdateAction {
   return {
-    kind: 'updateTask',
-    change,
-    undo: (controller: GanttController) => controller.updateTask(current.id, changedFields(current, previous)),
-    redo: (controller: GanttController) => controller.updateTask(current.id, changedFields(previous, current)),
+    kind: 'updateTasks',
+    changes,
+    undo: (controller: GanttController) =>
+      controller.updateTasks(
+        new Map(changes.map(({ previous, current }) => [current.id, changedFields(current, previous)]))
+      ),
+    redo: (controller: GanttController) =>
+      controller.updateTasks(
+        new Map(changes.map(({ previous, current }) => [current.id, changedFields(previous, current)]))
+      ),
     merge: (action: IHistoryAction<GanttController>) => {
-      if (isUpdateAction(action) && canMerge(change, action.change)) {
-        return updateAction({ previous, current: action.change.current })
+      if (isUpdateAction(action) && canMerge(changes, action.changes)) {
+        return updateAction(mergeChanges(changes, action.changes))
       }
     },
   }

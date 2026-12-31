@@ -35,6 +35,8 @@ export interface GanttProps {
   taskStore: TaskStore
   /** Shortcuts for the selection, menus in the task list and editing of its cells. Doesn't affect dragging in the chart. */
   editable?: boolean
+  /** Moves the tasks after a changed one if they would start too early. Turning it on doesn't move anything. */
+  autoScheduling?: boolean
   children?: ReactNode
   className?: string
   components?: GanttComponents
@@ -49,6 +51,7 @@ export function Gantt({
   controller,
   taskStore,
   editable,
+  autoScheduling,
   children,
   className,
   components,
@@ -61,6 +64,7 @@ export function Gantt({
       controller={controller}
       taskStore={taskStore}
       editable={editable}
+      autoScheduling={autoScheduling}
       components={components}
     >
       <ConnectionDragProvider onConnectionCreated={onConnectionCreated}>

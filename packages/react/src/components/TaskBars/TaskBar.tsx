@@ -20,6 +20,7 @@ export interface TaskBarProps {
   offsetX: number
   offsetY: number
   isSelected: boolean
+  warning?: string
   onClick: (taskId: TaskId, e: React.MouseEvent) => void
   onDoubleClick: (taskId: TaskId) => void
   onDragStart?: (taskId: TaskId, type: DragType, clientX: number) => void
@@ -36,6 +37,7 @@ export const TaskBar = memo(function TaskBar({
   offsetX,
   offsetY,
   isSelected,
+  warning,
   onClick,
   onDoubleClick,
   onDragStart,
@@ -53,6 +55,7 @@ export const TaskBar = memo(function TaskBar({
   if (task.isRelaxedCritical) classNames.push(styles.critical)
   if (isSelected) classNames.push(styles.selected)
   if (isDragging) classNames.push(styles.dragging)
+  if (warning) classNames.push(styles.warning)
   if (isConnectionTarget) classNames.push(styles.connectionTarget)
   if (task.layout.bar.width < MIN_WIDTH_FOR_GRIPS) classNames.push(styles.narrow)
 
@@ -72,6 +75,7 @@ export const TaskBar = memo(function TaskBar({
   return (
     <div
       className={classNames.join(' ')}
+      title={warning}
       style={{
         left: task.layout.bar.x - offsetX,
         top: task.layout.bar.y - offsetY,

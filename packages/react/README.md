@@ -99,6 +99,16 @@ The name and the columns are also edited in the list itself, by a double click o
 
 A new start moves the task and keeps its working days. A new end changes its duration, and a new duration changes its end. The dates, the duration and the progress of a summary can't be edited, because they come from its subtasks. A milestone has only a start.
 
+### Auto-scheduling
+
+With `autoScheduling`, a changed task also moves the tasks after it, but only if they would start earlier than their links allow. It works for dragging, for the dates and the duration in the list and in the task editor, and for new links:
+
+```tsx
+<Gantt controller={gantt} taskStore={taskStore} editable autoScheduling={autoScheduling}>
+```
+
+Tasks with a progress above 0% don't move. The user can also turn on "Keep in place" in the menu of a task, which sets `pinned`. Such a task gets a red outline when it starts too early. Turning `autoScheduling` on doesn't move anything until the next change.
+
 ### Custom chart layers
 
 Content inside `Gantt.ScrollContainer` scrolls natively. Position elements in chart coordinates and subtract `useContentOffset()`, which is only non-zero along an axis too long for native scrolling, where the content is pinned to the viewport:

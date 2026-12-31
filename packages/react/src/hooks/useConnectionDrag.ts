@@ -2,6 +2,7 @@ import type { DependencyType, TaskId } from '@arktikum/gantt-core'
 
 import { useCallback, useRef, useState } from 'react'
 
+import { useAutoScheduling } from './useAutoScheduling.ts'
 import { useGantt } from './useGantt.ts'
 
 export type ConnectionSide = 'start' | 'end'
@@ -34,6 +35,7 @@ export function useConnectionDrag(
   onConnectionCreated?: (predecessorId: TaskId, successorId: TaskId, type: DependencyType) => void,
 ): UseConnectionDragResult {
   const controller = useGantt()
+  const schedule = useAutoScheduling()
   const [dragState, setDragState] = useState<ConnectionDragState | null>(null)
   const dragRef = useRef<ConnectionDragState | null>(null)
 
@@ -53,10 +55,10 @@ export function useConnectionDrag(
     if (state?.targetTaskId && state.targetTaskId !== state.sourceTaskId) {
       const type = resolveDependencyType(state.sourceSide, state.targetSide)
       try {
-        controller.addDependency({
-          predecessorId: state.sourceTaskId,
-          successorId: state.targetTaskId,
-          type,
+        const { sourceTaskId: predecessorId, targetTaskId: successorId } = state
+        controller.batch(() => {
+          controller.addDependency({ predecessorId, successorId, type })
+          schedule(successorId)
         })
         onConnectionCreated?.(state.sourceTaskId, state.targetTaskId, type)
       } catch {
@@ -68,7 +70,7 @@ export function useConnectionDrag(
     setDragState(null)
     document.removeEventListener('mousemove', handleMouseMove)
     document.removeEventListener('mouseup', handleMouseUp)
-  }, [controller, handleMouseMove, onConnectionCreated])
+  }, [controller, schedule, handleMouseMove, onConnectionCreated])
 
   const startConnectionDrag = useCallback(
     (taskId: TaskId, side: ConnectionSide, clientX: number, clientY: number) => {

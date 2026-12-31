@@ -17,6 +17,7 @@ export interface MilestoneMarkerProps {
   offsetX: number
   offsetY: number
   isSelected: boolean
+  warning?: string
   isDragging: boolean
   onClick: (taskId: TaskId, e: React.MouseEvent) => void
   onDoubleClick: (taskId: TaskId) => void
@@ -33,6 +34,7 @@ export const MilestoneMarker = memo(function MilestoneMarker({
   offsetX,
   offsetY,
   isSelected,
+  warning,
   isDragging,
   onClick,
   onDoubleClick,
@@ -47,6 +49,7 @@ export const MilestoneMarker = memo(function MilestoneMarker({
   if (task.isRelaxedCritical) classNames.push(styles.critical)
   if (isSelected) classNames.push(styles.selected)
   if (isDragging) classNames.push(styles.dragging)
+  if (warning) classNames.push(styles.warning)
   if (isConnectionTarget) classNames.push(styles.connectionTarget)
 
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -70,6 +73,7 @@ export const MilestoneMarker = memo(function MilestoneMarker({
   return (
     <div
       className={classNames.join(' ')}
+      title={warning}
       style={{
         left: task.layout.bar.x - offsetX - MILESTONE_SIZE / 2,
         top: task.layout.bar.y - offsetY + task.layout.bar.height / 2 - MILESTONE_SIZE / 2,

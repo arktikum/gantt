@@ -35,6 +35,11 @@
 .milestone.selected::before {
 }
 
+.milestone.warning::before {
+  outline: 2px solid var(--gantt-start-warning);
+  outline-offset: 2px;
+}
+
 .milestone.connectionTarget::before {
   outline: 2px solid var(--gantt-connector-color);
   outline-offset: 2px;

@@ -382,6 +382,7 @@ export class TaskStore {
           type: 'milestone',
           name: input.name,
           date: toDate(input.startDate, now),
+          pinned: input.pinned ?? false,
           parentId: input.parentId ?? null,
           categoryId: input.categoryId,
         }
@@ -408,6 +409,7 @@ export class TaskStore {
           endDate,
           progress: clampProgress(input.progress ?? 0),
           finished: input.finished ?? false,
+          pinned: input.pinned ?? false,
           parentId: input.parentId ?? null,
           categoryId: input.categoryId,
         }
@@ -429,7 +431,7 @@ export class TaskStore {
   }
 
   private applyUpdates(task: Task, updates: ITaskUpdate): Task {
-    const { name, startDate, endDate, duration, progress, finished } = updates
+    const { name, startDate, endDate, duration, progress, finished, pinned } = updates
     const categoryId = updates.categoryId === undefined ? task.categoryId : (updates.categoryId ?? undefined)
 
     switch (task.type) {
@@ -439,6 +441,7 @@ export class TaskStore {
           name: name ?? task.name,
           categoryId,
           date: startDate !== undefined ? toDate(startDate, task.date) : task.date,
+          pinned: pinned ?? task.pinned,
         }
       }
 
@@ -472,6 +475,7 @@ export class TaskStore {
           endDate: newEndDate,
           progress: progress !== undefined ? clampProgress(progress) : task.progress,
           finished: finished !== undefined ? finished : task.finished,
+          pinned: pinned ?? task.pinned,
         }
       }
     }

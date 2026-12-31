@@ -55,6 +55,7 @@ export function App() {
   const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
   const [sidebarWidth, setSidebarWidth] = useState<number>()
   const [criticalPathEnabled, setCriticalPathEnabled] = useState(true)
+  const [autoScheduling, setAutoScheduling] = useState(false)
   const [snapTo, setSnapTo] = useState<ITimelineConfig['snapTo']>()
 
   useLayoutEffect(() => {
@@ -195,6 +196,7 @@ export function App() {
           controller={gantt}
           taskStore={taskStore}
           editable
+          autoScheduling={autoScheduling}
           taskListCollapsible={false}
         >
           <Gantt.Container gap={8}>
@@ -329,6 +331,9 @@ export function App() {
             <Button onClick={() => gantt.scrollToToday()}>Today</Button>
             <Button onClick={() => setCriticalPathEnabled((prev) => !prev)}>
               {criticalPathEnabled ? 'Hide critical path' : 'Show critical path'}
+            </Button>
+            <Button onClick={() => setAutoScheduling((prev) => !prev)}>
+              {autoScheduling ? 'Auto-scheduling: on' : 'Auto-scheduling: off'}
             </Button>
           </FloatingToolbarSection>
         </FloatingToolbar>

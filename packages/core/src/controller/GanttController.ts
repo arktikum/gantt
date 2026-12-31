@@ -24,6 +24,7 @@ import {
   IGanttEventMap,
   IGanttOptions,
   IRemovedTask,
+  ITaskChange,
   ITaskComputed,
   ITaskInput,
   ITaskInsertion,
@@ -178,19 +179,25 @@ export class GanttController {
   }
 
   updateTask(id: TaskId, updates: ITaskUpdate): Task | undefined {
-    const previous = this.taskStore.get(id)
-    const task = this.taskStore.update(id, updates)
+    return this.updateTasks(new Map([[id, updates]]))[0]
+  }
 
-    if (previous && task) {
-      this.invalidateTaskCache(id)
-      this.recalculate()
-      this.events.emit('tasks:updated', {
-        taskId: id,
-        change: { previous, current: task },
-      })
+  updateTasks(updates: ReadonlyMap<TaskId, ITaskUpdate>): readonly Task[] {
+    const changes: ITaskChange[] = []
+    for (const [id, update] of updates) {
+      const previous = this.taskStore.get(id)
+      const current = this.taskStore.update(id, update)
+      if (previous && current) {
+        changes.push({ previous, current })
+        this.invalidateTaskCache(id)
+      }
     }
 
-    return task
+    if (changes.length > 0) {
+      this.recalculate()
+      this.events.emit('tasks:updated', { changes })
+    }
+    return changes.map(({ current }) => current)
   }
 
   removeTask(id: TaskId): boolean {
@@ -263,6 +270,14 @@ export class GanttController {
       !this.taskStore.ancestors(predecessorId).includes(successorId) &&
       !this.taskStore.ancestors(successorId).includes(predecessorId)
     )
+  }
+
+  getPredecessors(taskId: TaskId): readonly IDependency[] {
+    return this.dependencyGraph.getPredecessors(taskId)
+  }
+
+  getSuccessors(taskId: TaskId): readonly IDependency[] {
+    return this.dependencyGraph.getSuccessors(taskId)
   }
 
   addDependency(input: IDependencyInput): IDependency {
@@ -552,18 +567,22 @@ export class GanttController {
     }
   }
 
-  extendTimelineToTask(taskId: TaskId): void {
-    const dates = this.taskStore.getTaskDates(taskId)
-    if (!dates) return
-
+  extendTimelineToTasks(taskIds: readonly TaskId[]): void {
     const { startDate, endDate, unit } = this.timeline.config
+    let firstDate = startDate
+    let lastDate = endDate
+    for (const id of taskIds) {
+      const dates = this.taskStore.getTaskDates(id)
+      if (dates && dates.startDate < firstDate) firstDate = dates.startDate
+      if (dates && dates.endDate > lastDate) lastDate = dates.endDate
+    }
 
-    if (dates.startDate < startDate) {
-      const unitsFromStart = this.timeline.getUnitCountBetween(startDate, dates.startDate)
+    if (firstDate < startDate) {
+      const unitsFromStart = this.timeline.getUnitCountBetween(startDate, firstDate)
       this.setTimelineConfig({ startDate: this.timeline.getColumnDate(unitsFromStart - 1) })
     }
-    if (dates.endDate > endDate) {
-      this.setTimelineConfig({ endDate: this.timeline.addUnit(dates.endDate, unit, 1) })
+    if (lastDate > endDate) {
+      this.setTimelineConfig({ endDate: this.timeline.addUnit(lastDate, unit, 1) })
     }
   }
 
