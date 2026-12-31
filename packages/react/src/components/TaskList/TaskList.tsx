@@ -1,28 +1,12 @@
 import type { ITaskCategory, ITaskComputed, TaskId } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
-import {
-  CollapseIcon,
-  IconButton,
-  List,
-  ListHeader,
-  ListHeaderColumn,
-  PlusIcon,
-  Sidebar,
-} from '@arktikum/components-react'
+import { CollapseIcon, IconButton, List, ListHeader, ListHeaderColumn, Sidebar } from '@arktikum/components-react'
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 
 import { TaskEditor } from '@/components/TaskEditor/index.ts'
 import { useTaskListCollapseContext } from '@/context/index.ts'
-import {
-  useContentOffset,
-  useGantt,
-  useLayout,
-  useOutline,
-  useSelection,
-  useTaskCreation,
-  useTaskEditing,
-} from '@/hooks/index.ts'
+import { useContentOffset, useGantt, useLayout, useOutline, useSelection, useTaskEditing } from '@/hooks/index.ts'
 import { useTaskStore } from '@/hooks/useGantt.ts'
 import { usePinnedAxes } from '@/hooks/usePinnedAxes.ts'
 import { useScrollSync } from '@/hooks/useScrollSync.ts'
@@ -32,6 +16,7 @@ import type { TaskListColumn } from './columns.ts'
 import type { TaskListRowProps } from './TaskListRow.tsx'
 import type { TaskActions } from './TaskMenuItems.tsx'
 
+import { AddTaskMenu } from './AddTaskMenu.tsx'
 import { COLUMNS, getColumnsWidth } from './columns.ts'
 import { ColumnsMenu } from './ColumnsMenu.tsx'
 import styles from './TaskList.module.css'
@@ -54,7 +39,7 @@ export interface TaskListProps {
   columns?: readonly TaskListColumn[]
   /** Adds a menu to the header where the user shows and hides `columns`. */
   onColumnsChange?: (columns: TaskListColumn[]) => void
-  /** Adds a button that creates a task and a menu in the rows that edits, indents, outdents or removes a task */
+  /** Adds a menu that creates a task, a milestone or a summary, and a menu in the rows that edits, indents, outdents or removes a task */
   editable?: boolean
   onTaskClick?: (taskId: TaskId) => void
   onNavigate?: (taskId: TaskId, e: React.MouseEvent) => void
@@ -94,7 +79,6 @@ export function TaskList({
   const [content, setContent] = useState<HTMLDivElement | null>(null)
   const { selectTask, selectRange, selectedTaskIds } = useSelection()
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
-  const { createTaskAtToday } = useTaskCreation()
   const { indent, outdent } = useOutline({ hotkeys: editable })
   const taskListCollapse = useTaskListCollapseContext()
   const collapsible = taskListCollapse?.collapsible === true
@@ -238,14 +222,7 @@ export function TaskList({
           {collapseIcon ?? <CollapseIcon />}
         </IconButton>
       )}
-      {editable && (
-        <IconButton
-          title="Add task"
-          onClick={createTaskAtToday}
-        >
-          <PlusIcon />
-        </IconButton>
-      )}
+      {editable && <AddTaskMenu />}
     </>
   )
 

@@ -4,7 +4,7 @@ import { beforeEach, describe, test } from 'vitest'
 import { GanttController } from '@/controller'
 import { TaskStore } from '@/core'
 import { bindHistory } from '@/history'
-import { indentTasks, outdentTasks } from '@/outline'
+import { indentTasks, insertSummary, outdentTasks } from '@/outline'
 
 describe('outline', () => {
   let store: TaskStore
@@ -57,11 +57,11 @@ describe('outline', () => {
     })
 
     test('should not move a task under the one it is linked to', () => {
-      addTasks(['a'], ['b'], ['c'], ['d'])
+      addTasks(['a'], ['b'])
       gantt.addDependency({ predecessorId: 'a', successorId: 'b' })
 
-      assert.deepEqual(indentTasks(gantt, store, ['b', 'd']), ['d'])
-      assert.deepEqual(outline(), ['a', 'b', 'c+', '.d'])
+      assert.throws(() => indentTasks(gantt, store, ['b']))
+      assert.deepEqual(outline(), ['a', 'b'])
     })
 
     test('should expand the new parent', () => {
@@ -108,6 +108,38 @@ describe('outline', () => {
       outdentTasks(gantt, store, ['a1', 'a2'])
 
       assert.deepEqual(outline(), ['a', 'a1', 'a2'])
+    })
+  })
+
+  describe('insertSummary()', () => {
+    const insert = (ids: string[]) => {
+      const { id } = insertSummary(gantt, store, 'New', ids)
+      return outline().map((row) => row.replace(String(id), 'new'))
+    }
+
+    test('should wrap tasks of different groups at the place of the first one', () => {
+      addTasks(['a'], ['a1', 'a'], ['a2', 'a'], ['b'], ['b1', 'b'], ['c'])
+
+      assert.deepEqual(insert(['c', 'b', 'b1', 'a2']), ['a+', '.a1', '.new+', '..a2', '..b+', '...b1', '..c'])
+    })
+
+    test('should add an empty summary to the end when there is nothing to wrap', () => {
+      addTasks(['a'])
+
+      assert.deepEqual(insert([]), ['a', 'new+'])
+    })
+
+    test('should be undone in one step', () => {
+      addTasks(['a'], ['b'], ['c'])
+      const history = bindHistory(gantt)
+      const before = store.getAll()
+      insertSummary(gantt, store, 'New', ['b', 'c'])
+      const after = store.getAll()
+
+      history.back()
+      assert.deepEqual(store.getAll(), before)
+      history.forward()
+      assert.deepEqual(store.getAll(), after)
     })
   })
 

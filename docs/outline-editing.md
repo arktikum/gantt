@@ -58,15 +58,15 @@ What works:
 - Showing a tree of any depth, if it comes from the data.
 - Collapsing and expanding summaries.
 - Indent and outdent of the selected tasks, in the row menu or with `Alt+Shift+Right` and `Alt+Shift+Left`.
+- Adding a milestone or a summary. If tasks are selected, they move into the new summary.
 - Switching a task between a normal one and a milestone in the edit panel.
 - Dragging a task to another place in the list, also next to the tasks of another group.
 
 What is missing:
 
-- Creating a summary or a milestone in the chart. A new task is always a normal one.
 - Dropping a task into an empty summary, because it can only be dropped before or after another task.
 
-So groups can be built from a plain list, but a group or a milestone can't be added directly.
+So a plan can be built from scratch, and tasks get into an empty summary only with an indent.
 
 ## Not a part of it
 

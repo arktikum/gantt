@@ -21,6 +21,8 @@ export function useOutline({ hotkeys }: UseOutlineOptions): UseOutlineResult {
   const controller = useGantt()
   const taskStore = useTaskStore()
 
+  // TODO: show a notification when `indentTasks` throws because of linked tasks
+
   useEffect(() => {
     if (!hotkeys) return
 

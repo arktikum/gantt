@@ -1,6 +1,8 @@
 import type { GanttController } from '@/controller/GanttController.ts'
 import type { TaskStore } from '@/core/TaskStore.ts'
-import type { ITaskPosition, TaskId } from '@/types/index.ts'
+import type { ITaskPosition, Task, TaskId } from '@/types/index.ts'
+
+import { invariant } from '@/utils/invariant.ts'
 
 export function indentTasks(
   controller: GanttController,
@@ -45,13 +47,35 @@ export function outdentTasks(
   return controller.batch(() => getOutermostTasks(taskStore, ids).toReversed().filter(outdent).toReversed())
 }
 
+export function insertSummary(
+  controller: GanttController,
+  taskStore: TaskStore,
+  name: string,
+  ids: readonly TaskId[]
+): Task {
+  return controller.batch(() => {
+    const subtasks = getOutermostTasks(taskStore, ids)
+    const position = subtasks[0] !== undefined ? taskStore.getPosition(subtasks[0]) : undefined
+    const summary = position
+      ? controller.addTaskAfter({ name, type: 'summary', parentId: position.parentId }, position.afterId)
+      : controller.addTask({ name, type: 'summary' })
+
+    for (const id of subtasks) {
+      const afterId = taskStore.getChildren(summary.id).at(-1) ?? null
+      moveTask(controller, taskStore, id, { parentId: summary.id, afterId })
+    }
+    return summary
+  })
+}
+
 function moveTask(
   controller: GanttController,
   taskStore: TaskStore,
   id: TaskId,
   { parentId, afterId }: ITaskPosition
 ): boolean {
-  controller.moveTask(id, parentId, afterId)
+  const moved = controller.moveTask(id, parentId, afterId)
+  invariant(moved, `Task "${id}" can't be a subtask of "${parentId}", because they are linked`)
   return taskStore.get(id)?.parentId === parentId
 }
 

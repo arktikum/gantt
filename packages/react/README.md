@@ -77,7 +77,7 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 
 ### Editing in the task list
 
-`editable` adds a button to the header that creates a task, and a menu to the rows, where the user opens a task editor below the list, indents, outdents or removes the task with its subtasks. `Alt+Shift+Right` and `Alt+Shift+Left` indent and outdent the selected tasks:
+`editable` adds a menu to the header that creates a task, a milestone or a summary around the selected tasks, and a menu to the rows, where the user opens a task editor below the list, indents, outdents or removes the task with its subtasks. `Alt+Shift+Right` and `Alt+Shift+Left` indent and outdent the selected tasks:
 
 ```tsx
 <Gantt.TaskList editable />

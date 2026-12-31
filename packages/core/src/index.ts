@@ -98,7 +98,7 @@ export { VirtualizationController } from './layout/VirtualizationController.ts'
 
 export { EventEmitter } from './events/EventEmitter.ts'
 
-export { indentTasks, outdentTasks } from './outline/index.ts'
+export { indentTasks, insertSummary, outdentTasks } from './outline/index.ts'
 export { bindHistory, bindToHistory } from './history/bindHistory.ts'
 export type { IBoundHistory } from './history/bindHistory.ts'
 export { createHistory } from './history/history.ts'
