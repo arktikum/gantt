@@ -2,6 +2,7 @@ import type { DependencyId } from '@arktikum/gantt-core'
 
 import { useCallback, useEffect, useReducer } from 'react'
 
+import { isTextField } from './isTextField.ts'
 import { useGantt } from './useGantt.ts'
 
 export interface UseDependencySelectionResult {
@@ -25,8 +26,7 @@ export function useDependencySelection(): UseDependencySelectionResult {
       if (selectedDependencyId === null) return
       if (e.key !== 'Backspace' && e.key !== 'Delete') return
 
-      const target = e.target as HTMLElement
-      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return
+      if (isTextField(e.target)) return
 
       e.preventDefault()
       controller.removeDependency(selectedDependencyId)

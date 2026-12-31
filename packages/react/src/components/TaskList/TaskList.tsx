@@ -10,11 +10,19 @@ import {
   PlusIcon,
   Sidebar,
 } from '@arktikum/components-react'
-import { Fragment, useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 
 import { TaskEditor } from '@/components/TaskEditor/index.ts'
 import { useTaskListCollapseContext } from '@/context/index.ts'
-import { useContentOffset, useGantt, useLayout, useSelection, useTaskCreation, useTaskEditing } from '@/hooks/index.ts'
+import {
+  useContentOffset,
+  useGantt,
+  useLayout,
+  useOutline,
+  useSelection,
+  useTaskCreation,
+  useTaskEditing,
+} from '@/hooks/index.ts'
 import { useTaskStore } from '@/hooks/useGantt.ts'
 import { usePinnedAxes } from '@/hooks/usePinnedAxes.ts'
 import { useScrollSync } from '@/hooks/useScrollSync.ts'
@@ -22,6 +30,7 @@ import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
 import type { TaskListColumn } from './columns.ts'
 import type { TaskListRowProps } from './TaskListRow.tsx'
+import type { TaskActions } from './TaskMenuItems.tsx'
 
 import { COLUMNS, getColumnsWidth } from './columns.ts'
 import { ColumnsMenu } from './ColumnsMenu.tsx'
@@ -45,7 +54,7 @@ export interface TaskListProps {
   columns?: readonly TaskListColumn[]
   /** Adds a menu to the header where the user shows and hides `columns`. */
   onColumnsChange?: (columns: TaskListColumn[]) => void
-  /** Adds a button that creates a task and a menu in the rows that opens a task editor or removes the task */
+  /** Adds a button that creates a task and a menu in the rows that edits, indents, outdents or removes a task */
   editable?: boolean
   onTaskClick?: (taskId: TaskId) => void
   onNavigate?: (taskId: TaskId, e: React.MouseEvent) => void
@@ -86,6 +95,7 @@ export function TaskList({
   const { selectTask, selectRange, selectedTaskIds } = useSelection()
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
   const { createTaskAtToday } = useTaskCreation()
+  const { indent, outdent } = useOutline({ hotkeys: editable })
   const taskListCollapse = useTaskListCollapseContext()
   const collapsible = taskListCollapse?.collapsible === true
   // Kept here, because the sidebar is unmounted while the list is collapsed
@@ -192,11 +202,9 @@ export function TaskList({
     [stopEditing]
   )
 
-  const handleRemove = useCallback(
-    (taskId: TaskId) => {
-      controller.removeTask(taskId)
-    },
-    [controller]
+  const actions = useMemo<TaskActions>(
+    () => ({ edit: setEditorTaskId, indent, outdent, remove: (taskId) => controller.removeTask(taskId) }),
+    [controller, indent, outdent]
   )
 
   const handleWidthChange = (width: number) => {
@@ -263,8 +271,8 @@ export function TaskList({
       onToggleCollapse: handleToggleCollapse,
       onCommitEdit: handleCommitEdit,
       onCancelEdit: handleCancelEdit,
-      onEdit: editable ? setEditorTaskId : undefined,
-      onRemove: editable ? handleRemove : undefined,
+      actions: editable ? actions : undefined,
+      canIndent: taskStore.getPosition(row.id)?.afterId != null,
       draggable: editingTaskId !== row.id,
       onDragStart: handleDragStart,
       onDragOver: handleDragOver,

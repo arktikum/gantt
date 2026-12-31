@@ -2,6 +2,7 @@ import type { TaskId } from '@arktikum/gantt-core'
 
 import { useCallback, useEffect, useReducer, useRef } from 'react'
 
+import { isTextField } from './isTextField.ts'
 import { useGantt } from './useGantt.ts'
 
 export interface UseSelectionResult {
@@ -33,8 +34,7 @@ export function useSelection(): UseSelectionResult {
       if (selectedRef.current.size === 0) return
       if (e.key !== 'Backspace' && e.key !== 'Delete') return
 
-      const target = e.target as HTMLElement
-      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return
+      if (isTextField(e.target)) return
 
       e.preventDefault()
       const ids = selectedRef.current
