@@ -159,21 +159,7 @@ export class VirtualizationController {
     const scaleX = this.scaleX(currentViewport)
     const scaleY = this.scaleY(currentViewport)
     const upscaledViewport = upscaleViewport(currentViewport, scaleX, scaleY)
-
-    const { rowHeight } = this._config
     let newX = upscaledViewport.x
-    let newY = upscaledViewport.y
-
-    const rowTop = rowIndex * rowHeight
-    const rowBottom = rowTop + rowHeight
-    const uncoveredHeight = upscaledViewport.height - (currentViewport.bottomInset ?? 0)
-    const viewportBottom = upscaledViewport.y + uncoveredHeight
-
-    if (rowTop < upscaledViewport.y) {
-      newY = rowTop
-    } else if (rowBottom > viewportBottom) {
-      newY = rowBottom - uncoveredHeight
-    }
 
     const taskStartX = this.timeline.dateToPixel(taskStartDate)
     const taskEndX = this.timeline.dateToPixel(taskEndDate)
@@ -185,14 +171,31 @@ export class VirtualizationController {
       newX = taskEndX - upscaledViewport.width + 20
     }
 
-    newX = Math.max(0, newX)
-    newY = Math.max(0, newY)
-
     return {
       ...upscaledViewport,
-      x: downscalePx(newX, scaleX),
-      y: downscalePx(newY, scaleY),
+      x: downscalePx(Math.max(0, newX), scaleX),
+      y: this.scrollToTaskVertically(rowIndex, currentViewport).y,
     }
+  }
+
+  scrollToTaskVertically(rowIndex: number, currentViewport: IViewport): IViewport {
+    const scaleX = this.scaleX(currentViewport)
+    const scaleY = this.scaleY(currentViewport)
+    const upscaledViewport = upscaleViewport(currentViewport, scaleX, scaleY)
+
+    const { rowHeight } = this._config
+    const rowTop = rowIndex * rowHeight
+    const rowBottom = rowTop + rowHeight
+    const uncoveredHeight = upscaledViewport.height - (currentViewport.bottomInset ?? 0)
+    let newY = upscaledViewport.y
+
+    if (rowTop < upscaledViewport.y) {
+      newY = rowTop
+    } else if (rowBottom > upscaledViewport.y + uncoveredHeight) {
+      newY = rowBottom - uncoveredHeight
+    }
+
+    return { ...currentViewport, y: downscalePx(Math.max(0, newY), scaleY) }
   }
 
   scrollToDate(date: Date, currentViewport: IViewport, alignment: 'start' | 'center' | 'end' = 'center'): IViewport {

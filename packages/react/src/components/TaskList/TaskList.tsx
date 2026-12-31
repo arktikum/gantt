@@ -203,18 +203,20 @@ export function TaskList({
     [controller]
   )
 
+  const focusList = useCallback(() => content?.focus({ preventScroll: true }), [content])
+
   // The name input is removed together with the focus, and the keyboard would stop controlling the list
   const wasEditingRef = useRef(false)
   useEffect(() => {
     if (editable && wasEditingRef.current && editingTaskId === null && document.activeElement === document.body) {
-      content?.focus({ preventScroll: true })
+      focusList()
     }
     wasEditingRef.current = editingTaskId !== null
-  }, [editable, editingTaskId, content])
+  }, [editable, editingTaskId, focusList])
 
   const handleEditorClose = () => {
     setEditorTaskId(null)
-    content?.focus({ preventScroll: true })
+    focusList()
   }
 
   const handleWidthChange = (width: number) => {
@@ -276,6 +278,7 @@ export function TaskList({
       onCommitEdit: handleCommitEdit,
       onCancelEdit: handleCancelEdit,
       onEdit: editable ? setEditorTaskId : undefined,
+      focusList,
       activeColumn: isActive ? activeColumn : null,
       isEditingColumn: isActive && isEditingColumn,
       onColumnChange: handleColumnChange,

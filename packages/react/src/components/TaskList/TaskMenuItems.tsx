@@ -13,9 +13,11 @@ import { useGanttContext } from '@/context/index.ts'
 interface TaskMenuItemsProps {
   taskId: TaskId
   onEdit: (taskId: TaskId) => void
+  /** The row with the menu may be moved or removed, and the focus would be lost */
+  focusList?: () => void
 }
 
-export function TaskMenuItems({ taskId, onEdit }: TaskMenuItemsProps) {
+export function TaskMenuItems({ taskId, onEdit, focusList }: TaskMenuItemsProps) {
   const { controller, taskStore } = useGanttContext()
   const selectedIds = controller.getSelectedTaskIds()
   const context = { controller, taskStore, taskIds: selectedIds.has(taskId) ? [...selectedIds] : [taskId] }
@@ -24,7 +26,10 @@ export function TaskMenuItems({ taskId, onEdit }: TaskMenuItemsProps) {
     children: name,
     shortcut: shortcuts[0] && getShortcutLabel(shortcuts[0]),
     disabled: !isEnabled(context),
-    onClick: () => run(context),
+    onClick: () => {
+      focusList?.()
+      run(context)
+    },
   })
 
   return (
@@ -50,7 +55,10 @@ export function TaskMenuItems({ taskId, onEdit }: TaskMenuItemsProps) {
       <MenuSection>
         <MenuItem
           icon={<TrashIcon />}
-          onClick={() => controller.removeTask(taskId)}
+          onClick={() => {
+            focusList?.()
+            controller.removeTask(taskId)
+          }}
         >
           Remove
         </MenuItem>

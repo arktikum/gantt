@@ -485,6 +485,15 @@ export class GanttController {
     return true
   }
 
+  scrollToTaskVertically(taskId: TaskId): boolean {
+    if (!this.taskStore.isVisible(taskId)) {
+      return false
+    }
+
+    this.setViewport(this.virtualization.scrollToTaskVertically(this.taskStore.getIndex(taskId), this._viewport))
+    return true
+  }
+
   scrollToDate(date: Date, alignment: 'start' | 'center' | 'end' = 'center'): void {
     const newViewport = this.virtualization.scrollToDate(date, this._viewport, alignment)
     this.setViewport(newViewport)

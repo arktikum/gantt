@@ -1,6 +1,8 @@
+import type { TaskId } from '@arktikum/gantt-core'
+
 import { indentTasks, outdentTasks } from '@arktikum/gantt-core'
 
-import type { Command } from '@/types/command.ts'
+import type { Command, CommandContext } from '@/types/command.ts'
 
 const REMOVE_SHORTCUTS = ['Backspace', 'Delete']
 
@@ -9,14 +11,14 @@ export const indentCommand: Command = {
   name: 'Indent',
   shortcuts: ['Alt+Shift+ArrowRight'],
   isEnabled: ({ taskStore, taskIds }) => taskIds.some((id) => taskStore.getPosition(id)?.afterId != null),
-  run: ({ controller, taskStore, taskIds }) => indentTasks(controller, taskStore, taskIds),
+  run: (context) => showMovedTasks(context, indentTasks(context.controller, context.taskStore, context.taskIds)),
 }
 
 export const outdentCommand: Command = {
   name: 'Outdent',
   shortcuts: ['Alt+Shift+ArrowLeft'],
   isEnabled: ({ taskStore, taskIds }) => taskIds.some((id) => taskStore.get(id)?.parentId != null),
-  run: ({ controller, taskStore, taskIds }) => outdentTasks(controller, taskStore, taskIds),
+  run: (context) => showMovedTasks(context, outdentTasks(context.controller, context.taskStore, context.taskIds)),
 }
 
 const removeTasksCommand: Command = {
@@ -37,3 +39,10 @@ const removeLinkCommand: Command = {
 }
 
 export const COMMANDS: readonly Command[] = [indentCommand, outdentCommand, removeTasksCommand, removeLinkCommand]
+
+function showMovedTasks({ controller }: CommandContext, [firstId]: readonly TaskId[]): void {
+  if (firstId === undefined) return
+
+  if (!controller.getSelectedTaskIds().has(firstId)) controller.selectTask(firstId)
+  controller.scrollToTaskVertically(firstId)
+}

@@ -353,6 +353,19 @@ describe('GanttController', () => {
       // Viewport should have moved to include the task
     })
 
+    test('should scroll to a task vertically only when its row is hidden', () => {
+      const dates = { startDate: new Date('2024-06-15'), endDate: new Date('2024-06-20') }
+      gantt.addTasks(Array.from({ length: 30 }, (_, i) => ({ id: `t${i}`, name: `Task ${i}`, ...dates })))
+      gantt.setViewport({ x: 0, y: 0, width: 800, height: 360 })
+
+      gantt.scrollToTaskVertically('t5')
+      assert.equal(gantt.viewport.y, 0)
+
+      gantt.scrollToTaskVertically('t20')
+      assert.equal(gantt.viewport.y, 21 * 36 - 360)
+      assert.equal(gantt.viewport.x, 0)
+    })
+
     test('should scroll to today', () => {
       gantt.scrollToToday()
       // Viewport x should change (unless today is already visible)

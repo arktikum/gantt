@@ -35,6 +35,7 @@ export interface TaskListRowProps extends ColumnEditingProps {
   onCancelEdit: (taskId: TaskId) => void
   /** Opens the task editor. Adds a menu to the row. */
   onEdit?: (taskId: TaskId) => void
+  focusList?: () => void
   draggable?: boolean
   onDragStart?: (taskId: TaskId, e: React.DragEvent<HTMLDivElement>) => void
   onDragOver?: (taskId: TaskId, e: React.DragEvent<HTMLDivElement>) => void
@@ -60,6 +61,7 @@ export const TaskListRow = memo(function TaskListRow({
   onCommitEdit,
   onCancelEdit,
   onEdit,
+  focusList,
   activeColumn,
   isEditingColumn,
   onColumnChange,
@@ -95,6 +97,7 @@ export const TaskListRow = memo(function TaskListRow({
           <TaskMenuItems
             taskId={task.id}
             onEdit={onEdit}
+            focusList={focusList}
           />
         )
       }
