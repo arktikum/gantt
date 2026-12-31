@@ -77,7 +77,7 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 
 ### Editing
 
-`editable` adds a menu to the header of the task list that creates a task, a milestone or a summary around the selected tasks, and a menu to the rows, where the user opens a task editor below the list, indents, outdents or removes the task with its subtasks. It doesn't affect dragging in the chart:
+`editable` adds a menu to the header of the task list that creates a task, a milestone or a summary around the selected tasks, and a menu to the rows, where the user opens a task editor below the list, indents, outdents, moves or removes the task with its subtasks. It doesn't affect dragging in the chart:
 
 ```tsx
 <Gantt controller={gantt} taskStore={taskStore} editable>
@@ -86,6 +86,7 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 It also turns on the shortcuts, which work while the focus is inside the Gantt:
 
 - `Alt+Shift+Right` and `Alt+Shift+Left` indent and outdent the selected tasks
+- `Alt+Shift+Up` and `Alt+Shift+Down` move the selected tasks within their group
 - `Delete` or `Backspace` removes the selected tasks or the selected link
 
 The name and the columns are also edited in the list itself, by a double click or with the keyboard:

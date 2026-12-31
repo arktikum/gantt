@@ -1,5 +1,5 @@
 const MAC_LABELS: Record<string, string> = { Ctrl: '⌃', Meta: '⌘', Alt: '⌥', Shift: '⇧' }
-const KEY_LABELS: Record<string, string> = { ArrowLeft: '←', ArrowRight: '→' }
+const KEY_LABELS: Record<string, string> = { ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑' }
 
 type KeyPress = Pick<KeyboardEvent, 'altKey' | 'ctrlKey' | 'key' | 'metaKey' | 'shiftKey'>
 

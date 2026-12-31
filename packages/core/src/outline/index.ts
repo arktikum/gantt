@@ -1,1 +1,1 @@
-export { indentTasks, insertSummary, outdentTasks } from './outline.ts'
+export { indentTasks, insertSummary, moveTasksDown, moveTasksUp, outdentTasks } from './outline.ts'

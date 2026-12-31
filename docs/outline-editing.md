@@ -58,6 +58,7 @@ What works:
 - Showing a tree of any depth, if it comes from the data.
 - Collapsing and expanding summaries.
 - Indent and outdent of the selected tasks, in the row menu or with `Alt+Shift+Right` and `Alt+Shift+Left`.
+- Moving the selected tasks up and down within their group, in the row menu or with `Alt+Shift+Up` and `Alt+Shift+Down`.
 - Adding a milestone or a summary. If tasks are selected, they move into the new summary.
 - Switching a task between a normal one and a milestone in the edit panel.
 - Dragging a task to another place in the list, also next to the tasks of another group or into a summary.

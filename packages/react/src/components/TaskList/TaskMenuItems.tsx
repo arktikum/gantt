@@ -4,9 +4,11 @@ import { EditIcon, MenuItem, MenuSection, TrashIcon } from '@arktikum/components
 
 import type { Command } from '@/types/command.ts'
 
-import { indentCommand, outdentCommand } from '@/commands/commands.ts'
+import { indentCommand, moveDownCommand, moveUpCommand, outdentCommand } from '@/commands/commands.ts'
 import { getShortcutLabel } from '@/commands/shortcuts.ts'
 import { IndentIcon } from '@/components/icons/IndentIcon.tsx'
+import { MoveDownIcon } from '@/components/icons/MoveDownIcon.tsx'
+import { MoveUpIcon } from '@/components/icons/MoveUpIcon.tsx'
 import { OutdentIcon } from '@/components/icons/OutdentIcon.tsx'
 import { useGanttContext } from '@/context/index.ts'
 
@@ -50,6 +52,14 @@ export function TaskMenuItems({ taskId, onEdit, focusList }: TaskMenuItemsProps)
         <MenuItem
           icon={<OutdentIcon />}
           {...getCommandProps(outdentCommand)}
+        />
+        <MenuItem
+          icon={<MoveUpIcon />}
+          {...getCommandProps(moveUpCommand)}
+        />
+        <MenuItem
+          icon={<MoveDownIcon />}
+          {...getCommandProps(moveDownCommand)}
         />
       </MenuSection>
       <MenuSection>

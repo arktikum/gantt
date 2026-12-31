@@ -47,6 +47,38 @@ export function outdentTasks(
   return controller.batch(() => getOutermostTasks(taskStore, ids).toReversed().filter(outdent).toReversed())
 }
 
+export function moveTasksUp(
+  controller: GanttController,
+  taskStore: TaskStore,
+  ids: readonly TaskId[]
+): readonly TaskId[] {
+  const moveUp = (id: TaskId): boolean => {
+    const previousId = taskStore.getPosition(id)?.afterId ?? null
+    const position = previousId !== null ? taskStore.getPosition(previousId) : undefined
+    if (previousId === null || !position || ids.includes(previousId)) return false
+
+    return controller.moveTask(id, position.parentId, position.afterId)
+  }
+
+  return controller.batch(() => getOutermostTasks(taskStore, ids).filter(moveUp))
+}
+
+export function moveTasksDown(
+  controller: GanttController,
+  taskStore: TaskStore,
+  ids: readonly TaskId[]
+): readonly TaskId[] {
+  const moveDown = (id: TaskId): boolean => {
+    const siblings = taskStore.getSiblings(id)
+    const nextId = siblings[siblings.indexOf(id) + 1]
+    if (nextId === undefined || ids.includes(nextId)) return false
+
+    return controller.moveTask(id, taskStore.get(id)?.parentId ?? null, nextId)
+  }
+
+  return controller.batch(() => getOutermostTasks(taskStore, ids).toReversed().filter(moveDown).toReversed())
+}
+
 export function insertSummary(
   controller: GanttController,
   taskStore: TaskStore,

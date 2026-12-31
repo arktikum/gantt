@@ -4,7 +4,7 @@ import { beforeEach, describe, test } from 'vitest'
 import { GanttController } from '@/controller'
 import { TaskStore } from '@/core'
 import { bindHistory } from '@/history'
-import { indentTasks, insertSummary, outdentTasks } from '@/outline'
+import { indentTasks, insertSummary, moveTasksDown, moveTasksUp, outdentTasks } from '@/outline'
 
 describe('outline', () => {
   let store: TaskStore
@@ -108,6 +108,34 @@ describe('outline', () => {
       outdentTasks(gantt, store, ['a1', 'a2'])
 
       assert.deepEqual(outline(), ['a', 'a1', 'a2'])
+    })
+  })
+
+  describe('moveTasksUp() and moveTasksDown()', () => {
+    test('should move a task over a whole group, but not out of its own', () => {
+      addTasks(['a'], ['a1', 'a'], ['a2', 'a'], ['b'])
+
+      assert.deepEqual(moveTasksUp(gantt, store, ['b']), ['b'])
+      assert.deepEqual(outline(), ['b', 'a+', '.a1', '.a2'])
+
+      assert.deepEqual(moveTasksDown(gantt, store, ['b']), ['b'])
+      assert.deepEqual(outline(), ['a+', '.a1', '.a2', 'b'])
+
+      assert.deepEqual(moveTasksDown(gantt, store, ['a2']), [])
+      assert.deepEqual(moveTasksUp(gantt, store, ['a1']), [])
+    })
+
+    test('should keep the order of several tasks, also at the end of the group', () => {
+      addTasks(['a'], ['b'], ['c'], ['d'])
+
+      moveTasksDown(gantt, store, ['a', 'b'])
+      assert.deepEqual(outline(), ['c', 'a', 'b', 'd'])
+      moveTasksDown(gantt, store, ['a', 'b'])
+      moveTasksDown(gantt, store, ['a', 'b'])
+      assert.deepEqual(outline(), ['c', 'd', 'a', 'b'])
+
+      moveTasksUp(gantt, store, ['c', 'a', 'b'])
+      assert.deepEqual(outline(), ['c', 'a', 'b', 'd'])
     })
   })
 
