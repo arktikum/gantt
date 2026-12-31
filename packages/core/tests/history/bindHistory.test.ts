@@ -204,6 +204,48 @@ describe('bindHistory()', () => {
     assert.equal(history.back(), false)
   })
 
+  test('should undo and redo a batch as one action', () => {
+    assertUndoRedo(() =>
+      gantt.batch(() => {
+        gantt.addTaskAfter({ id: 'group', name: 'Group', type: 'summary' }, 'a')
+        gantt.batch(() => {
+          gantt.moveTask('c1', 'group', null)
+          gantt.moveTask('c2', 'group', 'c1')
+        })
+        gantt.updateTask('p', { type: 'task' })
+        gantt.removeTask('m')
+      })
+    )
+  })
+
+  test('should record the changes made before a batch failed', () => {
+    assertUndoRedo(() =>
+      assert.throws(() =>
+        gantt.batch(() => {
+          gantt.updateTask('a', { name: 'New' })
+          gantt.addTask({ id: 'a', name: 'Duplicate' })
+        })
+      )
+    )
+    gantt.updateTask('a', { progress: 10 })
+    history.back()
+    assert.equal(taskStore.get('a')?.name, 'New')
+  })
+
+  test('should not merge a batch with other updates', () => {
+    gantt.updateTask('a', { progress: 10 })
+    gantt.batch(() => gantt.updateTask('a', { progress: 20 }))
+    gantt.updateTask('a', { progress: 30 })
+
+    assert.deepEqual([history.back(), history.back(), history.back(), history.back()], [true, true, true, false])
+  })
+
+  test('should not record an empty batch', () => {
+    gantt.batch(() => {})
+
+    assert.equal(history.back(), false)
+  })
+
   test('should drop undone actions after a new one', () => {
     gantt.updateTask('a', { name: 'First' })
     history.back()

@@ -51,6 +51,9 @@ export interface IGanttEventMap {
     readonly dependencyIds: readonly DependencyId[]
     readonly dependencies: readonly IDependency[]
   }
+  /** Everything changed until `batch:finished` is one step in the history */
+  'batch:started': {}
+  'batch:finished': {}
   'viewport:changed': {
     readonly viewport: IViewport
     readonly previousViewport: IViewport

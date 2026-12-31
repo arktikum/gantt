@@ -90,6 +90,6 @@ for (const row of gantt.getLayout().visibleRows) {
 | `LayoutEngine` / `VirtualizationController` | Row/column virtualization |
 | `CriticalPathAnalyzer` | Critical path analysis |
 | `EventEmitter` | Typed publish/subscribe |
-| `bindHistory(controller)` | Undo/redo for controller changes: `back()`, `forward()` and `dispose()` |
+| `bindHistory(controller)` | Undo/redo for controller changes: `back()`, `forward()` and `dispose()`. Changes made in `controller.batch(run)` are one step |
 | `bindToHistory(controller, history)` | Same as `bindHistory`, but records into an existing history |
 | `createHistory()` | Standalone undo/redo stack: `push(action)`, `back()` and `forward()`. `createHistory<T>()` passes the `T` given to `back` and `forward` to the actions |

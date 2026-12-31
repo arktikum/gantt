@@ -61,6 +61,7 @@ export class GanttController {
   private _visibleDependencies: readonly IDependencyPath[] = []
 
   private _layout: IVirtualizedResult
+  private batchDepth = 0
 
   constructor(options: Partial<IGanttOptions> = {}) {
     this.events = new EventEmitter()
@@ -121,6 +122,20 @@ export class GanttController {
 
   get dependencyCount(): number {
     return this.dependencyGraph.size
+  }
+
+  /** Makes all changes of `run` a single step in the history */
+  batch<T>(run: () => T): T {
+    if (this.batchDepth++ === 0) {
+      this.events.emit('batch:started', {})
+    }
+    try {
+      return run()
+    } finally {
+      if (--this.batchDepth === 0) {
+        this.events.emit('batch:finished', {})
+      }
+    }
   }
 
   addTask(input: ITaskInput): Task {

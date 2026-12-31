@@ -21,17 +21,36 @@ export function bindHistory(controller: GanttController): IBoundHistory {
 }
 
 export function bindToHistory(controller: GanttController, history: IWritableHistory<GanttController>): IBoundHistory {
+  let batch: IHistoryAction<GanttController>[] | null = null
+
+  const record = (action: IHistoryAction<GanttController>) => {
+    if (batch) {
+      batch.push(action)
+    } else {
+      history.push(action)
+    }
+  }
+
   const unsubscribes = [
-    controller.on('tasks:added', (added) => history.push(addTasksAction(added))),
-    controller.on('tasks:updated', ({ change }) => history.push(updateAction(change))),
-    controller.on('tasks:removed', (removed) => history.push(removeTasksAction(removed))),
+    controller.on('tasks:added', (added) => record(addTasksAction(added))),
+    controller.on('tasks:updated', ({ change }) => record(updateAction(change))),
+    controller.on('tasks:removed', (removed) => record(removeTasksAction(removed))),
     controller.on('tasks:moved', (move) => {
       if (move.from.parentId !== move.to.parentId || move.from.afterId !== move.to.afterId) {
-        history.push(moveAction(move))
+        record(moveAction(move))
       }
     }),
-    controller.on('dependencies:added', ({ dependencies }) => history.push(addDependenciesAction(dependencies))),
-    controller.on('dependencies:removed', ({ dependencies }) => history.push(removeDependenciesAction(dependencies))),
+    controller.on('dependencies:added', ({ dependencies }) => record(addDependenciesAction(dependencies))),
+    controller.on('dependencies:removed', ({ dependencies }) => record(removeDependenciesAction(dependencies))),
+    controller.on('batch:started', () => {
+      batch = []
+    }),
+    controller.on('batch:finished', () => {
+      if (batch && batch.length > 0) {
+        history.push(batchAction(batch))
+      }
+      batch = null
+    }),
   ]
 
   return {
@@ -83,6 +102,14 @@ function updateAction(change: ITaskChange): UpdateAction {
         return updateAction({ previous, current: action.change.current })
       }
     },
+  }
+}
+
+function batchAction(actions: readonly IHistoryAction<GanttController>[]): IHistoryAction<GanttController> {
+  return {
+    kind: 'batch',
+    undo: (controller: GanttController) => actions.toReversed().forEach((action) => action.undo(controller)),
+    redo: (controller: GanttController) => actions.forEach((action) => action.redo(controller)),
   }
 }
 
