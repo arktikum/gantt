@@ -2,7 +2,7 @@ import type { ITaskComputed } from '@arktikum/gantt-core'
 
 import type { TaskDraft } from './taskDraft.ts'
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000
+export const MS_PER_DAY = 24 * 60 * 60 * 1000
 
 export type TaskDates = ITaskComputed['dates']
 

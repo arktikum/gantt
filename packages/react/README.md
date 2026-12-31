@@ -83,6 +83,15 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 <Gantt.TaskList editable />
 ```
 
+The name and the columns are also edited in the list itself, by a double click or with the keyboard:
+
+- the arrows move between the tasks and the columns
+- `Enter` or `F2` edits the value, and `Enter` saves it. After a date or the progress, the next task becomes active
+- `Tab` and `Shift+Tab` save the value and edit the next or the previous one in the row
+- `Escape` cancels
+
+A new start moves the task, and a new end changes its duration. The dates and the progress of a summary can't be edited, because they come from its subtasks. A milestone has only a start.
+
 ### Custom chart layers
 
 Content inside `Gantt.ScrollContainer` scrolls natively. Position elements in chart coordinates and subtract `useContentOffset()`, which is only non-zero along an axis too long for native scrolling, where the content is pinned to the viewport:

@@ -1,6 +1,7 @@
 .rows {
   position: relative;
   overflow: clip;
+  outline: none;
 }
 
 /* Rows are positioned absolutely, so the layer needs no height of its own. */

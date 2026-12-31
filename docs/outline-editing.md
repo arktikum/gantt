@@ -66,4 +66,4 @@ So a plan can be built from scratch.
 
 ## Not a part of it
 
-Editing the duration, dates and predecessors in columns next to the name is a separate feature, the task table.
+Editing values in the columns next to the name is a separate feature, the task table.

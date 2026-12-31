@@ -1,0 +1,47 @@
+/* Takes the whole height of the row, so that it's easy to click */
+.cell {
+  position: relative;
+  align-self: stretch;
+  line-height: calc(var(--ark-row-height) - 6px);
+}
+
+.active {
+  composes: cell;
+}
+
+/* Shown only while the keyboard controls the list */
+:focus .active::after {
+  content: '';
+  position: absolute;
+  inset: 3px 0 3px 5px;
+  border: 1px solid var(--ark-accent);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* A date input is wider than the column, so it covers a part of the previous one */
+.editing {
+  composes: cell;
+  overflow: visible;
+}
+
+.date,
+.number {
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  right: 0;
+}
+
+.date {
+  width: 118px;
+}
+
+.number {
+  width: 56px;
+}
+
+input.date,
+input.number {
+  background: var(--ark-surface);
+}

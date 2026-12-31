@@ -1,0 +1,40 @@
+import type { ITaskUpdate, TaskType } from '@arktikum/gantt-core'
+
+import { moveDates, MS_PER_DAY, type TaskDates } from '@/components/TaskEditor/taskDates.ts'
+
+import type { TaskListColumn } from './columns.ts'
+
+import { getLastDay } from './getLastDay.ts'
+
+const EDITABLE_COLUMNS: Record<TaskType, readonly TaskListColumn[]> = {
+  task: ['start', 'end', 'progress'],
+  milestone: ['start'],
+  summary: [],
+}
+
+export function isColumnEditable(type: TaskType, column: TaskListColumn): boolean {
+  return EDITABLE_COLUMNS[type].includes(column)
+}
+
+export function toDay(date: Date): string {
+  return date.toISOString().slice(0, 10)
+}
+
+/** `value` is a day like 2024-01-05 for the dates. The time of the day doesn't change. */
+export function getColumnUpdate(column: TaskListColumn, value: string, dates: TaskDates): ITaskUpdate {
+  switch (column) {
+    case 'start':
+      return moveDates(dates, moveToDay(dates.startDate, dates.startDate, value))
+    case 'end': {
+      const endDate = moveToDay(dates.endDate, getLastDay(dates), value)
+      return endDate > dates.startDate ? { endDate } : {}
+    }
+    case 'progress':
+      return { progress: Number(value) }
+  }
+}
+
+function moveToDay(date: Date, currentDay: Date, newDay: string): Date {
+  const days = (Date.parse(newDay) - Date.parse(toDay(currentDay))) / MS_PER_DAY
+  return new Date(date.getTime() + days * MS_PER_DAY)
+}

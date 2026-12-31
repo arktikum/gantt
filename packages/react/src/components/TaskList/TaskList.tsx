@@ -1,9 +1,9 @@
 import type { ListDropPosition } from '@arktikum/components-react'
-import type { ITaskCategory, ITaskComputed, TaskId } from '@arktikum/gantt-core'
+import type { ITaskCategory, ITaskComputed, ITaskUpdate, TaskId } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
 import { CollapseIcon, IconButton, List, ListHeader, ListHeaderColumn, Sidebar } from '@arktikum/components-react'
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { TaskEditor } from '@/components/TaskEditor/index.ts'
 import { useTaskListCollapseContext } from '@/context/index.ts'
@@ -23,6 +23,7 @@ import { ColumnsMenu } from './ColumnsMenu.tsx'
 import { getDroppedTaskPosition, getDropPosition } from './dropPosition.ts'
 import styles from './TaskList.module.css'
 import { TaskListRow } from './TaskListRow.tsx'
+import { useActiveCell } from './useActiveCell.ts'
 
 const DEFAULT_WIDTH = 250
 const DEFAULT_MIN_WIDTH = 160
@@ -82,6 +83,15 @@ export function TaskList({
   const { selectTask, selectRange, selectedTaskIds } = useSelection()
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
   const { indent, outdent } = useOutline({ hotkeys: editable })
+  const {
+    activeTaskId,
+    activeColumn,
+    isEditingColumn,
+    activateCell,
+    stopEditingColumn,
+    handleKeyDown,
+    handleDoubleClick,
+  } = useActiveCell(columns)
   const taskListCollapse = useTaskListCollapseContext()
   const collapsible = taskListCollapse?.collapsible === true
   // Kept here, because the sidebar is unmounted while the list is collapsed
@@ -98,11 +108,15 @@ export function TaskList({
 
   const handleRowClick = useCallback(
     (taskId: TaskId, e: React.MouseEvent) => {
+      // The first click may scroll the list, so the second one may be on another task
+      if (e.detail > 1) return
+
       if (e.shiftKey) {
         selectRange(taskId)
       } else {
         selectTask(taskId, e.ctrlKey || e.metaKey)
       }
+      activateCell(e)
       onTaskClick?.(taskId)
 
       const task = controller.visibleTasks.find((t) => t.id === taskId)
@@ -114,7 +128,7 @@ export function TaskList({
         controller.scrollToTask(taskId)
       }
     },
-    [selectTask, selectRange, onTaskClick, controller]
+    [selectTask, selectRange, activateCell, onTaskClick, controller]
   )
 
   const handleToggleCollapse = useCallback(
@@ -188,6 +202,23 @@ export function TaskList({
     [stopEditing]
   )
 
+  const handleColumnChange = useCallback(
+    (taskId: TaskId, updates: ITaskUpdate) => {
+      controller.updateTask(taskId, updates)
+      controller.extendTimelineToTask(taskId)
+    },
+    [controller]
+  )
+
+  // The name input is removed together with the focus, and the keyboard would stop controlling the list
+  const wasEditingRef = useRef(false)
+  useEffect(() => {
+    if (editable && wasEditingRef.current && editingTaskId === null && document.activeElement === document.body) {
+      content?.focus({ preventScroll: true })
+    }
+    wasEditingRef.current = editingTaskId !== null
+  }, [editable, editingTaskId, content])
+
   const actions = useMemo<TaskActions>(
     () => ({ edit: setEditorTaskId, indent, outdent, remove: (taskId) => controller.removeTask(taskId) }),
     [controller, indent, outdent]
@@ -233,6 +264,7 @@ export function TaskList({
   const contentHeight = `calc(100% + ${Math.max(0, layout.totalHeight - controller.viewport.height)}px)`
 
   const renderTask = (row: ITaskComputed) => {
+    const isActive = editable && row.id === activeTaskId
     const rowProps: TaskListRowProps = {
       task: row.task,
       dates: row.dates,
@@ -252,7 +284,11 @@ export function TaskList({
       onCancelEdit: handleCancelEdit,
       actions: editable ? actions : undefined,
       canIndent: taskStore.getPosition(row.id)?.afterId != null,
-      draggable: editingTaskId !== row.id,
+      activeColumn: isActive ? activeColumn : null,
+      isEditingColumn: isActive && isEditingColumn,
+      onColumnChange: handleColumnChange,
+      onColumnEditEnd: stopEditingColumn,
+      draggable: editingTaskId !== row.id && !(isActive && isEditingColumn),
       onDragStart: handleDragStart,
       onDragOver: handleDragOver,
       onDrop: handleDrop,
@@ -294,6 +330,9 @@ export function TaskList({
             ref={setContent}
             className={styles.rows}
             style={{ height: contentHeight }}
+            tabIndex={editable ? 0 : undefined}
+            onKeyDown={editable ? handleKeyDown : undefined}
+            onDoubleClick={editable ? handleDoubleClick : undefined}
           >
             <div className={pinned.y ? styles.pinned : undefined}>{visibleTasks.map(renderTask)}</div>
           </div>

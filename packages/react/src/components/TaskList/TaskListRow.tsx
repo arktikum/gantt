@@ -9,13 +9,14 @@ import { memo } from 'react'
 import { MilestoneIcon } from '@/components/icons/MilestoneIcon.tsx'
 
 import type { TaskListColumn } from './columns.ts'
+import type { ColumnEditingProps } from './TaskListRowColumn.tsx'
 import type { TaskActions } from './TaskMenuItems.tsx'
 
 import styles from './TaskListRow.module.css'
 import { TaskListRowColumn } from './TaskListRowColumn.tsx'
 import { TaskMenuItems } from './TaskMenuItems.tsx'
 
-export interface TaskListRowProps {
+export interface TaskListRowProps extends ColumnEditingProps {
   task: Task
   /** Unlike the dates of `task`, they are also known for a summary */
   dates: ITaskComputed['dates']
@@ -62,6 +63,10 @@ export const TaskListRow = memo(function TaskListRow({
   onCancelEdit,
   actions,
   canIndent = false,
+  activeColumn,
+  isEditingColumn,
+  onColumnChange,
+  onColumnEditEnd,
   draggable,
   onDragStart,
   onDragOver,
@@ -120,6 +125,10 @@ export const TaskListRow = memo(function TaskListRow({
           column={column}
           task={task}
           dates={dates}
+          activeColumn={activeColumn}
+          isEditingColumn={isEditingColumn}
+          onColumnChange={onColumnChange}
+          onColumnEditEnd={onColumnEditEnd}
         />
       ))}
     </ListItem>
