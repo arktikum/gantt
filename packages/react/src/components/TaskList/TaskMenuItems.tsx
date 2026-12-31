@@ -1,6 +1,6 @@
 import type { TaskId } from '@arktikum/gantt-core'
 
-import { EditIcon, MenuItem, TrashIcon } from '@arktikum/components-react'
+import { EditIcon, MenuItem, MenuSection, TrashIcon } from '@arktikum/components-react'
 
 import { IndentIcon } from '@/components/icons/IndentIcon.tsx'
 import { OutdentIcon } from '@/components/icons/OutdentIcon.tsx'
@@ -20,36 +20,44 @@ interface TaskMenuItemsProps {
 }
 
 export function TaskMenuItems({ taskId, actions, canIndent, canOutdent }: TaskMenuItemsProps) {
+  const modifiers = navigator.platform.startsWith('Mac') ? '⌥⇧' : 'Alt+Shift+'
+
   return (
     <>
-      <MenuItem
-        icon={<EditIcon />}
-        onClick={() => actions.edit(taskId)}
-      >
-        Edit
-      </MenuItem>
-      <MenuItem
-        icon={<IndentIcon />}
-        title="Alt+Shift+→"
-        disabled={!canIndent}
-        onClick={() => actions.indent(taskId)}
-      >
-        Indent
-      </MenuItem>
-      <MenuItem
-        icon={<OutdentIcon />}
-        title="Alt+Shift+←"
-        disabled={!canOutdent}
-        onClick={() => actions.outdent(taskId)}
-      >
-        Outdent
-      </MenuItem>
-      <MenuItem
-        icon={<TrashIcon />}
-        onClick={() => actions.remove(taskId)}
-      >
-        Remove
-      </MenuItem>
+      <MenuSection>
+        <MenuItem
+          icon={<EditIcon />}
+          onClick={() => actions.edit(taskId)}
+        >
+          Edit
+        </MenuItem>
+      </MenuSection>
+      <MenuSection>
+        <MenuItem
+          icon={<IndentIcon />}
+          shortcut={`${modifiers}→`}
+          disabled={!canIndent}
+          onClick={() => actions.indent(taskId)}
+        >
+          Indent
+        </MenuItem>
+        <MenuItem
+          icon={<OutdentIcon />}
+          shortcut={`${modifiers}←`}
+          disabled={!canOutdent}
+          onClick={() => actions.outdent(taskId)}
+        >
+          Outdent
+        </MenuItem>
+      </MenuSection>
+      <MenuSection>
+        <MenuItem
+          icon={<TrashIcon />}
+          onClick={() => actions.remove(taskId)}
+        >
+          Remove
+        </MenuItem>
+      </MenuSection>
     </>
   )
 }

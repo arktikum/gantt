@@ -1,3 +1,4 @@
+import type { ListDropPosition } from '@arktikum/components-react'
 import type { ITaskCategory, ITaskComputed, TaskId } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
@@ -19,6 +20,7 @@ import type { TaskActions } from './TaskMenuItems.tsx'
 import { AddTaskMenu } from './AddTaskMenu.tsx'
 import { COLUMNS, getColumnsWidth } from './columns.ts'
 import { ColumnsMenu } from './ColumnsMenu.tsx'
+import { getDroppedTaskPosition, getDropPosition } from './dropPosition.ts'
 import styles from './TaskList.module.css'
 import { TaskListRow } from './TaskListRow.tsx'
 
@@ -88,7 +90,7 @@ export function TaskList({
   const [editorTaskId, setEditorTaskId] = useState<TaskId | null>(null)
   const editorTask = editable && editorTaskId !== null ? taskStore.get(editorTaskId) : undefined
   const [draggedId, setDraggedId] = useState<TaskId | null>(null)
-  const [dropTarget, setDropTarget] = useState<{ taskId: TaskId; position: 'before' | 'after' } | null>(null)
+  const [dropTarget, setDropTarget] = useState<{ taskId: TaskId; position: ListDropPosition } | null>(null)
 
   useEffect(() => setCurrentWidth(width), [width])
 
@@ -138,9 +140,11 @@ export function TaskList({
       e.preventDefault()
       e.dataTransfer.dropEffect = 'move'
 
+      const type = taskStore.get(taskId)?.type
+      if (!type) return
+
       const rect = e.currentTarget.getBoundingClientRect()
-      const position: 'before' | 'after' = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after'
-      setDropTarget({ taskId, position })
+      setDropTarget({ taskId, position: getDropPosition(type, (e.clientY - rect.top) / rect.height) })
     },
     [draggedId, taskStore]
   )
@@ -153,13 +157,11 @@ export function TaskList({
       if (draggedId === null || draggedId === targetId) return
       if (taskStore.ancestors(targetId).includes(draggedId)) return
 
-      const targetPosition = taskStore.getPosition(targetId)
-      if (!targetPosition) return
+      const dropPosition = dropTarget?.taskId === targetId ? dropTarget.position : 'before'
+      const position = getDroppedTaskPosition(taskStore, targetId, dropPosition)
+      if (!position) return
 
-      const position = dropTarget?.taskId === targetId ? dropTarget.position : 'before'
-      const afterId = position === 'after' ? targetId : targetPosition.afterId
-
-      controller.moveTask(draggedId, targetPosition.parentId, afterId)
+      controller.moveTask(draggedId, position.parentId, position.afterId)
 
       setDraggedId(null)
       setDropTarget(null)

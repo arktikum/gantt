@@ -60,13 +60,9 @@ What works:
 - Indent and outdent of the selected tasks, in the row menu or with `Alt+Shift+Right` and `Alt+Shift+Left`.
 - Adding a milestone or a summary. If tasks are selected, they move into the new summary.
 - Switching a task between a normal one and a milestone in the edit panel.
-- Dragging a task to another place in the list, also next to the tasks of another group.
+- Dragging a task to another place in the list, also next to the tasks of another group or into a summary.
 
-What is missing:
-
-- Dropping a task into an empty summary, because it can only be dropped before or after another task.
-
-So a plan can be built from scratch, and tasks get into an empty summary only with an indent.
+So a plan can be built from scratch.
 
 ## Not a part of it
 

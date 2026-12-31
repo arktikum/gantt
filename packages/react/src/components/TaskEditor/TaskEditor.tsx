@@ -176,7 +176,7 @@ export function TaskEditor({ task, categories = [], onClose }: TaskEditorProps) 
         <div className={styles.footer}>
           <Button onClick={onClose}>Cancel</Button>
           <Button
-            className={styles.apply}
+            variant="primary"
             type="submit"
           >
             Apply

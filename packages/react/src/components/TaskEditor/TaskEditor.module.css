@@ -45,14 +45,3 @@
   gap: 6px;
   padding: 8px 12px;
 }
-
-.footer button.apply,
-.footer button.apply:hover {
-  background: var(--ark-text);
-  border-color: transparent;
-  color: var(--ark-surface);
-}
-
-.footer button.apply:hover {
-  opacity: 0.85;
-}

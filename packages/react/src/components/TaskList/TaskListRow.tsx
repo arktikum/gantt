@@ -1,3 +1,4 @@
+import type { ListDropPosition } from '@arktikum/components-react'
 import type { ITaskCategory, ITaskComputed, TaskId } from '@arktikum/gantt-core'
 import type { CSSProperties } from 'react'
 
@@ -26,7 +27,7 @@ export interface TaskListRowProps {
   isEditing: boolean
   isCollapsed: boolean
   hasChildren: boolean
-  dropPosition?: 'before' | 'after' | null
+  dropPosition?: ListDropPosition | null
   onClick: (taskId: TaskId, e: React.MouseEvent) => void
   onNavigate?: (taskId: TaskId, e: React.MouseEvent) => void
   onToggleCollapse: (taskId: TaskId, e: React.MouseEvent) => void
