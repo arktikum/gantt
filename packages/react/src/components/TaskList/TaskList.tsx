@@ -7,7 +7,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 
 import { TaskEditor } from '@/components/TaskEditor/index.ts'
 import { useGanttContext, useTaskListCollapseContext } from '@/context/index.ts'
-import { useContentOffset, useLayout, useSelection, useTaskEditing } from '@/hooks/index.ts'
+import { useContentOffset, useLayout, useSelection, useTaskCreation, useTaskEditing } from '@/hooks/index.ts'
 import { usePinnedAxes } from '@/hooks/usePinnedAxes.ts'
 import { useScrollSync } from '@/hooks/useScrollSync.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
@@ -76,6 +76,9 @@ export function TaskList({
   const [content, setContent] = useState<HTMLDivElement | null>(null)
   const { selectTask, selectRange, selectedTaskIds } = useSelection()
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
+  const { createTaskAtToday } = useTaskCreation()
+  // Added with Enter in the last row, and removed again if the user cancels naming it
+  const [addedTaskId, setAddedTaskId] = useState<TaskId | null>(null)
   const {
     activeTaskId,
     activeColumn,
@@ -84,7 +87,7 @@ export function TaskList({
     stopEditingColumn,
     handleKeyDown,
     handleDoubleClick,
-  } = useActiveCell(columns)
+  } = useActiveCell(columns, () => setAddedTaskId(createTaskAtToday()))
   const taskListCollapse = useTaskListCollapseContext()
   const collapsible = taskListCollapse?.collapsible === true
   // Kept here, because the sidebar is unmounted while the list is collapsed
@@ -184,15 +187,22 @@ export function TaskList({
   const handleCommitEdit = useCallback(
     (taskId: TaskId, name: string) => {
       commitEdit(taskId, name)
+      setAddedTaskId(null)
     },
     [commitEdit]
   )
 
   const handleCancelEdit = useCallback(
-    (_taskId: TaskId) => {
+    (taskId: TaskId) => {
       stopEditing()
+      if (taskId !== addedTaskId) return
+
+      const previousId = taskStore.getAt(taskStore.getIndex(taskId) - 1)
+      controller.removeTask(taskId)
+      if (previousId !== undefined) controller.selectTask(previousId)
+      setAddedTaskId(null)
     },
-    [stopEditing]
+    [stopEditing, addedTaskId, taskStore, controller]
   )
 
   const handleColumnChange = useCallback(

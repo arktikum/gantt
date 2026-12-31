@@ -24,7 +24,10 @@ export interface UseActiveCellResult {
 }
 
 /** The active cell is in the row selected last, and gets the keys while the list itself has the focus */
-export function useActiveCell(columns: readonly TaskListColumn[] = []): UseActiveCellResult {
+export function useActiveCell(
+  columns: readonly TaskListColumn[] = [],
+  addTaskAfterSelected: () => void
+): UseActiveCellResult {
   const controller = useGantt()
   const taskStore = useTaskStore()
   const [column, setColumn] = useState<Cell>(null)
@@ -57,6 +60,18 @@ export function useActiveCell(columns: readonly TaskListColumn[] = []): UseActiv
 
     controller.selectTask(taskId)
     controller.scrollToTask(taskId)
+  }
+
+  const moveToNextOrNewTask = (taskId: TaskId) => {
+    if (taskStore.getAt(taskStore.getIndex(taskId) + 1) !== undefined) {
+      // The name stays active after renaming, so that a task can be added below it
+      if (isEditingColumn) moveToRow(1)
+      return
+    }
+
+    setColumn(null)
+    controller.selectTask(taskId)
+    addTaskAfterSelected()
   }
 
   const moveToColumn = (offset: number) => {
@@ -106,9 +121,9 @@ export function useActiveCell(columns: readonly TaskListColumn[] = []): UseActiv
       // The input saves its value on blur
       list.focus({ preventScroll: true })
       if (next !== undefined) startEditing(next)
-    } else if (isEditingColumn && (e.key === 'Enter' || e.key === 'Escape')) {
-      list.focus({ preventScroll: true })
-      if (e.key === 'Enter') moveToRow(1)
+    } else if (e.key === 'Enter' || e.key === 'Escape') {
+      if (isEditingColumn) list.focus({ preventScroll: true })
+      if (e.key === 'Enter' && activeTaskId !== undefined) moveToNextOrNewTask(activeTaskId)
     }
   }
 

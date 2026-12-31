@@ -93,6 +93,7 @@ The name and the columns are also edited in the list itself, by a double click o
 
 - the arrows move between the tasks and the columns
 - `Enter` or `F2` edits the value, and `Enter` saves it. After a date or the progress, the next task becomes active
+- `Enter` in the last row also adds a new task below, and `Escape` removes it again while it has no name
 - `Tab` and `Shift+Tab` save the value and edit the next or the previous one in the row
 - `Escape` cancels
 
