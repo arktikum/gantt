@@ -23,6 +23,10 @@ export interface TaskListRowProps extends ColumnEditingProps {
   duration: number
   /** Like "3, 5SS+2 days", with the row numbers of the tasks */
   predecessors?: string
+  /** The saved dates of the baseline, if the task is in it */
+  baselineDates?: ITaskComputed['dates']
+  /** In working days, compared to the end in the baseline */
+  delay?: number
   /** Shown at the left side of the row */
   rowNumber?: number
   columns?: readonly TaskListColumn[]
@@ -54,6 +58,8 @@ export const TaskListRow = memo(function TaskListRow({
   dates,
   duration,
   predecessors = '',
+  baselineDates,
+  delay,
   rowNumber,
   columns,
   category,
@@ -136,6 +142,8 @@ export const TaskListRow = memo(function TaskListRow({
           dates={dates}
           duration={duration}
           predecessors={predecessors}
+          baselineDates={baselineDates}
+          delay={delay}
           activeColumn={activeColumn}
           isEditingColumn={isEditingColumn}
           onColumnChange={onColumnChange}

@@ -1,9 +1,9 @@
 import type { ListDropPosition } from '@arktikum/components-react'
-import type { ITaskCategory, ITaskComputed, TaskId } from '@arktikum/gantt-core'
+import type { ITaskCategory, ITaskComputed, TaskId, TaskStore } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
 import { CollapseIcon, IconButton, List, ListHeader, ListHeaderColumn, Sidebar } from '@arktikum/components-react'
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { TaskEditor } from '@/components/TaskEditor/index.ts'
 import { useGanttContext, useTaskListCollapseContext } from '@/context/index.ts'
@@ -23,9 +23,9 @@ import type { TaskListColumn } from './columns.ts'
 import type { TaskListRowProps } from './TaskListRow.tsx'
 
 import { AddTaskMenu } from './AddTaskMenu.tsx'
-import { COLUMNS, getColumnsWidth, hasRowNumbers, ROW_NUMBERS_WIDTH } from './columns.ts'
+import { COLUMNS, getColumnsWidth, hasRowNumbers, isBaselineColumn, ROW_NUMBERS_WIDTH } from './columns.ts'
 import { ColumnsMenu } from './ColumnsMenu.tsx'
-import { getColumnUpdate } from './columnValues.ts'
+import { getColumnUpdate, getDelay } from './columnValues.ts'
 import { getDroppedTaskPosition, getDropPosition } from './dropPosition.ts'
 import { getPredecessorsError, getPredecessorsText, setPredecessors } from './predecessors.ts'
 import styles from './TaskList.module.css'
@@ -34,6 +34,7 @@ import { useActiveCell } from './useActiveCell.ts'
 
 const DEFAULT_WIDTH = 250
 const DEFAULT_MIN_WIDTH = 160
+const DEFAULT_MAX_WIDTH = 600
 
 const SCROLL_AXES = ['y'] as const
 
@@ -45,10 +46,12 @@ export interface TaskListProps {
   variant?: 'island' | 'default'
   title?: string
   categories?: readonly ITaskCategory[]
-  /** Columns after the name, in the given order. They make the default `width` and `minWidth` larger. */
+  /** Columns after the name, in the given order. They make the default `width`, `minWidth` and `maxWidth` larger. */
   columns?: readonly TaskListColumn[]
   /** Adds a menu to the header where the user shows and hides `columns`. */
   onColumnsChange?: (columns: TaskListColumn[]) => void
+  /** The saved tasks that the baseline columns compare the plan with. Without them, these columns are hidden. */
+  baselineStore?: TaskStore
   onTaskClick?: (taskId: TaskId) => void
   onNavigate?: (taskId: TaskId, e: React.MouseEvent) => void
   renderRow?: (props: TaskListRowProps) => ReactNode
@@ -64,14 +67,15 @@ export function TaskList({
   className,
   title,
   categories,
-  columns,
+  columns: chosenColumns,
   onColumnsChange,
+  baselineStore,
   onTaskClick,
   onNavigate,
   renderRow,
   variant,
   minWidth,
-  maxWidth = 600,
+  maxWidth,
   width,
   onWidthChange,
   collapseIcon,
@@ -87,6 +91,11 @@ export function TaskList({
   const { selectTask, selectRange, selectedTaskIds } = useSelection()
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
   const { createTaskAtToday } = useTaskCreation()
+  const hasBaseline = baselineStore !== undefined
+  const columns = useMemo(
+    () => chosenColumns?.filter((it) => hasBaseline || !isBaselineColumn(it)),
+    [chosenColumns, hasBaseline]
+  )
   // Added with Enter in the last row, and removed again if the user cancels naming it
   const [addedTaskId, setAddedTaskId] = useState<TaskId | null>(null)
   const {
@@ -262,13 +271,15 @@ export function TaskList({
     onWidthChange?.(width)
   }
 
-  const handleColumnsChange = (columns: TaskListColumn[]) => {
+  const previousColumnsWidthRef = useRef(columnsWidth)
+  useLayoutEffect(() => {
+    const change = columnsWidth - previousColumnsWidthRef.current
+    previousColumnsWidthRef.current = columnsWidth
     // The columns must not take the space of the names
-    if (currentWidth !== undefined) {
-      handleWidthChange(Math.min(maxWidth, currentWidth + getColumnsWidth(columns) - columnsWidth))
+    if (change !== 0 && currentWidth !== undefined) {
+      handleWidthChange(Math.min(maxWidth ?? Infinity, currentWidth + change))
     }
-    onColumnsChange?.(columns)
-  }
+  })
 
   if (collapsible && taskListCollapse.collapsed) return null
 
@@ -276,8 +287,9 @@ export function TaskList({
     <>
       {onColumnsChange && (
         <ColumnsMenu
-          columns={columns ?? []}
-          onChange={handleColumnsChange}
+          columns={chosenColumns ?? []}
+          hasBaseline={hasBaseline}
+          onChange={onColumnsChange}
         />
       )}
       {collapsible && (
@@ -298,11 +310,14 @@ export function TaskList({
 
   const renderTask = (row: ITaskComputed) => {
     const isActive = editable && row.id === activeTaskId
+    const baselineDates = baselineStore?.getTaskDates(row.id)
     const rowProps: TaskListRowProps = {
       task: row.task,
       dates: row.dates,
       duration: controller.getCalendar().getDuration(row.dates),
       predecessors: showsRowNumbers ? getPredecessorsText(controller, taskStore, row.id) : undefined,
+      baselineDates,
+      delay: baselineDates && getDelay(row.dates, baselineDates, controller.getCalendar()),
       rowNumber: showsRowNumbers ? taskStore.getRowNumber(row.id) : undefined,
       columns,
       category: categories?.find((it) => it.id === row.task.categoryId),
@@ -339,7 +354,7 @@ export function TaskList({
       className={className}
       variant={variant}
       minWidth={minWidth ?? DEFAULT_MIN_WIDTH + columnsWidth}
-      maxWidth={maxWidth}
+      maxWidth={maxWidth ?? DEFAULT_MAX_WIDTH + columnsWidth}
       width={currentWidth ?? (columns && DEFAULT_WIDTH + columnsWidth)}
       onWidthChange={handleWidthChange}
     >

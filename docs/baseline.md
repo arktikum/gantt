@@ -1,7 +1,7 @@
 # Baseline
 
-Status: the gray bars work, and the playground can save, choose and delete baselines. The columns in the list, renaming and
-saving to disk are missing.
+Status: the gray bars and the columns work, and the playground can save, choose and delete baselines. Renaming and saving to
+disk are missing.
 
 The owner approves the plan, and the user saves it as a baseline named "Contract". Two weeks later "Formwork" takes
 3 days longer. A thin gray bar under each task still shows the approved dates, so everyone sees what is late.
@@ -40,7 +40,7 @@ interface Baseline {
 - **Chart:** the layer `Gantt.Baseline`. For each visible row of the current plan, it finds the same task by id and draws
   a 4px bar in the free space below the task bar. It must not use the rows of the baseline: they no longer match after a
   task is added or moved.
-- **List:** the new columns find the saved dates by id too.
+- **List:** `Gantt.TaskList` gets the same store as `baselineStore`, and its columns find the saved dates by id too.
 - **Timeline:** it has to be long enough for the saved dates, or they are cut off.
 - **Storage:** the app keeps the list of baselines and saves it with the plan. The ids of the tasks must stay the same after
   loading.

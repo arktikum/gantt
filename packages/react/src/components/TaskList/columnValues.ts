@@ -20,6 +20,12 @@ export function toDay(date: Date): string {
   return date.toISOString().slice(0, 10)
 }
 
+/** In working days, negative when the task ends earlier than it was saved */
+export function getDelay(dates: TaskDates, baselineDates: TaskDates, calendar: WorkingCalendar): number {
+  const { startDate, endDate } = calendar.toWorkingTime({ startDate: baselineDates.endDate, endDate: dates.endDate })
+  return (endDate.getTime() - startDate.getTime()) / MS_PER_DAY
+}
+
 /** `value` is a day like 2024-01-05 for the dates. The time of the day doesn't change. */
 export function getColumnUpdate(
   column: Exclude<TaskListColumn, 'predecessors'>,
@@ -41,6 +47,10 @@ export function getColumnUpdate(
     }
     case 'progress':
       return { progress: Number(value) }
+    case 'baselineStart':
+    case 'baselineEnd':
+    case 'delay':
+      return {}
   }
 }
 

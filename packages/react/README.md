@@ -139,6 +139,12 @@ Then put the layer between the grid and the task bars:
 <Gantt.TaskBars />
 ```
 
+Pass it to the task list too, for the columns `'baselineStart'`, `'baselineEnd'` and `'delay'`. They are hidden while there is no `baselineStore`, so they can always be in `columns`. The delay is in working days and red when the task ends later than it was saved:
+
+```tsx
+<Gantt.TaskList columns={columns} onColumnsChange={setColumns} baselineStore={baselineStore} />
+```
+
 The tasks are found by id, so the ids have to stay the same. The timeline has to include the saved dates.
 
 ### Custom chart layers

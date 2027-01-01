@@ -53,7 +53,7 @@ export function App() {
   const browserTheme = useBrowserTheme()
   const [theme, setTheme] = useState<Theme>(browserTheme)
   const [sidebarOpen, setSidebarOpen] = useState(true)
-  const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
+  const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end', 'baselineStart', 'baselineEnd'])
   const [sidebarWidth, setSidebarWidth] = useState<number>()
   const [criticalPathEnabled, setCriticalPathEnabled] = useState(true)
   const [autoScheduling, setAutoScheduling] = useState(false)
@@ -217,6 +217,7 @@ export function App() {
                 categories={CATEGORIES}
                 columns={columns}
                 onColumnsChange={setColumns}
+                baselineStore={baselines.shownStore}
                 variant="island"
                 width={sidebarWidth}
                 onWidthChange={setSidebarWidth}

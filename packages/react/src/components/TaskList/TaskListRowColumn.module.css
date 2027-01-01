@@ -9,6 +9,11 @@
   composes: cell;
 }
 
+/* Stronger than the color of the column itself */
+.cell.late {
+  color: var(--gantt-start-warning);
+}
+
 /* Shown only while the keyboard controls the list */
 :focus .active::after {
   content: '';

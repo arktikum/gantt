@@ -1,8 +1,16 @@
-export type TaskListColumn = 'start' | 'end' | 'duration' | 'progress' | 'predecessors'
+export type TaskListColumn =
+  | 'start'
+  | 'end'
+  | 'duration'
+  | 'progress'
+  | 'predecessors'
+  | 'baselineStart'
+  | 'baselineEnd'
+  | 'delay'
 
 interface ColumnConfig {
   name: string
-  /** Shown in the header, where the space is limited */
+  /** Shown in the header */
   title: string
   width: number
 }
@@ -13,6 +21,15 @@ export const COLUMNS: Record<TaskListColumn, ColumnConfig> = {
   duration: { name: 'Duration', title: 'Duration', width: 80 },
   progress: { name: 'Progress', title: '%', width: 48 },
   predecessors: { name: 'Predecessors', title: 'Predecessors', width: 104 },
+  baselineStart: { name: 'Start', title: 'Baseline start', width: 96 },
+  baselineEnd: { name: 'End', title: 'Baseline end', width: 92 },
+  delay: { name: 'Delay', title: 'Delay', width: 84 },
+}
+
+const BASELINE_COLUMNS: readonly TaskListColumn[] = ['baselineStart', 'baselineEnd', 'delay']
+
+export function isBaselineColumn(column: TaskListColumn): boolean {
+  return BASELINE_COLUMNS.includes(column)
 }
 
 export const ROW_NUMBERS_WIDTH = 28

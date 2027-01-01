@@ -2,7 +2,7 @@ import { WorkingCalendar } from '@arktikum/gantt-core'
 import assert from 'node:assert/strict'
 import { describe, test } from 'vitest'
 
-import { getColumnUpdate } from '@/components/TaskList/columnValues.ts'
+import { getColumnUpdate, getDelay } from '@/components/TaskList/columnValues.ts'
 
 describe('getColumnUpdate', () => {
   const calendar = new WorkingCalendar({ workingDays: [1, 2, 3, 4, 5], holidays: [] })
@@ -40,5 +40,20 @@ describe('getColumnUpdate', () => {
     assert.deepEqual(getColumnUpdate('duration', '6', wholeDays, calendar), { endDate: new Date('2024-01-16T00:00Z') })
     assert.deepEqual(getColumnUpdate('duration', '0', wholeDays, calendar), {})
     assert.deepEqual(getColumnUpdate('duration', '1000000000', wholeDays, calendar), {})
+  })
+})
+
+describe('getDelay', () => {
+  const calendar = new WorkingCalendar({ workingDays: [1, 2, 3, 4, 5], holidays: [new Date('2024-01-15')] })
+  const until = (endDate: string) => ({ startDate: new Date('2024-01-08'), endDate: new Date(endDate) })
+
+  /** Saved until the end of Friday, January 12 */
+  test.each([
+    ['the same end', '2024-01-13', 0],
+    ['an end on the weekend after it', '2024-01-14', 0],
+    ['a later end, without days off', '2024-01-18', 2],
+    ['an earlier end', '2024-01-10', -3],
+  ])('should be right for %s', (_name, endDate, expected) => {
+    assert.equal(getDelay(until(endDate), until('2024-01-13'), calendar), expected)
   })
 })
