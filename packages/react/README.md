@@ -105,6 +105,19 @@ gantt.addTask({ name: 'Pour concrete', properties: { cost: 30000, department: 'C
 
 They appear in the menu of the columns and in the task editor. With `summary: 'sum'`, a summary shows the sum of its subtasks, and its own value can't be edited. Create the array once, outside of the component, because a new one makes the list calculate all sums again.
 
+With `onPropertiesChange`, the user adds, edits and deletes properties too, if the Gantt is `editable`. Keep them in a state then:
+
+```tsx
+<Gantt.TaskList
+  properties={properties}
+  onPropertiesChange={setProperties}
+  columns={columns}
+  onColumnsChange={setColumns}
+/>
+```
+
+The menu of the columns gets an item that opens the dialog, and a new property gets a column at once. Deleting a property keeps its values in the tasks, and undo doesn't cover changes of properties.
+
 ### Editing
 
 `editable` adds a menu to the header of the task list that creates a task, a milestone or a summary around the selected tasks, and a menu to the rows, where the user opens a task editor below the list, indents, outdents, moves or removes the task with its subtasks. It doesn't affect dragging in the chart:

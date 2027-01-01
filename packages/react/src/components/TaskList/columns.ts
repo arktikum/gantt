@@ -54,6 +54,10 @@ export function getBaselineColumns(properties: readonly ITaskProperty[]): readon
   return ['baselineStart', 'baselineEnd', 'delay', ...moneyColumns]
 }
 
+export function getAllColumns(properties: readonly ITaskProperty[]): readonly TaskListColumn[] {
+  return [...PLAN_COLUMNS, ...getPropertyColumns(properties), ...getBaselineColumns(properties)]
+}
+
 export function isPropertyColumn(column: TaskListColumn): column is PropertyColumn {
   return column.includes(':')
 }

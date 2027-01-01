@@ -1,0 +1,88 @@
+/* Takes no space next to the buttons of the header */
+.root {
+  display: contents;
+}
+
+.dialog {
+  width: 440px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The chevron points down, and its button is wider than the icon */
+.back {
+  margin-left: -4px;
+  rotate: 90deg;
+}
+
+/* The same height for the list and the form, so that the dialog doesn't jump */
+.body {
+  display: flex;
+  flex-direction: column;
+  height: 300px;
+}
+
+.list {
+  composes: ark-scrollbar from global;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.property {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding-left: 2px;
+  font-size: var(--ark-font-size);
+}
+
+.name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kind {
+  color: var(--ark-text-secondary);
+}
+
+.text {
+  margin: 0;
+  padding-left: 2px;
+  color: var(--ark-text-secondary);
+  font-size: var(--ark-font-size);
+}
+
+/* The switcher is 6px higher than the inputs, this keeps it in line with the label */
+.type {
+  margin: -3px 0;
+}
+
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: auto;
+}

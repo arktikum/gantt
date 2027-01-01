@@ -1,4 +1,4 @@
-import type { ITaskInput, ITimelineConfig, TimeScaleUnit } from '@arktikum/gantt-core'
+import type { ITaskInput, ITaskProperty, ITimelineConfig, TimeScaleUnit } from '@arktikum/gantt-core'
 import { createGantt, TaskStore } from '@arktikum/gantt-core'
 
 import { EmptyPlaceholder, IconButton, Select, SidebarIcon, ThemeIcon } from '@arktikum/components-react'
@@ -60,6 +60,7 @@ export function App() {
   const browserTheme = useBrowserTheme()
   const [theme, setTheme] = useState<Theme>(browserTheme)
   const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [properties, setProperties] = useState<readonly ITaskProperty[]>(PROPERTIES)
   const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end', 'baselineStart', 'baselineEnd'])
   const [dateFormat, setDateFormat] = useState<TaskListDateFormat>('short')
   const [sidebarWidth, setSidebarWidth] = useState<number>()
@@ -211,6 +212,7 @@ export function App() {
                 taskStore={taskStore}
                 baselineStores={baselines.stores}
                 projectCalendar={projectCalendar}
+                properties={properties}
                 fileName={importedProject?.fileName.replace(/\.\w+$/, '') ?? 'Gantt'}
               />
               <IconButton
@@ -237,7 +239,8 @@ export function App() {
             {sidebarOpen && (
               <Gantt.TaskList
                 categories={CATEGORIES}
-                properties={PROPERTIES}
+                properties={properties}
+                onPropertiesChange={setProperties}
                 columns={columns}
                 onColumnsChange={setColumns}
                 dateFormat={dateFormat}

@@ -68,6 +68,8 @@ export interface TaskListProps {
    * Pass the same array in every render.
    */
   properties?: readonly ITaskProperty[]
+  /** Lets the user add, edit and delete `properties` if the Gantt is `editable`, in a dialog that the menu of `onColumnsChange` opens. */
+  onPropertiesChange?: (properties: ITaskProperty[]) => void
   /** Columns after the name, in the given order. They make the default `width`, `minWidth` and `maxWidth` larger. */
   columns?: readonly TaskListColumn[]
   /** Adds a menu to the header where the user shows and hides `columns`. */
@@ -94,6 +96,7 @@ export function TaskList({
   title,
   categories,
   properties = NO_PROPERTIES,
+  onPropertiesChange,
   columns: chosenColumns,
   onColumnsChange,
   dateFormat = 'short',
@@ -339,6 +342,7 @@ export function TaskList({
           properties={properties}
           hasBaseline={hasBaseline}
           onChange={onColumnsChange}
+          onPropertiesChange={editable ? onPropertiesChange : undefined}
         />
       )}
       {collapsible && (
