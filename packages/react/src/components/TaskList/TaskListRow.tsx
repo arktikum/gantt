@@ -21,6 +21,10 @@ export interface TaskListRowProps extends ColumnEditingProps {
   dates: ITaskComputed['dates']
   /** In working days */
   duration: number
+  /** Like "3, 5SS+2 days", with the row numbers of the tasks */
+  predecessors?: string
+  /** Shown at the left side of the row */
+  rowNumber?: number
   columns?: readonly TaskListColumn[]
   category?: ITaskCategory
   level: number
@@ -49,6 +53,8 @@ export const TaskListRow = memo(function TaskListRow({
   task,
   dates,
   duration,
+  predecessors = '',
+  rowNumber,
   columns,
   category,
   level,
@@ -68,6 +74,7 @@ export const TaskListRow = memo(function TaskListRow({
   activeColumn,
   isEditingColumn,
   onColumnChange,
+  getColumnError,
   onColumnEditEnd,
   draggable,
   onDragStart,
@@ -120,6 +127,7 @@ export const TaskListRow = memo(function TaskListRow({
       onDrop={onDrop}
       onDragEnd={onDragEnd}
     >
+      {rowNumber !== undefined && <span className={styles.rowNumber}>{rowNumber}</span>}
       {columns?.map((column) => (
         <TaskListRowColumn
           key={column}
@@ -127,9 +135,11 @@ export const TaskListRow = memo(function TaskListRow({
           task={task}
           dates={dates}
           duration={duration}
+          predecessors={predecessors}
           activeColumn={activeColumn}
           isEditingColumn={isEditingColumn}
           onColumnChange={onColumnChange}
+          getColumnError={getColumnError}
           onColumnEditEnd={onColumnEditEnd}
         />
       ))}

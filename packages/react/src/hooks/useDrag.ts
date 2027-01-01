@@ -66,20 +66,23 @@ export function useDrag(onDragEnd?: (taskId: TaskId, startDate: Date, endDate: D
   )
 
   const handleMouseUp = useCallback(() => {
-    if (dragRef.current?.active) {
-      const { taskId, initialStartDate, initialEndDate } = dragRef.current
-      suppressNextClick()
-      schedule(taskId)
+    const drag = dragRef.current
+    dragRef.current = null
+    setDragState(null)
+    document.removeEventListener('mousemove', handleMouseMove)
+    document.removeEventListener('mouseup', handleMouseUp)
+    if (!drag?.active) return
 
+    const { taskId, initialStartDate, initialEndDate } = drag
+    suppressNextClick()
+    try {
+      schedule(taskId)
+    } finally {
       const computed = taskStore.getTaskDates(taskId)
       if (computed && !sameDates(computed, { startDate: initialStartDate, endDate: initialEndDate })) {
         onDragEnd?.(taskId, computed.startDate, computed.endDate)
       }
     }
-    dragRef.current = null
-    setDragState(null)
-    document.removeEventListener('mousemove', handleMouseMove)
-    document.removeEventListener('mouseup', handleMouseUp)
   }, [taskStore, schedule, handleMouseMove, onDragEnd])
 
   const startDrag = useCallback(

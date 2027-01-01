@@ -9,6 +9,7 @@ import { useGanttContext } from '@/context/GanttContext.tsx'
 export function useAutoScheduling(): (taskId: TaskId) => void {
   const { controller, taskStore, autoScheduling } = useGanttContext()
 
+  // TODO: show a notification when `scheduleTasks` throws because of a circle
   return useCallback(
     (taskId) => {
       const movedIds = autoScheduling ? scheduleTasks(controller, taskStore, [taskId]) : []

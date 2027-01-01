@@ -145,14 +145,19 @@ describe('scheduleTasks()', () => {
       })
     })
 
-    test('should stop when summaries depend on each other through their subtasks', () => {
+    test('should throw and move nothing when summaries depend on each other through their subtasks', () => {
       const tasks = [
         summary('s1'),
         task('x', '2024-01-01', '2024-01-02', { parentId: 's1' }),
         summary('s2'),
         task('y', '2024-01-01', '2024-01-02', { parentId: 's2' }),
       ]
-      assert.doesNotThrow(() => schedule(create(tasks, [link('s1', 's2'), link('y', 'x')]), 'x'))
+      const chart = create(tasks, [link('s1', 's2'), link('y', 'x')])
+      const getStarts = () => ['x', 'y'].map((id) => chart.taskStore.getTaskDates(id)!.startDate)
+      const starts = getStarts()
+
+      assert.throws(() => schedule(chart, 'x'), /circle/)
+      assert.deepEqual(getStarts(), starts)
     })
   })
 })

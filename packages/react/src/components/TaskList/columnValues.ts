@@ -7,9 +7,9 @@ import type { TaskListColumn } from './columns.ts'
 import { getLastDay } from './getLastDay.ts'
 
 const EDITABLE_COLUMNS: Record<TaskType, readonly TaskListColumn[]> = {
-  task: ['start', 'end', 'duration', 'progress'],
-  milestone: ['start'],
-  summary: [],
+  task: ['start', 'end', 'duration', 'progress', 'predecessors'],
+  milestone: ['start', 'predecessors'],
+  summary: ['predecessors'],
 }
 
 export function isColumnEditable(type: TaskType, column: TaskListColumn): boolean {
@@ -22,7 +22,7 @@ export function toDay(date: Date): string {
 
 /** `value` is a day like 2024-01-05 for the dates. The time of the day doesn't change. */
 export function getColumnUpdate(
-  column: TaskListColumn,
+  column: Exclude<TaskListColumn, 'predecessors'>,
   value: string,
   dates: TaskDates,
   calendar: WorkingCalendar

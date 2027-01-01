@@ -52,24 +52,20 @@ export function useConnectionDrag(
 
   const handleMouseUp = useCallback(() => {
     const state = dragRef.current
-    if (state?.targetTaskId && state.targetTaskId !== state.sourceTaskId) {
-      const type = resolveDependencyType(state.sourceSide, state.targetSide)
-      try {
-        const { sourceTaskId: predecessorId, targetTaskId: successorId } = state
-        controller.batch(() => {
-          controller.addDependency({ predecessorId, successorId, type })
-          schedule(successorId)
-        })
-        onConnectionCreated?.(state.sourceTaskId, state.targetTaskId, type)
-      } catch {
-        // Cycle, duplicate or nested tasks — silently cancel
-      }
-    }
-
     dragRef.current = null
     setDragState(null)
     document.removeEventListener('mousemove', handleMouseMove)
     document.removeEventListener('mouseup', handleMouseUp)
+
+    if (state?.targetTaskId && state.targetTaskId !== state.sourceTaskId) {
+      const type = resolveDependencyType(state.sourceSide, state.targetSide)
+      const { sourceTaskId: predecessorId, targetTaskId: successorId } = state
+      controller.batch(() => {
+        controller.addDependency({ predecessorId, successorId, type })
+        onConnectionCreated?.(predecessorId, successorId, type)
+        schedule(successorId)
+      })
+    }
   }, [controller, schedule, handleMouseMove, onConnectionCreated])
 
   const startConnectionDrag = useCallback(

@@ -209,6 +209,15 @@ export class TaskStore {
     return this.flatList.getAt(index)
   }
 
+  /** Starts with 1 and also counts the hidden tasks of collapsed summaries */
+  getRowNumber(taskId: TaskId): number {
+    return this.tasks.getIndex(taskId) + 1
+  }
+
+  getIdByRowNumber(rowNumber: number): TaskId | undefined {
+    return this.tasks.getAt(rowNumber - 1)
+  }
+
   getTaskDates(taskId: TaskId): ITimeRange | undefined {
     return this.timings.get(taskId)
   }

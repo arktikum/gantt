@@ -23,10 +23,11 @@ import type { TaskListColumn } from './columns.ts'
 import type { TaskListRowProps } from './TaskListRow.tsx'
 
 import { AddTaskMenu } from './AddTaskMenu.tsx'
-import { COLUMNS, getColumnsWidth } from './columns.ts'
+import { COLUMNS, getColumnsWidth, hasRowNumbers, ROW_NUMBERS_WIDTH } from './columns.ts'
 import { ColumnsMenu } from './ColumnsMenu.tsx'
 import { getColumnUpdate } from './columnValues.ts'
 import { getDroppedTaskPosition, getDropPosition } from './dropPosition.ts'
+import { getPredecessorsError, getPredecessorsText, setPredecessors } from './predecessors.ts'
 import styles from './TaskList.module.css'
 import { TaskListRow } from './TaskListRow.tsx'
 import { useActiveCell } from './useActiveCell.ts'
@@ -102,6 +103,7 @@ export function TaskList({
   // Kept here, because the sidebar is unmounted while the list is collapsed
   const [currentWidth, setCurrentWidth] = useState(width)
   const columnsWidth = getColumnsWidth(columns)
+  const showsRowNumbers = hasRowNumbers(columns)
   const [editorTaskId, setEditorTaskId] = useState<TaskId | null>(null)
   const editorTask = editable && editorTaskId !== null ? taskStore.get(editorTaskId) : undefined
   const [draggedId, setDraggedId] = useState<TaskId | null>(null)
@@ -216,6 +218,14 @@ export function TaskList({
 
   const handleColumnChange = useCallback(
     (taskId: TaskId, column: TaskListColumn, value: string) => {
+      if (column === 'predecessors') {
+        controller.batch(() => {
+          setPredecessors(controller, taskStore, taskId, value)
+          schedule(taskId)
+        })
+        return
+      }
+
       const dates = taskStore.getTaskDates(taskId)
       if (!dates) return
 
@@ -223,6 +233,12 @@ export function TaskList({
       if (column !== 'progress') schedule(taskId)
     },
     [controller, taskStore, schedule]
+  )
+
+  const getColumnError = useCallback(
+    (taskId: TaskId, column: TaskListColumn, value: string) =>
+      column === 'predecessors' ? getPredecessorsError(controller, taskStore, taskId, value) : undefined,
+    [controller, taskStore]
   )
 
   const focusList = useCallback(() => content?.focus({ preventScroll: true }), [content])
@@ -286,6 +302,8 @@ export function TaskList({
       task: row.task,
       dates: row.dates,
       duration: controller.getCalendar().getDuration(row.dates),
+      predecessors: showsRowNumbers ? getPredecessorsText(controller, taskStore, row.id) : undefined,
+      rowNumber: showsRowNumbers ? taskStore.getRowNumber(row.id) : undefined,
       columns,
       category: categories?.find((it) => it.id === row.task.categoryId),
       level: row.level,
@@ -305,6 +323,7 @@ export function TaskList({
       activeColumn: isActive ? activeColumn : null,
       isEditingColumn: isActive && isEditingColumn,
       onColumnChange: handleColumnChange,
+      getColumnError,
       onColumnEditEnd: stopEditingColumn,
       draggable: editingTaskId !== row.id && !(isActive && isEditingColumn),
       onDragStart: handleDragStart,
@@ -346,8 +365,8 @@ export function TaskList({
         renderItem={() => (
           <div
             ref={setContent}
-            className={styles.rows}
-            style={{ height: contentHeight }}
+            className={showsRowNumbers ? `${styles.rows} ${styles.withRowNumbers}` : styles.rows}
+            style={{ height: contentHeight, marginLeft: showsRowNumbers ? ROW_NUMBERS_WIDTH : undefined }}
             tabIndex={editable ? 0 : undefined}
             onKeyDown={editable ? handleKeyDown : undefined}
             onDoubleClick={editable ? handleDoubleClick : undefined}

@@ -268,7 +268,8 @@ export class GanttController {
     return (
       predecessorId !== successorId &&
       !this.taskStore.ancestors(predecessorId).includes(successorId) &&
-      !this.taskStore.ancestors(successorId).includes(predecessorId)
+      !this.taskStore.ancestors(successorId).includes(predecessorId) &&
+      !this.dependencyGraph.wouldCreateCycle(predecessorId, successorId)
     )
   }
 
@@ -283,7 +284,7 @@ export class GanttController {
   addDependency(input: IDependencyInput): IDependency {
     invariant(
       this.canConnect(input.predecessorId, input.successorId),
-      `Cannot create dependency between "${input.predecessorId}" and "${input.successorId}": same task or nested tasks`
+      `Cannot create dependency between "${input.predecessorId}" and "${input.successorId}": same task, nested tasks or a cycle`
     )
     const dep = this.dependencyGraph.add(input)
     this.invalidateDependencyCache(dep)

@@ -26,7 +26,8 @@
 }
 
 .date,
-.number {
+.number,
+.text {
   position: absolute;
   z-index: 1;
   top: 3px;
@@ -41,7 +42,16 @@
   width: 56px;
 }
 
+.text {
+  width: 160px;
+}
+
 input.date,
-input.number {
+input.number,
+input.text {
   background: var(--ark-surface);
+}
+
+input.text[aria-invalid] {
+  border-color: var(--gantt-start-warning);
 }

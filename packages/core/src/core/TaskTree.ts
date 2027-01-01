@@ -63,6 +63,14 @@ export class TaskTree {
     return this._order.tasks
   }
 
+  getIndex(taskId: TaskId): number {
+    return this._order.getIndex(taskId)
+  }
+
+  getAt(index: number): TaskId | undefined {
+    return this._order.getAt(index)
+  }
+
   set(task: Task) {
     invariant(this._items.has(task.id), 'Task not found in tree')
     this._items.get(task.id)!.task = task

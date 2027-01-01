@@ -1,4 +1,4 @@
-export type TaskListColumn = 'start' | 'end' | 'duration' | 'progress'
+export type TaskListColumn = 'start' | 'end' | 'duration' | 'progress' | 'predecessors'
 
 interface ColumnConfig {
   name: string
@@ -12,8 +12,17 @@ export const COLUMNS: Record<TaskListColumn, ColumnConfig> = {
   end: { name: 'End', title: 'End', width: 72 },
   duration: { name: 'Duration', title: 'Duration', width: 80 },
   progress: { name: 'Progress', title: '%', width: 48 },
+  predecessors: { name: 'Predecessors', title: 'Predecessors', width: 104 },
+}
+
+export const ROW_NUMBERS_WIDTH = 28
+
+/** Predecessors are row numbers, so the user needs to see them */
+export function hasRowNumbers(columns: readonly TaskListColumn[] = []): boolean {
+  return columns.includes('predecessors')
 }
 
 export function getColumnsWidth(columns: readonly TaskListColumn[] = []): number {
-  return columns.reduce((sum, column) => sum + COLUMNS[column].width, 0)
+  const rowNumbersWidth = hasRowNumbers(columns) ? ROW_NUMBERS_WIDTH : 0
+  return columns.reduce((sum, column) => sum + COLUMNS[column].width, rowNumbersWidth)
 }

@@ -59,7 +59,7 @@ Slotted components: `Gantt.Toolbar`, `Gantt.Container`, `Gantt.TaskList`, `Gantt
 
 ### Task list columns
 
-The task list shows only the names by default. Pass `columns` to add `'start'`, `'end'`, `'duration'` and `'progress'` in any order:
+The task list shows only the names by default. Pass `columns` to add `'start'`, `'end'`, `'duration'`, `'progress'` and `'predecessors'` in any order:
 
 ```tsx
 <Gantt.TaskList columns={['start', 'end', 'duration', 'progress']} />
@@ -74,6 +74,13 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 ```
 
 `'end'` is the last day of a task: a task until January 6 at 00:00 UTC ends on January 5. `'duration'` is in working days, which `timeline.workingDays` and `timeline.holidays` define. Progress is shown only for normal tasks.
+
+`'predecessors'` shows the links to the tasks before, by their row numbers, which also appear at the left side of the list:
+
+- `3` starts after row 3 ends
+- `3, 5` has two predecessors
+- `3SS` starts together with row 3. `FF` and `SF` work too
+- `3FS+2 days` starts 2 days after row 3 ends, and `3FS-1 day` starts 1 day before that. A part of a day needs a dot, like `3FS+1.5 days`
 
 ### Editing
 
@@ -97,7 +104,9 @@ The name and the columns are also edited in the list itself, by a double click o
 - `Tab` and `Shift+Tab` save the value and edit the next or the previous one in the row
 - `Escape` cancels
 
-A new start moves the task and keeps its working days. A new end changes its duration, and a new duration changes its end. The dates, the duration and the progress of a summary can't be edited, because they come from its subtasks. A milestone has only a start.
+A new start moves the task and keeps its working days. A new end changes its duration, and a new duration changes its end. The dates, the duration and the progress of a summary can't be edited, because they come from its subtasks. A milestone has only a start and predecessors.
+
+Wrong predecessors, like a missing row or tasks that are linked in a circle, aren't saved: the input stays open and shows what is wrong.
 
 ### Auto-scheduling
 
@@ -108,6 +117,8 @@ With `autoScheduling`, a changed task also moves the tasks after it, but only if
 ```
 
 Tasks with a progress above 0% don't move. The user can also turn on "Keep in place" in the menu of a task, which sets `pinned`. Such a task gets a red outline when it starts too early. Turning `autoScheduling` on doesn't move anything until the next change.
+
+If the links make a circle through a summary, the change itself is saved, but no other tasks move and an error is thrown.
 
 ### Custom chart layers
 

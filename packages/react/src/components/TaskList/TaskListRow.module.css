@@ -18,3 +18,13 @@
   background: var(--category-color);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--category-color) 20%, transparent);
 }
+
+/* In the space that the list leaves at the left side of the rows */
+.rowNumber {
+  position: absolute;
+  right: 100%;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ark-text-muted);
+  user-select: none;
+}

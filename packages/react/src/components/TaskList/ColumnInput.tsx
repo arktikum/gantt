@@ -1,38 +1,53 @@
 import { Input } from '@arktikum/components-react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 
 import styles from './TaskListRowColumn.module.css'
 
 interface ColumnInputProps {
-  type: 'date' | 'number'
+  type: 'date' | 'number' | 'text'
   label: string
   value: string
   step?: 'any'
+  /** Keeps the input open on Enter and Tab while there is an error */
+  getError?: (value: string) => string | undefined
   onCommit: (value: string) => void
   onEditEnd: () => void
 }
 
 /** Saves the value when it loses the focus, except after Escape */
-export function ColumnInput({ type, label, value, step, onCommit, onEditEnd }: ColumnInputProps) {
+export function ColumnInput({ type, label, value, step, getError, onCommit, onEditEnd }: ColumnInputProps) {
   const isCancelledRef = useRef(false)
+  const [hasError, setHasError] = useState(false)
 
   return (
     <Input
       className={styles[type]}
       type={type}
       aria-label={label}
+      aria-invalid={hasError || undefined}
       autoFocus
       defaultValue={value}
       step={step}
       min={type === 'date' ? '1000-01-01' : undefined}
       onFocus={(e) => e.target.select()}
+      onChange={({ target }) => {
+        target.setCustomValidity(getError?.(target.value) ?? '')
+        setHasError(false)
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Escape') isCancelledRef.current = true
+        // The browser shows the error next to the input
+        if (getError && (e.key === 'Enter' || e.key === 'Tab') && !e.currentTarget.reportValidity()) {
+          e.preventDefault()
+          e.stopPropagation()
+          setHasError(true)
+        }
       }}
       onBlur={({ target }) => {
-        const isChanged = target.value !== '' && target.value !== value
-        if (isChanged && target.validity.valid && !isCancelledRef.current) onCommit(target.value)
         onEditEnd()
+        const isEmpty = target.value === '' && type !== 'text'
+        const isChanged = !isEmpty && target.value !== value
+        if (isChanged && target.validity.valid && !isCancelledRef.current) onCommit(target.value)
       }}
     />
   )

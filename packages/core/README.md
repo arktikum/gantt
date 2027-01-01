@@ -92,6 +92,7 @@ scheduleTasks(gantt, taskStore, ['design']) // the ids of the moved tasks
 - Tasks move to the first allowed working day and keep their duration. They only move later, so the gaps between them stay.
 - Subtasks of a summary move together with it.
 - Tasks that have already started and tasks with `pinned: true` stay where they are.
+- If the dependencies make a circle, it throws and moves nothing. `addDependency()` already refuses direct circles, but one can still go through a summary.
 - `scheduleTasks()` joins the last change of the dates in the history. Put other changes into the same `gantt.batch()`.
 
 ## Headless means full control

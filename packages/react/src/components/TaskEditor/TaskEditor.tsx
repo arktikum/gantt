@@ -66,13 +66,13 @@ export function TaskEditor({ task, categories = [], onClose }: TaskEditorProps) 
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
+    onClose()
     if (Object.keys(draft).length > 0) {
       controller.batch(() => {
         controller.updateTask(task.id, draft)
         if (draft.startDate || draft.endDate || draft.type) schedule(task.id)
       })
     }
-    onClose()
   }
 
   const handleKeyDown = (e: KeyboardEvent) => {

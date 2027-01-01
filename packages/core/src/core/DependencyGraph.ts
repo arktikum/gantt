@@ -134,7 +134,7 @@ export class DependencyGraph {
     this.groupDeps.clear()
   }
 
-  private wouldCreateCycle(predecessorId: TaskId, successorId: TaskId): boolean {
+  wouldCreateCycle(predecessorId: TaskId, successorId: TaskId): boolean {
     const visited = new Set<TaskId>()
     const stack = [successorId]
 

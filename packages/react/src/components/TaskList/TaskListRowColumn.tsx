@@ -23,6 +23,8 @@ export interface ColumnEditingProps {
   activeColumn?: TaskListColumn | null
   isEditingColumn?: boolean
   onColumnChange?: (taskId: TaskId, column: TaskListColumn, value: string) => void
+  /** Why the value can't be saved */
+  getColumnError?: (taskId: TaskId, column: TaskListColumn, value: string) => string | undefined
   onColumnEditEnd?: () => void
 }
 
@@ -31,6 +33,7 @@ interface TaskListRowColumnProps extends ColumnEditingProps {
   task: Task
   dates: ITaskComputed['dates']
   duration: number
+  predecessors: string
 }
 
 export function TaskListRowColumn({
@@ -38,14 +41,17 @@ export function TaskListRowColumn({
   task,
   dates,
   duration,
+  predecessors,
   activeColumn,
   isEditingColumn = false,
   onColumnChange,
+  getColumnError,
   onColumnEditEnd,
 }: TaskListRowColumnProps) {
   const { name, width } = COLUMNS[column]
   const isActive = column === activeColumn
   const date = getDate(column, dates)
+  const isText = column === 'predecessors'
 
   if (isActive && isEditingColumn) {
     return (
@@ -55,10 +61,11 @@ export function TaskListRowColumn({
         width={width}
       >
         <ColumnInput
-          type={date ? 'date' : 'number'}
+          type={date ? 'date' : isText ? 'text' : 'number'}
           label={name}
           step={column === 'duration' ? 'any' : undefined}
-          value={date ? toDay(date) : getNumber(column, task, duration)}
+          value={date ? toDay(date) : isText ? predecessors : getNumber(column, task, duration)}
+          getError={isText ? (value) => getColumnError?.(task.id, column, value) : undefined}
           onCommit={(value) => onColumnChange?.(task.id, column, value)}
           onEditEnd={() => onColumnEditEnd?.()}
         />
@@ -71,9 +78,9 @@ export function TaskListRowColumn({
       className={isActive ? styles.active : styles.cell}
       data-column={column}
       width={width}
-      title={date && FULL_DATE_FORMAT.format(date)}
+      title={date ? FULL_DATE_FORMAT.format(date) : isText ? predecessors : undefined}
     >
-      {date ? DATE_FORMAT.format(date) : getNumberText(column, task, duration)}
+      {date ? DATE_FORMAT.format(date) : isText ? predecessors : getNumberText(column, task, duration)}
     </ListItemColumn>
   )
 }
@@ -86,6 +93,7 @@ function getDate(column: TaskListColumn, dates: ITaskComputed['dates']): Date | 
       return getLastDay(dates)
     case 'duration':
     case 'progress':
+    case 'predecessors':
       return undefined
   }
 }

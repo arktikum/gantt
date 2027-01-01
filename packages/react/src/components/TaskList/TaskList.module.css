@@ -4,6 +4,11 @@
   outline: none;
 }
 
+/* The row numbers are outside of the rows */
+.withRowNumbers {
+  overflow: visible clip;
+}
+
 /* Rows are positioned absolutely, so the layer needs no height of its own. */
 .pinned {
   position: sticky;

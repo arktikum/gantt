@@ -10,6 +10,7 @@ type GetDates = (taskId: TaskId) => ITimeRange | undefined
 /**
  * Moves the given tasks and all the tasks after them that start earlier than their dependencies allow.
  * Tasks only move later, so the gaps between them stay.
+ * Throws without moving anything if the dependencies make a circle, which is possible through a summary.
  */
 export function scheduleTasks(
   controller: GanttController,
@@ -115,21 +116,23 @@ function getSchedulingOrder(
   taskIds: readonly TaskId[]
 ): readonly TaskId[] {
   const visited = new Set<TaskId>()
-  const finished: TaskId[] = []
+  const finished = new Set<TaskId>()
   const stack = taskIds.map((id) => ({ id, isExpanded: false }))
 
   for (let item = stack.pop(); item; item = stack.pop()) {
     const { id, isExpanded } = item
     if (isExpanded) {
-      finished.push(id)
+      finished.add(id)
     } else if (!visited.has(id)) {
       visited.add(id)
       stack.push({ id, isExpanded: true })
       for (const nextId of getNextTasks(controller, taskStore, id)) stack.push({ id: nextId, isExpanded: false })
+    } else if (!finished.has(id)) {
+      throw new Error(`Cannot schedule the tasks after "${id}": their dependencies make a circle`)
     }
   }
 
-  return finished.toReversed()
+  return [...finished].toReversed()
 }
 
 function getNextTasks(controller: GanttController, taskStore: TaskStore, taskId: TaskId): readonly TaskId[] {
