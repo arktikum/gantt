@@ -29,42 +29,22 @@ export type {
 export type { CategoryId, ITaskCategory } from './types/index.ts'
 
 export type {
-  DependencyId,
-  DependencyType,
-  IDependency,
-  IDependencyInput,
+  INumberProperty,
+  ITaskProperty,
+  ITaskPropertyValues,
+  ITextProperty,
+  TaskPropertyValue,
 } from './types/index.ts'
 
-export type {
-  TimeScaleUnit,
-  ITimelineConfig,
-  ITimelineReader,
-  ITimelineColumn,
-  IWorkingHours,
-} from './types/index.ts'
+export type { DependencyId, DependencyType, IDependency, IDependencyInput } from './types/index.ts'
 
-export type {
-  IViewport,
-  IVirtualizationConfig,
-  IVisibleRow,
-  IVirtualizedResult,
-} from './types/index.ts'
+export type { TimeScaleUnit, ITimelineConfig, ITimelineReader, ITimelineColumn, IWorkingHours } from './types/index.ts'
 
-export type {
-  IBarLayout,
-  ILabelLayout,
-  ITaskLayout,
-  IPoint,
-  IDependencyPath,
-} from './types/index.ts'
+export type { IViewport, IVirtualizationConfig, IVisibleRow, IVirtualizedResult } from './types/index.ts'
 
-export type {
-  IGanttEventMap,
-  IRemovedTask,
-  ITaskChange,
-  Unsubscribe,
-  IEventEmitter,
-} from './types/index.ts'
+export type { IBarLayout, ILabelLayout, ITaskLayout, IPoint, IDependencyPath } from './types/index.ts'
+
+export type { IGanttEventMap, IRemovedTask, ITaskChange, Unsubscribe, IEventEmitter } from './types/index.ts'
 
 export type {
   ITaskComparator,
@@ -103,6 +83,7 @@ export { EventEmitter } from './events/EventEmitter.ts'
 export { indentTasks, insertSummary, moveTasksDown, moveTasksUp, outdentTasks } from './outline/index.ts'
 export { scheduleTasks, startsTooEarly } from './scheduling/index.ts'
 export { getPredecessorsError, getPredecessorsText, setPredecessors } from './predecessors/index.ts'
+export { getPropertyValues, isSum } from './properties/index.ts'
 export { toCsv, toXlsx } from './export/index.ts'
 export { bindHistory, bindToHistory } from './history/bindHistory.ts'
 export type { IBoundHistory } from './history/bindHistory.ts'

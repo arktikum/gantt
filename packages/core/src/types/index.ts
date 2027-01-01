@@ -22,42 +22,29 @@ export type {
 // Category types
 export type { CategoryId, ITaskCategory } from './category.ts'
 
-// Dependency types
+// Property types
 export type {
-  DependencyType,
-  IDependency,
-  IDependencyInput,
-} from './dependency.ts'
+  INumberProperty,
+  ITaskProperty,
+  ITaskPropertyValues,
+  ITextProperty,
+  TaskPropertyValue,
+} from './property.ts'
+
+// Dependency types
+export type { DependencyType, IDependency, IDependencyInput } from './dependency.ts'
 
 // Timeline types
-export type {
-  TimeScaleUnit,
-  ITimelineConfig,
-  ITimelineReader,
-  ITimelineColumn,
-  IWorkingHours,
-} from './timeline.ts'
+export type { TimeScaleUnit, ITimelineConfig, ITimelineReader, ITimelineColumn, IWorkingHours } from './timeline.ts'
 
 // Viewport types
 export type { IViewport, IVirtualizationConfig, IVisibleRow, IVirtualizedResult } from './viewport.ts'
 
 // Layout types
-export type {
-  IBarLayout,
-  ILabelLayout,
-  ITaskLayout,
-  IPoint,
-  IDependencyPath,
-} from './layout.ts'
+export type { IBarLayout, ILabelLayout, ITaskLayout, IPoint, IDependencyPath } from './layout.ts'
 
 // Event types
-export type {
-  IGanttEventMap,
-  IRemovedTask,
-  ITaskChange,
-  Unsubscribe,
-  IEventEmitter,
-} from './events.ts'
+export type { IGanttEventMap, IRemovedTask, ITaskChange, Unsubscribe, IEventEmitter } from './events.ts'
 
 // Options types
 export type {

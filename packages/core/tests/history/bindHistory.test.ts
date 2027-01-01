@@ -65,6 +65,10 @@ describe('bindHistory()', () => {
     )
   })
 
+  test('should undo and redo custom properties', () => {
+    assertUndoRedo(() => gantt.updateTask('a', { properties: { cost: 100 } }))
+  })
+
   test('should undo and redo only the changed fields', () => {
     const updates: ITaskUpdate[] = []
     gantt.updateTask('a', { name: 'New', startDate: '2024-01-06', endDate: '2024-01-07', categoryId: 'x' })

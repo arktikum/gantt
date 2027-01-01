@@ -222,6 +222,7 @@ describe('TaskStore', () => {
         endDate: '2024-01-05',
         progress: 50,
         categoryId: 'todo',
+        properties: { cost: 5 },
       })
 
       assert.deepEqual(store.update('a', { type: 'milestone' }), {
@@ -232,6 +233,7 @@ describe('TaskStore', () => {
         pinned: false,
         parentId: null,
         categoryId: 'todo',
+        properties: { cost: 5 },
       })
     })
 

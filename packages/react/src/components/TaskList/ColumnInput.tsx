@@ -1,13 +1,14 @@
 import { Input } from '@arktikum/components-react'
 import { useRef, useState } from 'react'
 
+import type { CellInput } from './cells.ts'
+
 import styles from './TaskListRowColumn.module.css'
 
-interface ColumnInputProps {
-  type: 'date' | 'datetime-local' | 'number' | 'text'
+interface ColumnInputProps extends CellInput {
   label: string
-  value: string
-  step?: 'any'
+  /** Takes the whole column */
+  isWide?: boolean
   /** Keeps the input open on Enter and Tab while there is an error */
   getError?: (value: string) => string | undefined
   onCommit: (value: string) => void
@@ -21,13 +22,23 @@ const MIN_VALUES: Partial<Record<ColumnInputProps['type'], string>> = {
 }
 
 /** Saves the value when it loses the focus, except after Escape */
-export function ColumnInput({ type, label, value, step, getError, onCommit, onEditEnd }: ColumnInputProps) {
+export function ColumnInput({
+  type,
+  label,
+  value,
+  step,
+  isOptional = false,
+  isWide = false,
+  getError,
+  onCommit,
+  onEditEnd,
+}: ColumnInputProps) {
   const isCancelledRef = useRef(false)
   const [hasError, setHasError] = useState(false)
 
   return (
     <Input
-      className={styles[type]}
+      className={`${styles[type]} ${isWide ? styles.wide : ''}`}
       type={type}
       aria-label={label}
       aria-invalid={hasError || undefined}
@@ -51,8 +62,8 @@ export function ColumnInput({ type, label, value, step, getError, onCommit, onEd
       }}
       onBlur={({ target }) => {
         onEditEnd()
-        const isEmpty = target.value === '' && type !== 'text'
-        const isChanged = !isEmpty && target.value !== value
+        const isIgnored = target.value === '' && !isOptional
+        const isChanged = !isIgnored && target.value !== value
         if (isChanged && target.validity.valid && !isCancelledRef.current) onCommit(target.value)
       }}
     />

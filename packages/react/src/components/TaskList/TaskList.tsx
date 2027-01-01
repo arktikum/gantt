@@ -1,5 +1,5 @@
 import type { ListDropPosition } from '@arktikum/components-react'
-import type { ITaskCategory, ITaskComputed, TaskId, TaskStore } from '@arktikum/gantt-core'
+import type { ITaskCategory, ITaskComputed, ITaskProperty, TaskId, TaskStore } from '@arktikum/gantt-core'
 import type { ReactNode } from 'react'
 
 import { CollapseIcon, IconButton, List, ListHeader, ListHeaderColumn, Sidebar } from '@arktikum/components-react'
@@ -7,6 +7,7 @@ import { getPredecessorsError, getPredecessorsText, setPredecessors } from '@ark
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { TaskEditor } from '@/components/TaskEditor/index.ts'
+import { setPropertyValue } from '@/components/TaskEditor/propertyValues.ts'
 import { useGanttContext, useTaskListCollapseContext } from '@/context/index.ts'
 import {
   useAutoScheduling,
@@ -17,6 +18,7 @@ import {
   useTaskEditing,
 } from '@/hooks/index.ts'
 import { usePinnedAxes } from '@/hooks/usePinnedAxes.ts'
+import { getAllPropertyValues, usePropertyValues } from '@/hooks/usePropertyValues.ts'
 import { useScrollSync } from '@/hooks/useScrollSync.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
@@ -26,11 +28,15 @@ import type { TaskListRowProps } from './TaskListRow.tsx'
 
 import { AddTaskMenu } from './AddTaskMenu.tsx'
 import {
-  COLUMNS,
+  getBaselineColumns,
+  getColumnConfig,
   getColumnsWidth,
   getColumnWidth,
+  getPropertyColumns,
   hasRowNumbers,
-  isBaselineColumn,
+  isPropertyColumn,
+  parsePropertyColumn,
+  PLAN_COLUMNS,
   ROW_NUMBERS_WIDTH,
 } from './columns.ts'
 import { ColumnsMenu } from './ColumnsMenu.tsx'
@@ -50,11 +56,18 @@ const SCROLL_AXES = ['y'] as const
 // The rows are virtualized here, so the list gets them as a single item and just scrolls it natively.
 const LIST_ITEMS = ['rows'] as const
 
+const NO_PROPERTIES: readonly ITaskProperty[] = []
+
 export interface TaskListProps {
   className?: string
   variant?: 'island' | 'default'
   title?: string
   categories?: readonly ITaskCategory[]
+  /**
+   * Custom properties of the tasks, which the task editor and `columns` like `property:cost` show.
+   * Pass the same array in every render.
+   */
+  properties?: readonly ITaskProperty[]
   /** Columns after the name, in the given order. They make the default `width`, `minWidth` and `maxWidth` larger. */
   columns?: readonly TaskListColumn[]
   /** Adds a menu to the header where the user shows and hides `columns`. */
@@ -80,6 +93,7 @@ export function TaskList({
   className,
   title,
   categories,
+  properties = NO_PROPERTIES,
   columns: chosenColumns,
   onColumnsChange,
   dateFormat = 'short',
@@ -107,9 +121,15 @@ export function TaskList({
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
   const { createTaskAtToday } = useTaskCreation()
   const hasBaseline = baselineStore !== undefined
-  const columns = useMemo(
-    () => chosenColumns?.filter((it) => hasBaseline || !isBaselineColumn(it)),
-    [chosenColumns, hasBaseline]
+  const columns = useMemo(() => {
+    const baselineColumns = hasBaseline ? getBaselineColumns(properties) : []
+    const available = new Set([...PLAN_COLUMNS, ...getPropertyColumns(properties), ...baselineColumns])
+    return chosenColumns?.filter((it) => available.has(it))
+  }, [chosenColumns, properties, hasBaseline])
+  const propertyValues = usePropertyValues(properties)
+  const baselinePropertyValues = useMemo(
+    () => baselineStore && getAllPropertyValues(baselineStore, properties),
+    [baselineStore, properties]
   )
   // Added with Enter in the last row, and removed again if the user cancels naming it
   const [addedTaskId, setAddedTaskId] = useState<TaskId | null>(null)
@@ -121,12 +141,12 @@ export function TaskList({
     stopEditingColumn,
     handleKeyDown,
     handleDoubleClick,
-  } = useActiveCell(columns, () => setAddedTaskId(createTaskAtToday()))
+  } = useActiveCell(columns, properties, () => setAddedTaskId(createTaskAtToday()))
   const taskListCollapse = useTaskListCollapseContext()
   const collapsible = taskListCollapse?.collapsible === true
   // Kept here, because the sidebar is unmounted while the list is collapsed
   const [currentWidth, setCurrentWidth] = useState(width)
-  const columnsWidth = getColumnsWidth(columns, dateFormat)
+  const columnsWidth = getColumnsWidth(columns, dateFormat, properties)
   const showsRowNumbers = hasRowNumbers(columns)
   const [editorTaskId, setEditorTaskId] = useState<TaskId | null>(null)
   const editorTask = editable && editorTaskId !== null ? taskStore.get(editorTaskId) : undefined
@@ -250,13 +270,20 @@ export function TaskList({
         return
       }
 
+      if (isPropertyColumn(column)) {
+        const { property } = parsePropertyColumn(column, properties)
+        const values = taskStore.get(taskId)?.properties
+        controller.updateTask(taskId, { properties: setPropertyValue(values, property, value) })
+        return
+      }
+
       const dates = taskStore.getTaskDates(taskId)
       if (!dates) return
 
       controller.updateTask(taskId, getColumnUpdate(column, value, dates, controller.getCalendar()))
       if (column !== 'progress') schedule(taskId)
     },
-    [controller, taskStore, schedule]
+    [controller, taskStore, schedule, properties]
   )
 
   const getColumnError = useCallback(
@@ -309,6 +336,7 @@ export function TaskList({
       {onColumnsChange && (
         <ColumnsMenu
           columns={chosenColumns ?? []}
+          properties={properties}
           hasBaseline={hasBaseline}
           onChange={onColumnsChange}
         />
@@ -342,6 +370,9 @@ export function TaskList({
       rowNumber: showsRowNumbers ? taskStore.getRowNumber(row.id) : undefined,
       columns,
       dateFormat,
+      properties,
+      propertyValues,
+      baselinePropertyValues,
       category: categories?.find((it) => it.id === row.task.categoryId),
       level: row.level,
       y: row.layout.y - offsetY,
@@ -389,9 +420,9 @@ export function TaskList({
             {columns?.map((column) => (
               <ListHeaderColumn
                 key={column}
-                width={getColumnWidth(column, dateFormat)}
+                width={getColumnWidth(column, dateFormat, properties)}
               >
-                {COLUMNS[column].title}
+                {getColumnConfig(column, properties).title}
               </ListHeaderColumn>
             ))}
           </ListHeader>
@@ -417,6 +448,7 @@ export function TaskList({
           key={editorTask.id}
           task={editorTask}
           categories={categories}
+          properties={properties}
           onClose={handleEditorClose}
         />
       )}

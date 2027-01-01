@@ -1,4 +1,4 @@
-import type { TaskId } from '@arktikum/gantt-core'
+import type { ITaskProperty, TaskId } from '@arktikum/gantt-core'
 import type { KeyboardEvent, MouseEvent } from 'react'
 
 import { useCallback, useState } from 'react'
@@ -26,6 +26,7 @@ export interface UseActiveCellResult {
 /** The active cell is in the row selected last, and gets the keys while the list itself has the focus */
 export function useActiveCell(
   columns: readonly TaskListColumn[] = [],
+  properties: readonly ITaskProperty[],
   addTaskAfterSelected: () => void
 ): UseActiveCellResult {
   const controller = useGantt()
@@ -39,7 +40,7 @@ export function useActiveCell(
 
   const isEditable = (cell: Cell) => {
     const task = activeTaskId !== undefined ? taskStore.get(activeTaskId) : undefined
-    return task !== undefined && (cell === null || isColumnEditable(task.type, cell))
+    return task !== undefined && (cell === null || isColumnEditable(task.type, cell, properties))
   }
 
   const startEditing = (cell: Cell) => {

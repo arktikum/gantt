@@ -118,6 +118,12 @@ const workbook = new Blob([toXlsx(gantt, taskStore)])
 const text = toCsv(gantt, taskStore)
 ```
 
+Pass custom properties as the last argument, and each of them gets a column:
+
+```ts
+toXlsx(gantt, taskStore, [{ id: 'cost', name: 'Cost', type: 'number', currency: 'USD', summary: 'sum' }])
+```
+
 In the Excel file, subtasks are grouped under their summary. CSV has a column with the level instead.
 
 ## Headless means full control
@@ -147,5 +153,6 @@ for (const row of gantt.getLayout().visibleRows) {
 | `bindToHistory(controller, history)` | Same as `bindHistory`, but records into an existing history |
 | `indentTasks(controller, taskStore, ids)`, `outdentTasks(…)` | Move tasks under the task above or one level up, and return the ids of the moved ones |
 | `scheduleTasks(controller, taskStore, ids)` | Moves the tasks that start earlier than their dependencies allow, and returns the ids of the moved ones |
-| `toXlsx(controller, taskStore)`, `toCsv(…)` | All tasks as a table: an Excel file as bytes, or CSV as text |
+| `toXlsx(controller, taskStore, properties?)`, `toCsv(…)` | All tasks as a table: an Excel file as bytes, or CSV as text |
+| `getPropertyValues(taskStore, property)` | Values of a custom property by the id of the task, with the sums of summaries |
 | `createHistory()` | Standalone undo/redo stack: `push(action)`, `back()` and `forward()`. `createHistory<T>()` passes the `T` given to `back` and `forward` to the actions |

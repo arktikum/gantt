@@ -1,5 +1,6 @@
 import type { GanttController } from '@/controller/GanttController.ts'
 import type { TaskStore } from '@/core/TaskStore.ts'
+import type { ITaskProperty } from '@/types/index.ts'
 
 import { toDay } from '@/utils/date.ts'
 
@@ -10,8 +11,13 @@ const HEADER = ['#', 'Name', 'Level', 'Start', 'End', 'Duration (days)', 'Progre
 /** Without it, Excel doesn't read the text as UTF-8 */
 const BYTE_ORDER_MARK = '\uFEFF'
 
-export function toCsv(controller: GanttController, taskStore: TaskStore): string {
-  const rows = getExportedTasks(controller, taskStore).map((task) => [
+export function toCsv(
+  controller: GanttController,
+  taskStore: TaskStore,
+  properties: readonly ITaskProperty[] = []
+): string {
+  const header = [...HEADER, ...properties.map(({ name }) => escapeFormula(name))]
+  const rows = getExportedTasks(controller, taskStore, properties).map((task) => [
     task.rowNumber,
     escapeFormula(task.name),
     task.level + 1,
@@ -20,8 +26,9 @@ export function toCsv(controller: GanttController, taskStore: TaskStore): string
     task.duration,
     task.progress === undefined ? undefined : `${task.progress}%`,
     task.predecessors,
+    ...task.propertyValues.map((value) => (typeof value === 'string' ? escapeFormula(value) : value)),
   ])
-  return BYTE_ORDER_MARK + [HEADER, ...rows].map((row) => row.map(toField).join(',')).join('\r\n')
+  return BYTE_ORDER_MARK + [header, ...rows].map((row) => row.map(toField).join(',')).join('\r\n')
 }
 
 /** Excel runs a text that looks like a formula, and the names can come from a file of someone else */

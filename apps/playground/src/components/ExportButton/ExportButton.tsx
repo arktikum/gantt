@@ -6,6 +6,7 @@ import { writeProjectXml } from '@arktikum/ms-project-file'
 
 import type { ProjectCalendar } from '@/data/workingTime.ts'
 
+import { PROPERTIES } from '@/data/properties.ts'
 import { toMsProject } from '@/data/toMsProject.ts'
 
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -35,10 +36,12 @@ export function ExportButton({ controller, taskStore, baselineStores, projectCal
         </Button>
       )}
     >
-      <MenuItem onClick={() => download(toXlsx(controller, taskStore), XLSX_TYPE, `${fileName}.xlsx`)}>
+      <MenuItem onClick={() => download(toXlsx(controller, taskStore, PROPERTIES), XLSX_TYPE, `${fileName}.xlsx`)}>
         Excel (.xlsx)
       </MenuItem>
-      <MenuItem onClick={() => download(toCsv(controller, taskStore), 'text/csv', `${fileName}.csv`)}>CSV</MenuItem>
+      <MenuItem onClick={() => download(toCsv(controller, taskStore, PROPERTIES), 'text/csv', `${fileName}.csv`)}>
+        CSV
+      </MenuItem>
       <MenuItem onClick={() => download(getProjectXml(), 'application/xml', `${fileName}.xml`)}>
         Microsoft Project (.xml)
       </MenuItem>

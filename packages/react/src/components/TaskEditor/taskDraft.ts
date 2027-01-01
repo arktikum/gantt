@@ -1,4 +1,4 @@
-import type { CategoryId, TaskType } from '@arktikum/gantt-core'
+import type { CategoryId, ITaskPropertyValues, TaskType } from '@arktikum/gantt-core'
 
 /** Fields changed in the editor and not applied to the task yet */
 export interface TaskDraft {
@@ -8,4 +8,5 @@ export interface TaskDraft {
   endDate?: Date
   progress?: number
   categoryId?: CategoryId | null
+  properties?: ITaskPropertyValues
 }

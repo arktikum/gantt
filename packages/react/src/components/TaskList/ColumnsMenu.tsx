@@ -1,3 +1,5 @@
+import type { ITaskProperty } from '@arktikum/gantt-core'
+
 import { IconButton, Menu, MenuSection } from '@arktikum/components-react'
 
 import { ColumnsIcon } from '@/components/icons/ColumnsIcon.tsx'
@@ -5,22 +7,23 @@ import { ColumnsIcon } from '@/components/icons/ColumnsIcon.tsx'
 import type { TaskListColumn } from './columns.ts'
 
 import { CheckMenuItem } from './CheckMenuItem.tsx'
-import { COLUMNS, isBaselineColumn } from './columns.ts'
-
-const ALL_COLUMNS = Object.keys(COLUMNS) as TaskListColumn[]
-const PLAN_COLUMNS = ALL_COLUMNS.filter((column) => !isBaselineColumn(column))
-const BASELINE_COLUMNS = ALL_COLUMNS.filter(isBaselineColumn)
+import { getBaselineColumns, getColumnConfig, getPropertyColumns, PLAN_COLUMNS } from './columns.ts'
 
 interface ColumnsMenuProps {
   columns: readonly TaskListColumn[]
+  properties: readonly ITaskProperty[]
   /** Adds the columns that compare the plan with its baseline */
   hasBaseline: boolean
   onChange: (columns: TaskListColumn[]) => void
 }
 
-export function ColumnsMenu({ columns, hasBaseline, onChange }: ColumnsMenuProps) {
+export function ColumnsMenu({ columns, properties, hasBaseline, onChange }: ColumnsMenuProps) {
+  const propertyColumns = getPropertyColumns(properties)
+  const baselineColumns = getBaselineColumns(properties)
+  const allColumns = [...PLAN_COLUMNS, ...propertyColumns, ...baselineColumns]
+
   const toggle = (column: TaskListColumn) =>
-    onChange(ALL_COLUMNS.filter((it) => columns.includes(it) !== (it === column)))
+    onChange(allColumns.filter((it) => columns.includes(it) !== (it === column)))
 
   const renderItem = (column: TaskListColumn) => (
     <CheckMenuItem
@@ -28,7 +31,7 @@ export function ColumnsMenu({ columns, hasBaseline, onChange }: ColumnsMenuProps
       checked={columns.includes(column)}
       onClick={() => toggle(column)}
     >
-      {COLUMNS[column].name}
+      {getColumnConfig(column, properties).name}
     </CheckMenuItem>
   )
 
@@ -45,7 +48,8 @@ export function ColumnsMenu({ columns, hasBaseline, onChange }: ColumnsMenuProps
       )}
     >
       <MenuSection>{PLAN_COLUMNS.map(renderItem)}</MenuSection>
-      {hasBaseline && <MenuSection title="Baseline">{BASELINE_COLUMNS.map(renderItem)}</MenuSection>}
+      {properties.length > 0 && <MenuSection title="Properties">{propertyColumns.map(renderItem)}</MenuSection>}
+      {hasBaseline && <MenuSection title="Baseline">{baselineColumns.map(renderItem)}</MenuSection>}
     </Menu>
   )
 }

@@ -13,7 +13,8 @@ The owner approves the plan, and the user saves it as a baseline named "Contract
 3. **Choose:** a menu shows one of the saved baselines, or none. There can be any number of them.
 4. **See the numbers:** new columns in the list, "Baseline start", "Baseline end" and "Delay". The delay is the current end
    minus the saved end, in working days, like `+3 days`. It is red when the task is late.
-5. **Rename or delete** a baseline. Deleting asks first, because undo doesn't bring it back.
+5. **See the money:** if the tasks have a cost, the columns "Baseline cost" and "Cost over budget" compare it too.
+6. **Rename or delete** a baseline. Deleting asks first, because undo doesn't bring it back.
 
 Special cases:
 
@@ -55,7 +56,7 @@ Different:
 
 - Microsoft Project has up to 11 baselines with fixed names, and stores them in fields of each task.
 - Its delay always uses the main baseline. Ours uses the one that is shown.
-- It also saves work and costs, which we don't have yet.
+- It also saves work, which we don't have yet.
 
 ## Later
 

@@ -32,6 +32,7 @@ import type { GanttData } from './data/mockData.ts'
 import styles from './App.module.css'
 import { CATEGORIES, generateMockData } from './data/mockData.ts'
 import { toBaselines, toGanttData } from './data/msProject.ts'
+import { PROPERTIES } from './data/properties.ts'
 import { type ProjectCalendar, SAMPLE_CALENDAR, WorkingTime } from './data/workingTime.ts'
 
 import '@arktikum/components-react/styles.css'
@@ -236,6 +237,7 @@ export function App() {
             {sidebarOpen && (
               <Gantt.TaskList
                 categories={CATEGORIES}
+                properties={PROPERTIES}
                 columns={columns}
                 onColumnsChange={setColumns}
                 dateFormat={dateFormat}

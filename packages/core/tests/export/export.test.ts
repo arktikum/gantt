@@ -4,6 +4,7 @@ import { beforeEach, describe, test } from 'vitest'
 import { GanttController } from '@/controller'
 import { TaskStore } from '@/core'
 import { toCsv, toXlsx } from '@/export'
+import { ITaskProperty } from '@/types'
 
 describe('export', () => {
   let taskStore: TaskStore
@@ -31,6 +32,34 @@ describe('export', () => {
       "3,'=1+1,2,2024-01-05,2024-01-08,2,50%,",
       '4,Dämmung,2,2024-01-09,2024-01-09,1,0%,3',
     ])
+  })
+
+  describe('with custom properties', () => {
+    const properties: ITaskProperty[] = [
+      { id: 'cost', name: 'Cost', type: 'number', currency: 'USD', summary: 'sum' },
+      { id: 'trade', name: 'Trade', type: 'text' },
+    ]
+
+    beforeEach(() => {
+      gantt.updateTask('a', { properties: { cost: 100.5, trade: '=Walls' } })
+      gantt.updateTask('b', { properties: { cost: 20 } })
+    })
+
+    test('csv has them after the other columns', () => {
+      const rows = toCsv(gantt, taskStore, properties).split('\r\n')
+      assert.ok(rows[0]!.endsWith(',Predecessors,Cost,Trade'))
+      assert.ok(rows[1]!.endsWith(',,,'))
+      assert.ok(rows[2]!.endsWith(',,120.5,'))
+      assert.ok(rows[3]!.endsWith(",,100.5,'=Walls"))
+    })
+
+    test('xlsx formats them with the currency', () => {
+      const content = new TextDecoder().decode(toXlsx(gantt, taskStore, properties))
+      const style = Number(content.match(/<c s="(\d+)"><v>120\.5<\/v>/)![1])
+      const styles = content.match(/<cellXfs.*<\/cellXfs>/)![0].match(/<xf/g)!
+      assert.equal(style, styles.length - properties.length)
+      assert.ok(content.includes('<numFmt numFmtId="164" formatCode="#,##0.00 &quot;USD&quot;"/>'))
+    })
   })
 
   test('xlsx has real dates and percentages, and groups subtasks', () => {

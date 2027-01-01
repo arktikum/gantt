@@ -1,4 +1,4 @@
-import type { ITaskCategory, Task, TaskType } from '@arktikum/gantt-core'
+import type { ITaskCategory, ITaskProperty, Task, TaskType } from '@arktikum/gantt-core'
 import type { FormEvent, KeyboardEvent } from 'react'
 
 import {
@@ -13,6 +13,7 @@ import {
   SwitcherItem,
   ValueInput,
 } from '@arktikum/components-react'
+import { isSum } from '@arktikum/gantt-core'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 
 import { useAutoScheduling, useGantt } from '@/hooks/index.ts'
@@ -20,18 +21,21 @@ import { useTaskStore } from '@/hooks/useGantt.ts'
 
 import type { TaskDraft } from './taskDraft.ts'
 
+import { setPropertyValue } from './propertyValues.ts'
 import { applyDraft } from './taskDates.ts'
 import { TaskDatesRows } from './TaskDatesRows.tsx'
 import styles from './TaskEditor.module.css'
+import { TaskPropertyRow } from './TaskPropertyRow.tsx'
 
 export interface TaskEditorProps {
   task: Task
   categories?: readonly ITaskCategory[]
+  properties?: readonly ITaskProperty[]
   onClose: () => void
 }
 
 /** Panel at the bottom of the task list. Pass the id of the task as `key`, so that every task gets its own draft. */
-export function TaskEditor({ task, categories = [], onClose }: TaskEditorProps) {
+export function TaskEditor({ task, categories = [], properties = [], onClose }: TaskEditorProps) {
   const controller = useGantt()
   const taskStore = useTaskStore()
   const schedule = useAutoScheduling()
@@ -175,6 +179,18 @@ export function TaskEditor({ task, categories = [], onClose }: TaskEditorProps) 
               </Select>
             </FormRow>
           )}
+          {properties
+            .filter((property) => !isSum(property, type))
+            .map((property) => (
+              <TaskPropertyRow
+                key={property.id}
+                property={property}
+                savedValue={task.properties?.[property.id]}
+                onChange={(text) =>
+                  change({ properties: setPropertyValue(draft.properties ?? task.properties, property, text) })
+                }
+              />
+            ))}
         </FormLayout>
         <div className={styles.footer}>
           <Button onClick={onClose}>Cancel</Button>

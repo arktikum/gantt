@@ -1,7 +1,9 @@
 import type { GanttController } from '@/controller/GanttController.ts'
 import type { TaskStore } from '@/core/TaskStore.ts'
+import type { ITaskProperty, TaskPropertyValue } from '@/types/index.ts'
 
 import { getPredecessorsText } from '@/predecessors/predecessors.ts'
+import { getPropertyValues } from '@/properties/properties.ts'
 import { getLastDay } from '@/utils/date.ts'
 
 export interface ExportedTask {
@@ -18,11 +20,18 @@ export interface ExportedTask {
   progress?: number
   /** Like "3, 5SS+2 days", with the row numbers of the tasks */
   predecessors: string
+  /** In the order of the given properties */
+  propertyValues: readonly (TaskPropertyValue | undefined)[]
 }
 
 /** Also includes the hidden tasks of collapsed summaries */
-export function getExportedTasks(controller: GanttController, taskStore: TaskStore): readonly ExportedTask[] {
+export function getExportedTasks(
+  controller: GanttController,
+  taskStore: TaskStore,
+  properties: readonly ITaskProperty[]
+): readonly ExportedTask[] {
   const calendar = controller.getCalendar()
+  const valuesByProperty = properties.map((property) => getPropertyValues(taskStore, property))
 
   return taskStore.getAll().map((task) => {
     const dates = taskStore.getTaskDates(task.id)
@@ -35,6 +44,7 @@ export function getExportedTasks(controller: GanttController, taskStore: TaskSto
       duration: dates && Number(calendar.getDuration(dates).toFixed(2)),
       progress: task.type === 'task' ? task.progress : undefined,
       predecessors: getPredecessorsText(controller, taskStore, task.id),
+      propertyValues: valuesByProperty.map((values) => values.get(task.id)),
     }
   })
 }

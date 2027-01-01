@@ -82,6 +82,14 @@ const TASK_NAMES_BY_PHASE: Record<string, string[]> = {
   ],
 }
 
+const DEPARTMENTS: Record<string, string> = {
+  Planning: 'Management',
+  Design: 'Design',
+  Development: 'Engineering',
+  Testing: 'Quality',
+  Deployment: 'Operations',
+}
+
 const MILESTONE_NAMES: Record<string, string[]> = {
   Planning: ['Planning Complete'],
   Design: ['Design Approved'],
@@ -185,6 +193,10 @@ export function generateMockData(targetCount: number = 100): GanttData {
           endDate,
           progress,
           categoryId: getCategoryId(progress),
+          properties: {
+            cost: duration * (4 + Math.floor(Math.random() * 9)) * 100,
+            department: DEPARTMENTS[phaseName!],
+          },
         })
 
         phaseTasks.push(taskId)

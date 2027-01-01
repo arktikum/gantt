@@ -4,6 +4,7 @@
  */
 
 import type { CategoryId } from '@/types/category.ts'
+import type { ITaskPropertyValues } from '@/types/property.ts'
 
 import { ITaskLayout } from '@/types/layout.ts'
 import { ITimeRange } from '@/types/time.ts'
@@ -20,6 +21,7 @@ export interface ITaskBase {
   readonly id: TaskId
   name: string
   categoryId?: CategoryId
+  properties?: ITaskPropertyValues
 }
 
 /**
@@ -111,6 +113,7 @@ export interface ITaskInput {
   pinned?: boolean
   parentId?: TaskId | null
   categoryId?: CategoryId
+  properties?: ITaskPropertyValues
 }
 
 export interface ITaskInsertion {
@@ -129,4 +132,5 @@ export type ITaskUpdate = {
   finished?: boolean
   pinned?: boolean
   categoryId?: CategoryId | null // null clears the category
+  properties?: ITaskPropertyValues | null // replaces all values, null clears them
 }

@@ -1,10 +1,12 @@
 import type { ListDropPosition } from '@arktikum/components-react'
-import type { ITaskCategory, ITaskComputed, TaskId } from '@arktikum/gantt-core'
+import type { ITaskCategory, ITaskComputed, ITaskProperty, TaskId } from '@arktikum/gantt-core'
 import type { CSSProperties } from 'react'
 
 import { ListItem } from '@arktikum/components-react'
 import { Task } from '@arktikum/gantt-core'
 import { memo } from 'react'
+
+import type { PropertyValues } from '@/hooks/usePropertyValues.ts'
 
 import { MilestoneIcon } from '@/components/icons/MilestoneIcon.tsx'
 
@@ -15,6 +17,8 @@ import type { ColumnEditingProps } from './TaskListRowColumn.tsx'
 import styles from './TaskListRow.module.css'
 import { TaskListRowColumn } from './TaskListRowColumn.tsx'
 import { TaskMenuItems } from './TaskMenuItems.tsx'
+
+const NO_PROPERTIES: readonly ITaskProperty[] = []
 
 export interface TaskListRowProps extends ColumnEditingProps {
   task: Task
@@ -33,6 +37,10 @@ export interface TaskListRowProps extends ColumnEditingProps {
   columns?: readonly TaskListColumn[]
   /** `'short'` by default */
   dateFormat?: TaskListDateFormat
+  /** The custom properties that `columns` can show */
+  properties?: readonly ITaskProperty[]
+  propertyValues?: PropertyValues
+  baselinePropertyValues?: PropertyValues
   category?: ITaskCategory
   level: number
   y: number
@@ -66,6 +74,9 @@ export const TaskListRow = memo(function TaskListRow({
   rowNumber,
   columns,
   dateFormat = 'short',
+  properties = NO_PROPERTIES,
+  propertyValues,
+  baselinePropertyValues,
   category,
   level,
   y,
@@ -149,6 +160,9 @@ export const TaskListRow = memo(function TaskListRow({
           baselineDates={baselineDates}
           delay={delay}
           dateFormat={dateFormat}
+          properties={properties}
+          propertyValues={propertyValues}
+          baselinePropertyValues={baselinePropertyValues}
           activeColumn={activeColumn}
           isEditingColumn={isEditingColumn}
           onColumnChange={onColumnChange}

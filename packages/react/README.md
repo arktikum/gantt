@@ -88,6 +88,23 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 - `3SS` starts together with row 3. `FF` and `SF` work too
 - `3FS+2 days` starts 2 days after row 3 ends, and `3FS-1 day` starts 1 day before that. A part of a day needs a dot, like `3FS+1.5 days`
 
+### Custom properties
+
+Tasks can have their own properties, like a cost or a department. The values are in `properties` of a task:
+
+```tsx
+const properties: ITaskProperty[] = [
+  { id: 'cost', name: 'Cost', type: 'number', currency: 'USD', summary: 'sum' },
+  { id: 'department', name: 'Department', type: 'text' },
+]
+
+gantt.addTask({ name: 'Pour concrete', properties: { cost: 30000, department: 'Construction' } })
+
+<Gantt.TaskList properties={properties} columns={['start', 'end', 'property:cost']} />
+```
+
+They appear in the menu of the columns and in the task editor. With `summary: 'sum'`, a summary shows the sum of its subtasks, and its own value can't be edited. Create the array once, outside of the component, because a new one makes the list calculate all sums again.
+
 ### Editing
 
 `editable` adds a menu to the header of the task list that creates a task, a milestone or a summary around the selected tasks, and a menu to the rows, where the user opens a task editor below the list, indents, outdents, moves or removes the task with its subtasks. It doesn't affect dragging in the chart:
@@ -150,6 +167,8 @@ Pass it to the task list too, for the columns `'baselineStart'`, `'baselineEnd'`
 ```tsx
 <Gantt.TaskList columns={columns} onColumnsChange={setColumns} baselineStore={baselineStore} />
 ```
+
+Custom properties with a `currency` get two more columns: `'baselineProperty:cost'` is the saved amount, and `'overBudget:cost'` is how much more the task costs now.
 
 The tasks are found by id, so the ids have to stay the same. The timeline has to include the saved dates.
 

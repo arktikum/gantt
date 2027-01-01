@@ -1,19 +1,28 @@
-import type { ITaskUpdate, TaskType, WorkingCalendar } from '@arktikum/gantt-core'
+import type { ITaskProperty, ITaskUpdate, TaskType, WorkingCalendar } from '@arktikum/gantt-core'
 
-import { getLastDay, toDay } from '@arktikum/gantt-core'
+import { getLastDay, isSum, toDay } from '@arktikum/gantt-core'
 
 import { isMidnight, MS_PER_DAY, type TaskDates } from '@/components/TaskEditor/taskDates.ts'
 
-import type { TaskListColumn } from './columns.ts'
+import type { BuiltInColumn, TaskListColumn } from './columns.ts'
 
-const EDITABLE_COLUMNS: Record<TaskType, readonly TaskListColumn[]> = {
+import { isPropertyColumn, parsePropertyColumn } from './columns.ts'
+
+const EDITABLE_COLUMNS: Record<TaskType, readonly BuiltInColumn[]> = {
   task: ['start', 'end', 'duration', 'progress', 'predecessors'],
   milestone: ['start', 'predecessors'],
   summary: ['predecessors'],
 }
 
-export function isColumnEditable(type: TaskType, column: TaskListColumn): boolean {
-  return EDITABLE_COLUMNS[type].includes(column)
+export function isColumnEditable(
+  type: TaskType,
+  column: TaskListColumn,
+  properties: readonly ITaskProperty[]
+): boolean {
+  if (!isPropertyColumn(column)) return EDITABLE_COLUMNS[type].includes(column)
+
+  const { kind, property } = parsePropertyColumn(column, properties)
+  return kind === 'property' && !isSum(property, type)
 }
 
 /** In working days, negative when the task ends earlier than it was saved */
@@ -29,7 +38,7 @@ export function getShownEnd(dates: TaskDates): Date {
 
 /** `value` is like 2024-01-05 for the dates, and then the time of the day doesn't change, or like 2024-01-05T14:20 */
 export function getColumnUpdate(
-  column: Exclude<TaskListColumn, 'predecessors'>,
+  column: Exclude<BuiltInColumn, 'predecessors'>,
   value: string,
   dates: TaskDates,
   calendar: WorkingCalendar
