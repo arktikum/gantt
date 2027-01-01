@@ -1,6 +1,4 @@
-import { IconButton, Menu } from '@arktikum/components-react'
-
-import { FormatIcon } from '@/components/icons/FormatIcon.tsx'
+import { CalendarIcon, IconButton, Menu } from '@arktikum/components-react'
 
 import type { TaskListDateFormat } from './dateFormats.ts'
 
@@ -23,7 +21,7 @@ export function FormatMenu({ dateFormat, onChange }: FormatMenuProps) {
           title="Format"
           {...props}
         >
-          <FormatIcon />
+          <CalendarIcon />
         </IconButton>
       )}
     >

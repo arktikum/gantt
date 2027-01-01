@@ -5,16 +5,19 @@ import { useCallback } from 'react'
 
 import { useGanttContext } from '@/context/GanttContext.tsx'
 
+import { useErrorToast } from './useErrorToast.ts'
+
 /** Returns a function that moves the tasks after the changed one, when auto-scheduling is on */
 export function useAutoScheduling(): (taskId: TaskId) => void {
   const { controller, taskStore, autoScheduling } = useGanttContext()
+  const withErrorToast = useErrorToast()
 
-  // TODO: show a notification when `scheduleTasks` throws because of a circle
   return useCallback(
     (taskId) => {
-      const movedIds = autoScheduling ? scheduleTasks(controller, taskStore, [taskId]) : []
+      const schedule = () => (autoScheduling ? scheduleTasks(controller, taskStore, [taskId]) : [])
+      const movedIds = withErrorToast(schedule) ?? []
       controller.extendTimelineToTasks([taskId, ...movedIds])
     },
-    [controller, taskStore, autoScheduling]
+    [controller, taskStore, autoScheduling, withErrorToast]
   )
 }

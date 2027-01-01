@@ -1,6 +1,7 @@
 import type { GanttController } from '@arktikum/gantt-core'
 import type { ReactNode, RefObject } from 'react'
 
+import { ToastProvider } from '@arktikum/components-react'
 import { TaskStore } from '@arktikum/gantt-core'
 import { createContext, useContext, useMemo, useRef } from 'react'
 
@@ -41,7 +42,11 @@ export function GanttProvider({
     [controller, taskStore, editable, autoScheduling, components]
   )
 
-  return <GanttContext.Provider value={value}>{children}</GanttContext.Provider>
+  return (
+    <GanttContext.Provider value={value}>
+      <ToastProvider>{children}</ToastProvider>
+    </GanttContext.Provider>
+  )
 }
 
 export function useGanttContext(): GanttContextValue {

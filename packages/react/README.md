@@ -154,7 +154,7 @@ With `autoScheduling`, a changed task also moves the tasks after it, but only if
 
 Tasks with a progress above 0% don't move. The user can also turn on "Keep in place" in the menu of a task, which sets `pinned`. Such a task gets a red outline when it starts too early. Turning `autoScheduling` on doesn't move anything until the next change.
 
-If the links make a circle through a summary, the change itself is saved, but no other tasks move and an error is thrown.
+If the links make a circle through a summary, the change itself is saved, but no other tasks move and the user sees an error.
 
 ### Baseline
 

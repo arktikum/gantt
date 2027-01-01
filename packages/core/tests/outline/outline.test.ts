@@ -5,6 +5,7 @@ import { GanttController } from '@/controller'
 import { TaskStore } from '@/core'
 import { bindHistory } from '@/history'
 import { indentTasks, insertSummary, moveTasksDown, moveTasksUp, outdentTasks } from '@/outline'
+import { GanttError } from '@/utils/GanttError.ts'
 
 describe('outline', () => {
   let store: TaskStore
@@ -60,7 +61,7 @@ describe('outline', () => {
       addTasks(['a'], ['b'])
       gantt.addDependency({ predecessorId: 'a', successorId: 'b' })
 
-      assert.throws(() => indentTasks(gantt, store, ['b']))
+      assert.throws(() => indentTasks(gantt, store, ['b']), GanttError)
       assert.deepEqual(outline(), ['a', 'b'])
     })
 

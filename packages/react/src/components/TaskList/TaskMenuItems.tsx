@@ -19,6 +19,7 @@ import { MoveDownIcon } from '@/components/icons/MoveDownIcon.tsx'
 import { MoveUpIcon } from '@/components/icons/MoveUpIcon.tsx'
 import { OutdentIcon } from '@/components/icons/OutdentIcon.tsx'
 import { useGanttContext } from '@/context/index.ts'
+import { useErrorToast } from '@/hooks/useErrorToast.ts'
 
 interface TaskMenuItemsProps {
   taskId: TaskId
@@ -29,6 +30,7 @@ interface TaskMenuItemsProps {
 
 export function TaskMenuItems({ taskId, onEdit, focusList }: TaskMenuItemsProps) {
   const { controller, taskStore, autoScheduling } = useGanttContext()
+  const withErrorToast = useErrorToast()
   const selectedIds = controller.getSelectedTaskIds()
   const context = { controller, taskStore, taskIds: selectedIds.has(taskId) ? [...selectedIds] : [taskId] }
 
@@ -38,7 +40,7 @@ export function TaskMenuItems({ taskId, onEdit, focusList }: TaskMenuItemsProps)
     disabled: !isEnabled(context),
     onClick: () => {
       focusList?.()
-      run(context)
+      withErrorToast(() => run(context))
     },
   })
 

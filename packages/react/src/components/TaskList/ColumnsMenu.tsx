@@ -1,9 +1,8 @@
 import type { ITaskProperty } from '@arktikum/gantt-core'
 
-import { EditIcon, IconButton, Menu, MenuItem, MenuSection } from '@arktikum/components-react'
+import { ColumnsIcon, EditIcon, IconButton, Menu, MenuItem, MenuSection } from '@arktikum/components-react'
 import { useState } from 'react'
 
-import { ColumnsIcon } from '@/components/icons/ColumnsIcon.tsx'
 import { PropertiesDialog } from '@/components/PropertiesDialog/index.ts'
 
 import type { TaskListColumn } from './columns.ts'

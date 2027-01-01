@@ -2,7 +2,7 @@ import type { GanttController } from '@/controller/GanttController.ts'
 import type { TaskStore } from '@/core/TaskStore.ts'
 import type { ITaskPosition, Task, TaskId } from '@/types/index.ts'
 
-import { invariant } from '@/utils/invariant.ts'
+import { GanttError } from '@/utils/GanttError.ts'
 
 export function indentTasks(
   controller: GanttController,
@@ -107,7 +107,10 @@ function moveTask(
   { parentId, afterId }: ITaskPosition
 ): boolean {
   const moved = controller.moveTask(id, parentId, afterId)
-  invariant(moved, `Task "${id}" can't be a subtask of "${parentId}", because they are linked`)
+  if (!moved) {
+    const [name, parentName] = [id, parentId].map((it) => it !== null && taskStore.get(it)?.name)
+    throw new GanttError(`"${name}" can't be a subtask of "${parentName}", because they are linked`)
+  }
   return taskStore.get(id)?.parentId === parentId
 }
 

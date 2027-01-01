@@ -4,6 +4,7 @@ import type { IDependency, TaskId } from '@/types/index.ts'
 import type { ITimeRange } from '@/types/time.ts'
 
 import { ConstraintResolver } from '@/calculations/ConstraintResolver.ts'
+import { GanttError } from '@/utils/GanttError.ts'
 
 type GetDates = (taskId: TaskId) => ITimeRange | undefined
 
@@ -128,7 +129,7 @@ function getSchedulingOrder(
       stack.push({ id, isExpanded: true })
       for (const nextId of getNextTasks(controller, taskStore, id)) stack.push({ id: nextId, isExpanded: false })
     } else if (!finished.has(id)) {
-      throw new Error(`Cannot schedule the tasks after "${id}": their dependencies make a circle`)
+      throw new GanttError(`The links of "${taskStore.get(id)?.name}" make a circle, so the tasks after it didn't move`)
     }
   }
 

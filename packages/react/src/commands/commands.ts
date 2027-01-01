@@ -6,7 +6,6 @@ import type { Command, CommandContext } from '@/types/command.ts'
 
 const REMOVE_SHORTCUTS = ['Backspace', 'Delete']
 
-// TODO: show a notification when `indentTasks` throws because of linked tasks
 export const indentCommand: Command = {
   name: 'Indent',
   shortcuts: ['Alt+Shift+ArrowRight'],

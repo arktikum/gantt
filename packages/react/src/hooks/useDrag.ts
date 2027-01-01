@@ -75,13 +75,11 @@ export function useDrag(onDragEnd?: (taskId: TaskId, startDate: Date, endDate: D
 
     const { taskId, initialStartDate, initialEndDate } = drag
     suppressNextClick()
-    try {
-      schedule(taskId)
-    } finally {
-      const computed = taskStore.getTaskDates(taskId)
-      if (computed && !sameDates(computed, { startDate: initialStartDate, endDate: initialEndDate })) {
-        onDragEnd?.(taskId, computed.startDate, computed.endDate)
-      }
+    schedule(taskId)
+
+    const computed = taskStore.getTaskDates(taskId)
+    if (computed && !sameDates(computed, { startDate: initialStartDate, endDate: initialEndDate })) {
+      onDragEnd?.(taskId, computed.startDate, computed.endDate)
     }
   }, [taskStore, schedule, handleMouseMove, onDragEnd])
 

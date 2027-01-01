@@ -5,10 +5,12 @@ import { getShortcut } from '@/commands/shortcuts.ts'
 import { useGanttContext } from '@/context/index.ts'
 
 import { isTextField } from './isTextField.ts'
+import { useErrorToast } from './useErrorToast.ts'
 
 /** Runs commands for the selection. Components that handle a key themselves prevent its default action. */
 export function useHotkeys(): (e: KeyboardEvent) => void {
   const { controller, taskStore, editable } = useGanttContext()
+  const withErrorToast = useErrorToast()
 
   return (e) => {
     if (!editable || e.defaultPrevented || isTextField(e.target)) return
@@ -18,7 +20,7 @@ export function useHotkeys(): (e: KeyboardEvent) => void {
 
     for (const command of COMMANDS.filter((it) => it.shortcuts.includes(shortcut))) {
       e.preventDefault()
-      if (command.isEnabled(context)) command.run(context)
+      if (command.isEnabled(context)) withErrorToast(() => command.run(context))
     }
   }
 }

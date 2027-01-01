@@ -27,6 +27,7 @@
 }
 
 .fields {
+  composes: ark-scrollbar from global;
   flex: 1;
   align-content: start;
   min-height: 0;

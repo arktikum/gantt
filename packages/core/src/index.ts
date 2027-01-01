@@ -91,6 +91,7 @@ export { createHistory } from './history/history.ts'
 export type { IHistory, IHistoryAction, IWritableHistory } from './history/history.ts'
 
 export { getLastDay, isToday, toDay } from './utils/date.ts'
+export { GanttError } from './utils/GanttError.ts'
 export { invariant } from './utils/invariant.ts'
 export { requireNotNull } from './utils/require.ts'
 export { LRU } from './utils/lru.ts'
