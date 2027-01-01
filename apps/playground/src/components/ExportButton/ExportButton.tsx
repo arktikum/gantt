@@ -4,6 +4,8 @@ import { Button, Menu, MenuItem } from '@arktikum/components-react'
 import { toCsv, toXlsx } from '@arktikum/gantt-core'
 import { writeProjectXml } from '@arktikum/ms-project-file'
 
+import type { ProjectCalendar } from '@/data/workingTime.ts'
+
 import { toMsProject } from '@/data/toMsProject.ts'
 
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -12,12 +14,14 @@ interface ExportButtonProps {
   controller: GanttController
   taskStore: TaskStore
   baselineStores: readonly TaskStore[]
+  projectCalendar: ProjectCalendar
   /** Without an extension */
   fileName: string
 }
 
-export function ExportButton({ controller, taskStore, baselineStores, fileName }: ExportButtonProps) {
-  const getProjectXml = () => writeProjectXml(toMsProject(controller, taskStore, baselineStores, fileName))
+export function ExportButton({ controller, taskStore, baselineStores, projectCalendar, fileName }: ExportButtonProps) {
+  const getProjectXml = () =>
+    writeProjectXml(toMsProject(controller, taskStore, baselineStores, projectCalendar, fileName))
 
   return (
     <Menu

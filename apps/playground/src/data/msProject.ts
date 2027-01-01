@@ -5,7 +5,8 @@ import type { Baseline } from '@/hooks/useBaselines.ts'
 
 import type { GanttData } from './mockData.ts'
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000
+import { WorkingTime } from './workingTime.ts'
+
 const MINUTES_PER_DAY = 24 * 60
 
 /** Microsoft Project has the baselines from 0 to 10 */
@@ -14,23 +15,25 @@ const BASELINE_NUMBERS = Array.from({ length: 11 }, (_, number) => number)
 /** Inactive tasks are left out, because they are cancelled */
 export function toGanttData(project: MsProject): GanttData {
   const activeTasks = getActiveTasks(project)
+  const workingTime = new WorkingTime(project)
   const parentUids = new Set(activeTasks.map(({ parentUid }) => parentUid))
 
   return {
-    tasks: activeTasks.map((task) => toTaskInput(task, parentUids.has(task.uid))),
+    tasks: activeTasks.map((task) => toTaskInput(task, workingTime, parentUids.has(task.uid))),
     dependencies: toDependencies(project, activeTasks),
   }
 }
 
 export function toBaselines(project: MsProject): Baseline[] {
   const activeTasks = getActiveTasks(project)
+  const workingTime = new WorkingTime(project)
   return BASELINE_NUMBERS.map((number) => ({
     id: String(number),
     name: number === 0 ? 'Baseline' : `Baseline ${number}`,
     tasks: activeTasks.flatMap((task) => {
       const baseline = task.baselines.find((it) => it.number === number)
       // Without the hierarchy, so that a summary keeps its own saved dates
-      return baseline ? toTaskInput({ ...task, ...baseline, parentUid: null }, false) : []
+      return baseline ? toTaskInput({ ...task, ...baseline, parentUid: null }, workingTime, false) : []
     }),
   })).filter(({ tasks }) => tasks.length > 0)
 }
@@ -41,6 +44,7 @@ function getActiveTasks({ tasks }: MsProject): MsProjectTask[] {
 
 function toTaskInput(
   { uid, parentUid, name, type, start, finish, percentComplete }: MsProjectTask,
+  workingTime: WorkingTime,
   hasChildren: boolean
 ): ITaskInput {
   const task = { id: uid, parentId: parentUid, name }
@@ -50,17 +54,15 @@ function toTaskInput(
 
   const categoryId = getCategoryId(percentComplete)
   if (type === 'milestone') {
-    return { ...task, type, categoryId, startDate: getDayStart(finish ?? start) }
+    return { ...task, type, categoryId, startDate: workingTime.toMilestoneDate(finish ?? start) }
   }
 
-  const startDate = getDayStart(start ?? finish)
   return {
     ...task,
     // A summary without children is a linked project. It is shown as a task, because it has no other dates
     type: 'task',
     categoryId,
-    startDate,
-    endDate: getDayEnd(finish, startDate),
+    ...workingTime.toTaskDates({ start, finish }),
     progress: percentComplete,
     finished: percentComplete === 100,
   }
@@ -71,18 +73,6 @@ function getCategoryId(percentComplete: number): CategoryId {
     return 'todo'
   }
   return percentComplete === 100 ? 'done' : 'in-progress'
-}
-
-/** The chart keeps dates in UTC. Tasks without dates are shown today */
-function getDayStart(date: string | undefined): Date {
-  const time = date === undefined ? Date.now() : Date.parse(`${date}Z`)
-  return new Date(Math.floor(time / MS_PER_DAY) * MS_PER_DAY)
-}
-
-/** The end is exclusive, so a task that finishes at 17:00 ends at the next midnight */
-function getDayEnd(finish: string | undefined, startDate: Date): Date {
-  const end = finish === undefined ? 0 : Math.ceil(Date.parse(`${finish}Z`) / MS_PER_DAY) * MS_PER_DAY
-  return new Date(Math.max(end, startDate.getTime() + MS_PER_DAY))
 }
 
 function toDependencies(

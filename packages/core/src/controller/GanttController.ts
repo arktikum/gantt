@@ -553,7 +553,7 @@ export class GanttController {
   setTimelineConfig(updates: Partial<ITimelineConfig>): void {
     const previousStart = this.timeline.getColumnDate(0)
     this.timeline.updateConfig(updates)
-    if (updates.workingDays || updates.holidays) {
+    if (updates.workingDays || updates.holidays || updates.workingHours) {
       this.calendar = new WorkingCalendar(this.timeline.config)
       this.criticalPathAnalyzer.setCalendar(this.calendar)
     }

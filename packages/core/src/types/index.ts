@@ -35,6 +35,7 @@ export type {
   ITimelineConfig,
   ITimelineReader,
   ITimelineColumn,
+  IWorkingHours,
 } from './timeline.ts'
 
 // Viewport types

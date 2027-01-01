@@ -40,6 +40,7 @@ export type {
   ITimelineConfig,
   ITimelineReader,
   ITimelineColumn,
+  IWorkingHours,
 } from './types/index.ts'
 
 export type {

@@ -78,6 +78,20 @@ calendar.getDuration({ startDate: friday, endDate }) // 3
 calendar.moveTo({ startDate: friday, endDate }, new Date('2024-01-08')) // still 3 working days
 ```
 
+By default, a working day has 24 hours. Set `timeline.workingHours` to count only these hours, so that a task from 8:00 to 12:00 takes half a day, and a night between two tasks isn't a gap:
+
+```ts
+const gantt = createGantt({
+  taskStore,
+  timeline: {
+    workingHours: [
+      { from: '08:00', to: '12:00' },
+      { from: '13:00', to: '17:00' },
+    ],
+  },
+})
+```
+
 Tasks store only their dates, so changing the working days changes durations, but doesn't move tasks. `duration` in `addTask()` and `updateTask()` is still in calendar days.
 
 ## Auto-scheduling

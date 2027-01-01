@@ -9,6 +9,14 @@
 export type TimeScaleUnit = 'hour' | 'day' | 'week' | 'month' | 'quarter' | 'year'
 
 /**
+ * Times of a day like 08:00. Midnight is always 00:00, also at the end of a day.
+ */
+export interface IWorkingHours {
+  readonly from: string
+  readonly to: string
+}
+
+/**
  * Timeline configuration
  */
 export interface ITimelineConfig {
@@ -30,6 +38,11 @@ export interface ITimelineConfig {
    * Holiday dates to exclude from working days
    */
   readonly holidays: readonly Date[]
+  /**
+   * UTC hours of every working day, in order. A duration of 1 day is then all of them, and not 24 hours.
+   * Default: the whole day
+   */
+  readonly workingHours?: readonly IWorkingHours[]
 }
 
 /**

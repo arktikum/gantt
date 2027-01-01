@@ -25,6 +25,34 @@ describe('WorkingCalendar', () => {
     assert.equal(calendar.getDuration(range(start, end)), duration)
   })
 
+  describe('with working hours', () => {
+    const calendar = new WorkingCalendar({
+      workingDays: [1, 2, 3, 4, 5],
+      holidays: [],
+      workingHours: [
+        { from: '08:00', to: '12:00' },
+        { from: '13:00', to: '17:00' },
+      ],
+    })
+
+    test.each([
+      ['of whole days', '2024-01-05', 2, '2024-01-09'],
+      ['until a break', '2024-01-05', 0.5, '2024-01-05T12:00Z'],
+      ['over a break', '2024-01-05T10:00Z', 0.5, '2024-01-05T15:00Z'],
+      ['over a night and a weekend', '2024-01-05T15:00Z', 0.5, '2024-01-08T10:00Z'],
+      ['until the end of a day', '2024-01-05T13:00Z', 0.5, '2024-01-06'],
+      ['of a milestone at night', '2024-01-05T06:00Z', 0, '2024-01-05T06:00Z'],
+    ])('should count the duration %s', (_name, start, duration, end) => {
+      assert.deepEqual(calendar.getEndDate(new Date(start), duration), new Date(end))
+      assert.equal(calendar.getDuration(range(start, end)), duration)
+    })
+
+    test('should have no time between the end of a day and the start of the next one', () => {
+      const { startDate, endDate } = calendar.toWorkingTime(range('2024-01-05T17:00Z', '2024-01-08T08:00Z'))
+      assert.deepEqual(startDate, endDate)
+    })
+  })
+
   test('should keep the working days of a moved range', () => {
     const calendar = createCalendar(HOLIDAYS)
     assert.deepEqual(

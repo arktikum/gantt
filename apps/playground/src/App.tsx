@@ -30,8 +30,9 @@ import { useHistoryHotkeys } from '@/hooks/useHistoryHotkeys.ts'
 import type { GanttData } from './data/mockData.ts'
 
 import styles from './App.module.css'
-import { CATEGORIES, generateMockData, HOLIDAYS } from './data/mockData.ts'
+import { CATEGORIES, generateMockData } from './data/mockData.ts'
 import { toBaselines, toGanttData } from './data/msProject.ts'
+import { type ProjectCalendar, SAMPLE_CALENDAR, WorkingTime } from './data/workingTime.ts'
 
 import '@arktikum/components-react/styles.css'
 import '@arktikum/components-site/styles.css'
@@ -46,6 +47,7 @@ interface ImportedProject {
   fileName: string
   data: GanttData
   baselines: readonly Baseline[]
+  calendar: ProjectCalendar
 }
 
 const NO_BASELINES: readonly Baseline[] = []
@@ -72,6 +74,7 @@ export function App() {
     [importedProject, sampleSize]
   )
   const importedBaselines = importedProject?.baselines ?? NO_BASELINES
+  const projectCalendar = importedProject?.calendar ?? SAMPLE_CALENDAR
 
   const { gantt, taskStore } = useMemo(() => {
     const taskStore = new TaskStore()
@@ -81,7 +84,7 @@ export function App() {
         ...getTimelineRange([...tasks, ...importedBaselines.flatMap((it) => it.tasks)]),
         unit: 'day',
         pixelsPerUnit: 30,
-        holidays: importedProject ? [] : HOLIDAYS,
+        ...new WorkingTime(projectCalendar).getTimelineConfig(),
       },
       virtualization: {
         rowHeight: 36,
@@ -98,7 +101,7 @@ export function App() {
     gantt.addDependencies(dependencies)
 
     return { gantt, taskStore }
-  }, [tasks, dependencies, importedProject, importedBaselines])
+  }, [tasks, dependencies, importedBaselines, projectCalendar])
 
   const { undo, redo, reset: resetHistory } = useHistory(gantt)
   useHistoryHotkeys({ undo, redo })
@@ -137,7 +140,12 @@ export function App() {
   const importFile = async (file: File) => {
     try {
       const project = parseProject(new Uint8Array(await file.arrayBuffer()))
-      setImportedProject({ fileName: file.name, data: toGanttData(project), baselines: toBaselines(project) })
+      setImportedProject({
+        fileName: file.name,
+        data: toGanttData(project),
+        baselines: toBaselines(project),
+        calendar: project,
+      })
       setImportError(null)
     } catch (error) {
       setImportError(error instanceof Error ? error.message : String(error))
@@ -200,6 +208,7 @@ export function App() {
                 controller={gantt}
                 taskStore={taskStore}
                 baselineStores={baselines.stores}
+                projectCalendar={projectCalendar}
                 fileName={importedProject?.fileName.replace(/\.\w+$/, '') ?? 'Gantt'}
               />
               <IconButton
