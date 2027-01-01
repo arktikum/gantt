@@ -1,8 +1,10 @@
-import { bindHistory, GanttController, TaskStore } from '@arktikum/gantt-core'
 import assert from 'node:assert/strict'
 import { beforeEach, describe, test } from 'vitest'
 
-import { getPredecessorsError, getPredecessorsText, setPredecessors } from '@/components/TaskList/predecessors.ts'
+import { GanttController } from '@/controller'
+import { TaskStore } from '@/core'
+import { bindHistory } from '@/history'
+import { getPredecessorsError, getPredecessorsText, setPredecessors } from '@/predecessors'
 
 describe('predecessors', () => {
   let taskStore: TaskStore

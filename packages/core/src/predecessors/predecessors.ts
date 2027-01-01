@@ -1,6 +1,8 @@
-import type { DependencyType, GanttController, TaskId, TaskStore } from '@arktikum/gantt-core'
+import type { GanttController } from '@/controller/GanttController.ts'
+import type { TaskStore } from '@/core/TaskStore.ts'
+import type { DependencyType, TaskId } from '@/types/index.ts'
 
-import { MS_PER_DAY } from '@/components/TaskEditor/taskDates.ts'
+import { MS_PER_DAY } from '@/utils/date.ts'
 
 interface Predecessor {
   rowNumber: number

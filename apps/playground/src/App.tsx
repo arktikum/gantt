@@ -21,6 +21,7 @@ import { parseProject } from '@arktikum/ms-project-file'
 import { type ChangeEvent, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
 import { Button } from '@/components/Button/index.ts'
+import { ExportButton } from '@/components/ExportButton/index.ts'
 import { ImportButton } from '@/components/ImportButton/index.ts'
 import { type Baseline, useBaselines } from '@/hooks/useBaselines.ts'
 import { useHistory } from '@/hooks/useHistory.ts'
@@ -30,7 +31,7 @@ import type { GanttData } from './data/mockData.ts'
 
 import styles from './App.module.css'
 import { CATEGORIES, generateMockData, HOLIDAYS } from './data/mockData.ts'
-import { toGanttData } from './data/msProject.ts'
+import { toBaselines, toGanttData } from './data/msProject.ts'
 
 import '@arktikum/components-react/styles.css'
 import '@arktikum/components-site/styles.css'
@@ -44,7 +45,10 @@ const DAYS_AFTER_LAST_TASK = 14
 interface ImportedProject {
   fileName: string
   data: GanttData
+  baselines: readonly Baseline[]
 }
+
+const NO_BASELINES: readonly Baseline[] = []
 
 export function App() {
   const [sampleSize, setSampleSize] = useState(100)
@@ -67,13 +71,14 @@ export function App() {
     () => importedProject?.data ?? generateMockData(sampleSize),
     [importedProject, sampleSize]
   )
+  const importedBaselines = importedProject?.baselines ?? NO_BASELINES
 
   const { gantt, taskStore } = useMemo(() => {
     const taskStore = new TaskStore()
     const gantt = createGantt({
       taskStore,
       timeline: {
-        ...getTimelineRange(tasks),
+        ...getTimelineRange([...tasks, ...importedBaselines.flatMap((it) => it.tasks)]),
         unit: 'day',
         pixelsPerUnit: 30,
         holidays: importedProject ? [] : HOLIDAYS,
@@ -93,12 +98,12 @@ export function App() {
     gantt.addDependencies(dependencies)
 
     return { gantt, taskStore }
-  }, [tasks, dependencies, importedProject])
+  }, [tasks, dependencies, importedProject, importedBaselines])
 
   const { undo, redo, reset: resetHistory } = useHistory(gantt)
   useHistoryHotkeys({ undo, redo })
 
-  const baselines = useBaselines(taskStore)
+  const baselines = useBaselines(taskStore, importedBaselines)
 
   useEffect(() => {
     gantt.setCriticalPathEnabled(criticalPathEnabled)
@@ -131,8 +136,8 @@ export function App() {
 
   const importFile = async (file: File) => {
     try {
-      const data = toGanttData(parseProject(new Uint8Array(await file.arrayBuffer())))
-      setImportedProject({ fileName: file.name, data })
+      const project = parseProject(new Uint8Array(await file.arrayBuffer()))
+      setImportedProject({ fileName: file.name, data: toGanttData(project), baselines: toBaselines(project) })
       setImportError(null)
     } catch (error) {
       setImportError(error instanceof Error ? error.message : String(error))
@@ -191,6 +196,12 @@ export function App() {
             <div className={styles.actions}>
               {importError !== null && <span role="alert">{importError}</span>}
               <ImportButton onFileSelect={(file) => void importFile(file)} />
+              <ExportButton
+                controller={gantt}
+                taskStore={taskStore}
+                baselineStores={baselines.stores}
+                fileName={importedProject?.fileName.replace(/\.\w+$/, '') ?? 'Gantt'}
+              />
               <IconButton
                 onClick={toggleTheme}
                 title={themeTitle}
@@ -347,7 +358,7 @@ export function App() {
                     key={id}
                     value={id}
                   >
-                    {`${name} (${createdAt.toLocaleDateString()})`}
+                    {createdAt ? `${name} (${createdAt.toLocaleDateString()})` : name}
                   </option>
                 ))}
               </Select>

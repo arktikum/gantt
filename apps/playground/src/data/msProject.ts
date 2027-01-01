@@ -1,20 +1,42 @@
 import type { CategoryId, IDependencyInput, ITaskInput } from '@arktikum/gantt-core'
 import type { MsProject, MsProjectTask } from '@arktikum/ms-project-file'
 
+import type { Baseline } from '@/hooks/useBaselines.ts'
+
 import type { GanttData } from './mockData.ts'
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000
 const MINUTES_PER_DAY = 24 * 60
 
+/** Microsoft Project has the baselines from 0 to 10 */
+const BASELINE_NUMBERS = Array.from({ length: 11 }, (_, number) => number)
+
 /** Inactive tasks are left out, because they are cancelled */
 export function toGanttData(project: MsProject): GanttData {
-  const activeTasks = project.tasks.filter(({ isActive }) => isActive)
+  const activeTasks = getActiveTasks(project)
   const parentUids = new Set(activeTasks.map(({ parentUid }) => parentUid))
 
   return {
     tasks: activeTasks.map((task) => toTaskInput(task, parentUids.has(task.uid))),
     dependencies: toDependencies(project, activeTasks),
   }
+}
+
+export function toBaselines(project: MsProject): Baseline[] {
+  const activeTasks = getActiveTasks(project)
+  return BASELINE_NUMBERS.map((number) => ({
+    id: String(number),
+    name: number === 0 ? 'Baseline' : `Baseline ${number}`,
+    tasks: activeTasks.flatMap((task) => {
+      const baseline = task.baselines.find((it) => it.number === number)
+      // Without the hierarchy, so that a summary keeps its own saved dates
+      return baseline ? toTaskInput({ ...task, ...baseline, parentUid: null }, false) : []
+    }),
+  })).filter(({ tasks }) => tasks.length > 0)
+}
+
+function getActiveTasks({ tasks }: MsProject): MsProjectTask[] {
+  return tasks.filter(({ isActive }) => isActive)
 }
 
 function toTaskInput(

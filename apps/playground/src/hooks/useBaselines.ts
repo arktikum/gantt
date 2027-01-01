@@ -6,12 +6,15 @@ import { useEffect, useMemo, useState } from 'react'
 export interface Baseline {
   id: string
   name: string
-  createdAt: Date
+  /** Unknown for an imported one */
+  createdAt?: Date
   tasks: readonly ITaskInput[]
 }
 
 export interface UseBaselinesResult {
   baselines: readonly Baseline[]
+  /** The tasks of all baselines, in the same order */
+  stores: readonly TaskStore[]
   shown: Baseline | undefined
   /** The tasks of the shown baseline */
   shownStore: TaskStore | undefined
@@ -20,19 +23,25 @@ export interface UseBaselinesResult {
   remove: (id: string) => void
 }
 
-export function useBaselines(taskStore: TaskStore): UseBaselinesResult {
-  const [baselines, setBaselines] = useState<readonly Baseline[]>([])
+export function useBaselines(taskStore: TaskStore, importedBaselines: readonly Baseline[]): UseBaselinesResult {
+  const [baselines, setBaselines] = useState(importedBaselines)
   const [shownId, setShownId] = useState('')
-  const shown = baselines.find(({ id }) => id === shownId)
+  const shownIndex = baselines.findIndex(({ id }) => id === shownId)
 
-  useEffect(() => setBaselines([]), [taskStore])
+  useEffect(() => {
+    setBaselines(importedBaselines)
+    setShownId('')
+  }, [taskStore, importedBaselines])
 
-  const shownStore = useMemo(() => {
-    if (!shown) return undefined
-    const store = new TaskStore()
-    store.addMany(shown.tasks)
-    return store
-  }, [shown])
+  const stores = useMemo(
+    () =>
+      baselines.map(({ tasks }) => {
+        const store = new TaskStore()
+        store.addMany(tasks)
+        return store
+      }),
+    [baselines]
+  )
 
   const save = (name: string) => {
     const baseline = {
@@ -47,5 +56,13 @@ export function useBaselines(taskStore: TaskStore): UseBaselinesResult {
 
   const remove = (id: string) => setBaselines((current) => current.filter((it) => it.id !== id))
 
-  return { baselines, shown, shownStore, show: setShownId, save, remove }
+  return {
+    baselines,
+    stores,
+    shown: baselines[shownIndex],
+    shownStore: stores[shownIndex],
+    show: setShownId,
+    save,
+    remove,
+  }
 }

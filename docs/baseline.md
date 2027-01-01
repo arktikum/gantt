@@ -1,7 +1,7 @@
 # Baseline
 
-Status: the gray bars and the columns work, and the playground can save, choose and delete baselines. Renaming and saving to
-disk are missing.
+Status: the gray bars and the columns work, and the playground can save, choose, delete and import
+baselines. Renaming and saving to disk are missing.
 
 The owner approves the plan, and the user saves it as a baseline named "Contract". Two weeks later "Formwork" takes
 3 days longer. A thin gray bar under each task still shows the approved dates, so everyone sees what is late.
@@ -62,4 +62,3 @@ Different:
 - **Save only selected tasks** into an existing baseline, for example new work that was approved after the contract.
 - **Show deleted tasks.**
 - **Compare two versions** of a plan with the same gray bars. See [comparing two versions](comparing-versions.md).
-- **Import** from Microsoft Project files. `ms-project-file` doesn't read baselines yet.

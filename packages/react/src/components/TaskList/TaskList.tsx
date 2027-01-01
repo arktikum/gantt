@@ -3,6 +3,7 @@ import type { ITaskCategory, ITaskComputed, TaskId, TaskStore } from '@arktikum/
 import type { ReactNode } from 'react'
 
 import { CollapseIcon, IconButton, List, ListHeader, ListHeaderColumn, Sidebar } from '@arktikum/components-react'
+import { getPredecessorsError, getPredecessorsText, setPredecessors } from '@arktikum/gantt-core'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { TaskEditor } from '@/components/TaskEditor/index.ts'
@@ -27,7 +28,6 @@ import { COLUMNS, getColumnsWidth, hasRowNumbers, isBaselineColumn, ROW_NUMBERS_
 import { ColumnsMenu } from './ColumnsMenu.tsx'
 import { getColumnUpdate, getDelay } from './columnValues.ts'
 import { getDroppedTaskPosition, getDropPosition } from './dropPosition.ts'
-import { getPredecessorsError, getPredecessorsText, setPredecessors } from './predecessors.ts'
 import styles from './TaskList.module.css'
 import { TaskListRow } from './TaskListRow.tsx'
 import { useActiveCell } from './useActiveCell.ts'

@@ -1,13 +1,12 @@
 import type { ITaskComputed, Task, TaskId } from '@arktikum/gantt-core'
 
 import { ListItemColumn } from '@arktikum/components-react'
+import { getLastDay, toDay } from '@arktikum/gantt-core'
 
 import type { TaskListColumn } from './columns.ts'
 
 import { ColumnInput } from './ColumnInput.tsx'
 import { COLUMNS } from './columns.ts'
-import { toDay } from './columnValues.ts'
-import { getLastDay } from './getLastDay.ts'
 import styles from './TaskListRowColumn.module.css'
 
 const DATE_FORMAT = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })

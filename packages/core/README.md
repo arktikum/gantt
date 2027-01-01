@@ -95,6 +95,17 @@ scheduleTasks(gantt, taskStore, ['design']) // the ids of the moved tasks
 - If the dependencies make a circle, it throws and moves nothing. `addDependency()` already refuses direct circles, but one can still go through a summary.
 - `scheduleTasks()` joins the last change of the dates in the history. Put other changes into the same `gantt.batch()`.
 
+## Export
+
+`toXlsx` and `toCsv` turn all tasks into a table with the dates, duration, progress and predecessors:
+
+```tsx
+const workbook = new Blob([toXlsx(gantt, taskStore)])
+const text = toCsv(gantt, taskStore)
+```
+
+In the Excel file, subtasks are grouped under their summary. CSV has a column with the level instead.
+
 ## Headless means full control
 
 The core emits plain data and typed events — it makes no rendering assumptions. Bring any renderer:
@@ -122,4 +133,5 @@ for (const row of gantt.getLayout().visibleRows) {
 | `bindToHistory(controller, history)` | Same as `bindHistory`, but records into an existing history |
 | `indentTasks(controller, taskStore, ids)`, `outdentTasks(…)` | Move tasks under the task above or one level up, and return the ids of the moved ones |
 | `scheduleTasks(controller, taskStore, ids)` | Moves the tasks that start earlier than their dependencies allow, and returns the ids of the moved ones |
+| `toXlsx(controller, taskStore)`, `toCsv(…)` | All tasks as a table: an Excel file as bytes, or CSV as text |
 | `createHistory()` | Standalone undo/redo stack: `push(action)`, `back()` and `forward()`. `createHistory<T>()` passes the `T` given to `back` and `forward` to the actions |

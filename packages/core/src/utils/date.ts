@@ -1,3 +1,5 @@
+import type { ITimeRange } from '@/types/time.ts'
+
 export const MS_PER_HOUR = 60 * 60 * 1000
 export const MS_PER_DAY = 24 * MS_PER_HOUR
 
@@ -10,4 +12,14 @@ export function isToday(date: Date): boolean {
 /** Compares UTC days, which are always 24 hours long */
 export function sameDay(dateA: Date, dateB: Date): boolean {
   return Math.floor(dateA.getTime() / MS_PER_DAY) === Math.floor(dateB.getTime() / MS_PER_DAY)
+}
+
+/** Like 2024-01-05 */
+export function toDay(date: Date): string {
+  return date.toISOString().slice(0, 10)
+}
+
+/** The end is exclusive: a task until January 6 at 00:00 takes place until January 5 */
+export function getLastDay({ startDate, endDate }: ITimeRange): Date {
+  return endDate > startDate ? new Date(endDate.getTime() - 1) : endDate
 }

@@ -1,10 +1,10 @@
 import type { ITaskUpdate, TaskType, WorkingCalendar } from '@arktikum/gantt-core'
 
+import { getLastDay, toDay } from '@arktikum/gantt-core'
+
 import { MS_PER_DAY, type TaskDates } from '@/components/TaskEditor/taskDates.ts'
 
 import type { TaskListColumn } from './columns.ts'
-
-import { getLastDay } from './getLastDay.ts'
 
 const EDITABLE_COLUMNS: Record<TaskType, readonly TaskListColumn[]> = {
   task: ['start', 'end', 'duration', 'progress', 'predecessors'],
@@ -14,10 +14,6 @@ const EDITABLE_COLUMNS: Record<TaskType, readonly TaskListColumn[]> = {
 
 export function isColumnEditable(type: TaskType, column: TaskListColumn): boolean {
   return EDITABLE_COLUMNS[type].includes(column)
-}
-
-export function toDay(date: Date): string {
-  return date.toISOString().slice(0, 10)
 }
 
 /** In working days, negative when the task ends earlier than it was saved */

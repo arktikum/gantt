@@ -25,9 +25,9 @@ Grouped by priority for users of Microsoft Project in general, so it differs fro
 
 | Missing feature                 | What it does in Microsoft Project                                    | In Arktikum Gantt now                                                                                  | Survey             |
 | ------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------ |
-| **Baseline**                    | Saves the original plan and shows the delay against it               | Gray bars and the delay. No import and no comparing of two versions. See [baseline](baseline.md)       | 89%                |
+| **Baseline**                    | Saves the original plan and shows the delay against it               | Gray bars and the delay. No comparing of two versions. See [baseline](baseline.md)                     | 89%                |
 | **People on tasks**             | Shows who does what, on the bars and in a column                     | None                                                                                                   | 74%                |
-| **Print, PDF and Excel export** | Shares the plan with people who don't have the tool                  | None                                                                                                   | 63% (spreadsheets) |
+| **Print, PDF and Excel export** | Shares the plan with people who don't have the tool                  | Exports the tasks to Excel and CSV. No print and PDF                                                   | 63% (spreadsheets) |
 
 ### Medium: regular use in serious plans
 
