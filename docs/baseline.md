@@ -61,5 +61,5 @@ Different:
 
 - **Save only selected tasks** into an existing baseline, for example new work that was approved after the contract.
 - **Show deleted tasks.**
-- **Compare two versions** of a plan with the same gray bars.
+- **Compare two versions** of a plan with the same gray bars. See [comparing two versions](comparing-versions.md).
 - **Import** from Microsoft Project files. `ms-project-file` doesn't read baselines yet.
