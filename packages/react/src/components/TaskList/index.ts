@@ -1,5 +1,7 @@
 export type { TaskListColumn } from './columns.ts'
 
+export type { TaskListDateFormat } from './dateFormats.ts'
+
 export { TaskList } from './TaskList.tsx'
 export type { TaskListProps } from './TaskList.tsx'
 

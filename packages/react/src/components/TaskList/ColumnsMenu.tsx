@@ -1,12 +1,11 @@
-import { IconButton, Menu, MenuItem, MenuSection } from '@arktikum/components-react'
+import { IconButton, Menu, MenuSection } from '@arktikum/components-react'
 
-import { CheckIcon } from '@/components/icons/CheckIcon.tsx'
 import { ColumnsIcon } from '@/components/icons/ColumnsIcon.tsx'
 
 import type { TaskListColumn } from './columns.ts'
 
+import { CheckMenuItem } from './CheckMenuItem.tsx'
 import { COLUMNS, isBaselineColumn } from './columns.ts'
-import styles from './ColumnsMenu.module.css'
 
 const ALL_COLUMNS = Object.keys(COLUMNS) as TaskListColumn[]
 const PLAN_COLUMNS = ALL_COLUMNS.filter((column) => !isBaselineColumn(column))
@@ -24,19 +23,13 @@ export function ColumnsMenu({ columns, hasBaseline, onChange }: ColumnsMenuProps
     onChange(ALL_COLUMNS.filter((it) => columns.includes(it) !== (it === column)))
 
   const renderItem = (column: TaskListColumn) => (
-    <MenuItem
+    <CheckMenuItem
       key={column}
-      icon={
-        <CheckIcon
-          className={columns.includes(column) ? undefined : styles.hidden}
-          role="img"
-          aria-label="Shown"
-        />
-      }
+      checked={columns.includes(column)}
       onClick={() => toggle(column)}
     >
       {COLUMNS[column].name}
-    </MenuItem>
+    </CheckMenuItem>
   )
 
   return (

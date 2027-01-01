@@ -31,6 +31,7 @@
 }
 
 .date,
+.datetime-local,
 .number,
 .text {
   position: absolute;
@@ -43,6 +44,10 @@
   width: 118px;
 }
 
+.datetime-local {
+  width: 190px;
+}
+
 .number {
   width: 56px;
 }
@@ -52,6 +57,7 @@
 }
 
 input.date,
+input.datetime-local,
 input.number,
 input.text {
   background: var(--ark-surface);

@@ -1,0 +1,4 @@
+/* Keeps the space, so that the names of all items are aligned */
+.hidden {
+  visibility: hidden;
+}

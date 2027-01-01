@@ -86,6 +86,7 @@ export type {
   TaskBarProps,
   TaskBarsProps,
   TaskListColumn,
+  TaskListDateFormat,
   TaskListProps,
   TaskListRowProps,
   TimelineHeaderCellProps,

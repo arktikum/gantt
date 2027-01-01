@@ -10,20 +10,8 @@ export type { GanttChartProps, GanttContainerProps, GanttProps } from './Gantt/i
 export { Grid } from './Grid/index.ts'
 export type { GridProps } from './Grid/index.ts'
 
-export {
-  ChevronIcon,
-  CollapseIcon,
-  ExpandIcon,
-  List,
-  ListItem,
-} from '@arktikum/components-react'
-export type {
-  DropIndicator,
-  ListItemId,
-  ListItemProps,
-  ListProps,
-  ListRenderMeta,
-} from '@arktikum/components-react'
+export { ChevronIcon, CollapseIcon, ExpandIcon, List, ListItem } from '@arktikum/components-react'
+export type { DropIndicator, ListItemId, ListItemProps, ListProps, ListRenderMeta } from '@arktikum/components-react'
 
 export { ScrollContainer } from './ScrollContainer/index.ts'
 export type { ScrollContainerProps } from './ScrollContainer/index.ts'
@@ -32,7 +20,7 @@ export { getTaskBarStyle, MilestoneMarker, SummaryBar, TaskBar, TaskBars } from 
 export type { MilestoneMarkerProps, SummaryBarProps, TaskBarProps, TaskBarsProps } from './TaskBars/index.ts'
 
 export { TaskList, TaskListRow } from './TaskList/index.ts'
-export type { TaskListColumn, TaskListProps, TaskListRowProps } from './TaskList/index.ts'
+export type { TaskListColumn, TaskListDateFormat, TaskListProps, TaskListRowProps } from './TaskList/index.ts'
 
 export { TimelineHeader } from './TimelineHeader/index.ts'
 export type { TimelineHeaderCellProps, TimelineHeaderGroupProps, TimelineHeaderProps } from './TimelineHeader/index.ts'

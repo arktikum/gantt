@@ -2,7 +2,7 @@ import type { ITaskUpdate, TaskType, WorkingCalendar } from '@arktikum/gantt-cor
 
 import { getLastDay, toDay } from '@arktikum/gantt-core'
 
-import { MS_PER_DAY, type TaskDates } from '@/components/TaskEditor/taskDates.ts'
+import { isMidnight, MS_PER_DAY, type TaskDates } from '@/components/TaskEditor/taskDates.ts'
 
 import type { TaskListColumn } from './columns.ts'
 
@@ -22,7 +22,12 @@ export function getDelay(dates: TaskDates, baselineDates: TaskDates, calendar: W
   return (endDate.getTime() - startDate.getTime()) / MS_PER_DAY
 }
 
-/** `value` is a day like 2024-01-05 for the dates. The time of the day doesn't change. */
+/** An end at midnight is the end of the day before, which is returned without a time */
+export function getShownEnd(dates: TaskDates): Date {
+  return isMidnight(dates.endDate) ? new Date(toDay(getLastDay(dates))) : dates.endDate
+}
+
+/** `value` is like 2024-01-05 for the dates, and then the time of the day doesn't change, or like 2024-01-05T14:20 */
 export function getColumnUpdate(
   column: Exclude<TaskListColumn, 'predecessors'>,
   value: string,
@@ -31,9 +36,9 @@ export function getColumnUpdate(
 ): ITaskUpdate {
   switch (column) {
     case 'start':
-      return calendar.moveTo(dates, moveToDay(dates.startDate, dates.startDate, value))
+      return calendar.moveTo(dates, getNewDate(dates.startDate, dates.startDate, value))
     case 'end': {
-      const endDate = moveToDay(dates.endDate, getLastDay(dates), value)
+      const endDate = getNewDate(dates.endDate, getLastDay(dates), value)
       return endDate > dates.startDate ? { endDate } : {}
     }
     case 'duration': {
@@ -50,7 +55,9 @@ export function getColumnUpdate(
   }
 }
 
-function moveToDay(date: Date, currentDay: Date, newDay: string): Date {
-  const days = (Date.parse(newDay) - Date.parse(toDay(currentDay))) / MS_PER_DAY
+function getNewDate(date: Date, currentDay: Date, value: string): Date {
+  if (value.includes('T')) return new Date(`${value}Z`)
+
+  const days = (Date.parse(value) - Date.parse(toDay(currentDay))) / MS_PER_DAY
   return new Date(date.getTime() + days * MS_PER_DAY)
 }

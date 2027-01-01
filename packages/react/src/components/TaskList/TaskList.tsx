@@ -21,13 +21,22 @@ import { useScrollSync } from '@/hooks/useScrollSync.ts'
 import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
 import type { TaskListColumn } from './columns.ts'
+import type { TaskListDateFormat } from './dateFormats.ts'
 import type { TaskListRowProps } from './TaskListRow.tsx'
 
 import { AddTaskMenu } from './AddTaskMenu.tsx'
-import { COLUMNS, getColumnsWidth, hasRowNumbers, isBaselineColumn, ROW_NUMBERS_WIDTH } from './columns.ts'
+import {
+  COLUMNS,
+  getColumnsWidth,
+  getColumnWidth,
+  hasRowNumbers,
+  isBaselineColumn,
+  ROW_NUMBERS_WIDTH,
+} from './columns.ts'
 import { ColumnsMenu } from './ColumnsMenu.tsx'
 import { getColumnUpdate, getDelay } from './columnValues.ts'
 import { getDroppedTaskPosition, getDropPosition } from './dropPosition.ts'
+import { FormatMenu } from './FormatMenu.tsx'
 import styles from './TaskList.module.css'
 import { TaskListRow } from './TaskListRow.tsx'
 import { useActiveCell } from './useActiveCell.ts'
@@ -50,6 +59,10 @@ export interface TaskListProps {
   columns?: readonly TaskListColumn[]
   /** Adds a menu to the header where the user shows and hides `columns`. */
   onColumnsChange?: (columns: TaskListColumn[]) => void
+  /** How the date columns look, `'short'` by default. `'dateTime'` also lets the user edit the times. */
+  dateFormat?: TaskListDateFormat
+  /** Adds a menu to the header where the user chooses `dateFormat`. */
+  onDateFormatChange?: (dateFormat: TaskListDateFormat) => void
   /** The saved tasks that the baseline columns compare the plan with. Without them, these columns are hidden. */
   baselineStore?: TaskStore
   onTaskClick?: (taskId: TaskId) => void
@@ -69,6 +82,8 @@ export function TaskList({
   categories,
   columns: chosenColumns,
   onColumnsChange,
+  dateFormat = 'short',
+  onDateFormatChange,
   baselineStore,
   onTaskClick,
   onNavigate,
@@ -111,7 +126,7 @@ export function TaskList({
   const collapsible = taskListCollapse?.collapsible === true
   // Kept here, because the sidebar is unmounted while the list is collapsed
   const [currentWidth, setCurrentWidth] = useState(width)
-  const columnsWidth = getColumnsWidth(columns)
+  const columnsWidth = getColumnsWidth(columns, dateFormat)
   const showsRowNumbers = hasRowNumbers(columns)
   const [editorTaskId, setEditorTaskId] = useState<TaskId | null>(null)
   const editorTask = editable && editorTaskId !== null ? taskStore.get(editorTaskId) : undefined
@@ -285,6 +300,12 @@ export function TaskList({
 
   const headerActions = (
     <>
+      {onDateFormatChange && (
+        <FormatMenu
+          dateFormat={dateFormat}
+          onChange={onDateFormatChange}
+        />
+      )}
       {onColumnsChange && (
         <ColumnsMenu
           columns={chosenColumns ?? []}
@@ -320,6 +341,7 @@ export function TaskList({
       delay: baselineDates && getDelay(row.dates, baselineDates, controller.getCalendar()),
       rowNumber: showsRowNumbers ? taskStore.getRowNumber(row.id) : undefined,
       columns,
+      dateFormat,
       category: categories?.find((it) => it.id === row.task.categoryId),
       level: row.level,
       y: row.layout.y - offsetY,
@@ -367,7 +389,7 @@ export function TaskList({
             {columns?.map((column) => (
               <ListHeaderColumn
                 key={column}
-                width={COLUMNS[column].width}
+                width={getColumnWidth(column, dateFormat)}
               >
                 {COLUMNS[column].title}
               </ListHeaderColumn>

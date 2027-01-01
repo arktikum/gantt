@@ -1,3 +1,7 @@
+import type { TaskListDateFormat } from './dateFormats.ts'
+
+import { DATE_FORMATS } from './dateFormats.ts'
+
 export type TaskListColumn =
   | 'start'
   | 'end'
@@ -26,6 +30,7 @@ export const COLUMNS: Record<TaskListColumn, ColumnConfig> = {
   delay: { name: 'Delay', title: 'Delay', width: 84 },
 }
 
+const DATE_COLUMNS: readonly TaskListColumn[] = ['start', 'end', 'baselineStart', 'baselineEnd']
 const BASELINE_COLUMNS: readonly TaskListColumn[] = ['baselineStart', 'baselineEnd', 'delay']
 
 export function isBaselineColumn(column: TaskListColumn): boolean {
@@ -39,7 +44,13 @@ export function hasRowNumbers(columns: readonly TaskListColumn[] = []): boolean 
   return columns.includes('predecessors')
 }
 
-export function getColumnsWidth(columns: readonly TaskListColumn[] = []): number {
+/** The width in `COLUMNS` is for the title, and a date can need more */
+export function getColumnWidth(column: TaskListColumn, dateFormat: TaskListDateFormat): number {
+  const { width } = COLUMNS[column]
+  return DATE_COLUMNS.includes(column) ? Math.max(width, DATE_FORMATS[dateFormat].columnWidth) : width
+}
+
+export function getColumnsWidth(columns: readonly TaskListColumn[] = [], dateFormat: TaskListDateFormat): number {
   const rowNumbersWidth = hasRowNumbers(columns) ? ROW_NUMBERS_WIDTH : 0
-  return columns.reduce((sum, column) => sum + COLUMNS[column].width, rowNumbersWidth)
+  return columns.reduce((sum, column) => sum + getColumnWidth(column, dateFormat), rowNumbersWidth)
 }

@@ -73,6 +73,12 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 <Gantt.TaskList columns={columns} onColumnsChange={setColumns} />
 ```
 
+`dateFormat` changes how the dates look, and `onDateFormatChange` adds a menu for it to the header:
+
+- `'short'` is like Jan 5. It's the default
+- `'numeric'` is like 01/05/2024
+- `'dateTime'` is like 01/05/2024, 02:20 PM. The time is also edited in the list. A whole day is shown without a time
+
 `'end'` is the last day of a task: a task until January 6 at 00:00 UTC ends on January 5. `'duration'` is in working days, which `timeline.workingDays` and `timeline.holidays` define. Progress is shown only for normal tasks.
 
 `'predecessors'` shows the links to the tasks before, by their row numbers, which also appear at the left side of the list:

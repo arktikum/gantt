@@ -16,7 +16,7 @@ import {
   type Theme,
   useBrowserTheme,
 } from '@arktikum/components-site'
-import { Gantt, type TaskListColumn } from '@arktikum/gantt-react'
+import { Gantt, type TaskListColumn, type TaskListDateFormat } from '@arktikum/gantt-react'
 import { parseProject } from '@arktikum/ms-project-file'
 import { type ChangeEvent, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
@@ -60,6 +60,7 @@ export function App() {
   const [theme, setTheme] = useState<Theme>(browserTheme)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end', 'baselineStart', 'baselineEnd'])
+  const [dateFormat, setDateFormat] = useState<TaskListDateFormat>('short')
   const [sidebarWidth, setSidebarWidth] = useState<number>()
   const [criticalPathEnabled, setCriticalPathEnabled] = useState(true)
   const [autoScheduling, setAutoScheduling] = useState(false)
@@ -237,6 +238,8 @@ export function App() {
                 categories={CATEGORIES}
                 columns={columns}
                 onColumnsChange={setColumns}
+                dateFormat={dateFormat}
+                onDateFormatChange={setDateFormat}
                 baselineStore={baselines.shownStore}
                 variant="island"
                 width={sidebarWidth}

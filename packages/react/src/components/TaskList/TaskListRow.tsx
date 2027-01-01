@@ -9,6 +9,7 @@ import { memo } from 'react'
 import { MilestoneIcon } from '@/components/icons/MilestoneIcon.tsx'
 
 import type { TaskListColumn } from './columns.ts'
+import type { TaskListDateFormat } from './dateFormats.ts'
 import type { ColumnEditingProps } from './TaskListRowColumn.tsx'
 
 import styles from './TaskListRow.module.css'
@@ -30,6 +31,8 @@ export interface TaskListRowProps extends ColumnEditingProps {
   /** Shown at the left side of the row */
   rowNumber?: number
   columns?: readonly TaskListColumn[]
+  /** `'short'` by default */
+  dateFormat?: TaskListDateFormat
   category?: ITaskCategory
   level: number
   y: number
@@ -62,6 +65,7 @@ export const TaskListRow = memo(function TaskListRow({
   delay,
   rowNumber,
   columns,
+  dateFormat = 'short',
   category,
   level,
   y,
@@ -144,6 +148,7 @@ export const TaskListRow = memo(function TaskListRow({
           predecessors={predecessors}
           baselineDates={baselineDates}
           delay={delay}
+          dateFormat={dateFormat}
           activeColumn={activeColumn}
           isEditingColumn={isEditingColumn}
           onColumnChange={onColumnChange}

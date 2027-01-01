@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import styles from './TaskListRowColumn.module.css'
 
 interface ColumnInputProps {
-  type: 'date' | 'number' | 'text'
+  type: 'date' | 'datetime-local' | 'number' | 'text'
   label: string
   value: string
   step?: 'any'
@@ -12,6 +12,12 @@ interface ColumnInputProps {
   getError?: (value: string) => string | undefined
   onCommit: (value: string) => void
   onEditEnd: () => void
+}
+
+/** While the user types a year, it's very small at first */
+const MIN_VALUES: Partial<Record<ColumnInputProps['type'], string>> = {
+  date: '1000-01-01',
+  'datetime-local': '1000-01-01T00:00',
 }
 
 /** Saves the value when it loses the focus, except after Escape */
@@ -28,7 +34,7 @@ export function ColumnInput({ type, label, value, step, getError, onCommit, onEd
       autoFocus
       defaultValue={value}
       step={step}
-      min={type === 'date' ? '1000-01-01' : undefined}
+      min={MIN_VALUES[type]}
       onFocus={(e) => e.target.select()}
       onChange={({ target }) => {
         target.setCustomValidity(getError?.(target.value) ?? '')
