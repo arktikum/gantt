@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 
+import type { BaselineProps } from '@/components/Baseline/index.ts'
 import type { DependenciesProps } from '@/components/Dependencies/index.ts'
 import type { GanttChartProps, GanttContainerProps } from '@/components/Gantt/index.ts'
 import type { GridProps } from '@/components/Grid/index.ts'
@@ -19,6 +20,7 @@ export interface GanttComponents {
   TimelineHeader?: ComponentType<TimelineHeaderProps>
   ScrollContainer?: ComponentType<ScrollContainerProps>
   Grid?: ComponentType<GridProps>
+  Baseline?: ComponentType<BaselineProps>
   TaskBars?: ComponentType<TaskBarsProps>
   Dependencies?: ComponentType<DependenciesProps>
   Container?: ComponentType<GanttContainerProps>

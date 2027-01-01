@@ -41,6 +41,7 @@ import '@/styles/themes/dark.css'
 
 // Components
 export {
+  Baseline,
   ChevronIcon,
   CollapseIcon,
   ConnectionPreviewLine,
@@ -66,6 +67,7 @@ export {
 } from '@/components/index.ts'
 
 export type {
+  BaselineProps,
   ConnectionPreviewLineProps,
   DependenciesProps,
   DependencyLineProps,

@@ -14,6 +14,7 @@
   --gantt-bar-summary: #8b8b94;
   --gantt-bar-milestone: #fbbf24;
   --gantt-bar-critical: #f87171;
+  --gantt-baseline: #71717a;
   --gantt-bar-critical-muted: rgb(63 63 70 / 0.87);
   --gantt-bar-finished: rgb(63 63 70 / 0.42);
   --gantt-bar-finished-muted: rgb(63 63 70 / 0.87);

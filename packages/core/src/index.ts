@@ -83,6 +83,7 @@ export {
 } from './types/index.ts'
 
 export { TaskStore } from './core/TaskStore.ts'
+export { toTaskInput } from './core/toTaskInput.ts'
 export { DependencyGraph } from './core/DependencyGraph.ts'
 
 export { TimelineCalculator } from './calculations/TimelineCalculator.ts'

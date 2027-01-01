@@ -55,7 +55,7 @@ export function App() {
 
 `<Gantt>` is a context provider; its children are slotted components you arrange however you like. Omit the toolbar, split the task list, insert your own header — the layout is yours.
 
-Slotted components: `Gantt.Toolbar`, `Gantt.Container`, `Gantt.TaskList`, `Gantt.Chart`, `Gantt.TimelineHeader`, `Gantt.ScrollContainer`, `Gantt.Grid`, `Gantt.TaskBars`, `Gantt.Dependencies`.
+Slotted components: `Gantt.Toolbar`, `Gantt.Container`, `Gantt.TaskList`, `Gantt.Chart`, `Gantt.TimelineHeader`, `Gantt.ScrollContainer`, `Gantt.Grid`, `Gantt.Baseline`, `Gantt.TaskBars`, `Gantt.Dependencies`.
 
 ### Task list columns
 
@@ -119,6 +119,27 @@ With `autoScheduling`, a changed task also moves the tasks after it, but only if
 Tasks with a progress above 0% don't move. The user can also turn on "Keep in place" in the menu of a task, which sets `pinned`. Such a task gets a red outline when it starts too early. Turning `autoScheduling` on doesn't move anything until the next change.
 
 If the links make a circle through a summary, the change itself is saved, but no other tasks move and an error is thrown.
+
+### Baseline
+
+`Gantt.Baseline` shows the saved dates of a plan as thin bars under the task bars. Save a copy of the tasks, and load it into another `TaskStore`:
+
+```tsx
+const savedTasks = taskStore.getAll().map(toTaskInput)
+
+const baselineStore = new TaskStore()
+baselineStore.addMany(savedTasks)
+```
+
+Then put the layer between the grid and the task bars:
+
+```tsx
+<Gantt.Grid />
+<Gantt.Baseline taskStore={baselineStore} />
+<Gantt.TaskBars />
+```
+
+The tasks are found by id, so the ids have to stay the same. The timeline has to include the saved dates.
 
 ### Custom chart layers
 

@@ -1,14 +1,7 @@
 import type { GanttController } from '@/controller/GanttController.ts'
-import type {
-  IDependency,
-  IDependencyInput,
-  IGanttEventMap,
-  ITaskChange,
-  ITaskInput,
-  ITaskUpdate,
-  Task,
-} from '@/types/index.ts'
+import type { IDependency, IDependencyInput, IGanttEventMap, ITaskChange, ITaskUpdate, Task } from '@/types/index.ts'
 
+import { toTaskInput } from '@/core/toTaskInput.ts'
 import { createHistory, type IHistory, type IHistoryAction, IWritableHistory } from '@/history/history.ts'
 import { MS_PER_DAY } from '@/utils/date.ts'
 
@@ -172,10 +165,6 @@ function removeDependenciesAction(dependencies: readonly IDependency[]): IHistor
     undo: (controller: GanttController) => controller.addDependencies(dependencies.map(toDependencyInput)),
     redo: (controller: GanttController) => controller.removeDependencies(dependencies.map((it) => it.id)),
   }
-}
-
-function toTaskInput(task: Task): ITaskInput {
-  return task.type === 'milestone' ? { ...task, startDate: task.date } : { ...task }
 }
 
 function toTaskUpdate(task: Task): ITaskUpdate {

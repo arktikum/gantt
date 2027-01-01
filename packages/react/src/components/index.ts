@@ -1,3 +1,6 @@
+export { Baseline } from './Baseline/index.ts'
+export type { BaselineProps } from './Baseline/index.ts'
+
 export { ConnectionPreviewLine, Dependencies, DependencyLine } from './Dependencies/index.ts'
 export type { ConnectionPreviewLineProps, DependenciesProps, DependencyLineProps } from './Dependencies/index.ts'
 

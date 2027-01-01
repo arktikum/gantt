@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { TaskStore } from '@arktikum/gantt-core'
 
+import type { BaselineProps } from '@/components/Baseline/index.ts'
 import type { DependenciesProps } from '@/components/Dependencies/index.ts'
 import type { GridProps } from '@/components/Grid/index.ts'
 import type { ScrollContainerProps } from '@/components/ScrollContainer/index.ts'
@@ -12,6 +13,7 @@ import type { TimelineHeaderProps } from '@/components/TimelineHeader/index.ts'
 import type { ToolbarProps } from '@/components/Toolbar/index.ts'
 import type { GanttComponents } from '@/types/components.ts'
 
+import { Baseline } from '@/components/Baseline/index.ts'
 import { Dependencies } from '@/components/Dependencies/index.ts'
 import { Grid } from '@/components/Grid/index.ts'
 import { ScrollContainer } from '@/components/ScrollContainer/index.ts'
@@ -139,6 +141,12 @@ function SlottedGrid(props: GridProps) {
   return <Comp {...props} />
 }
 
+function SlottedBaseline(props: BaselineProps) {
+  const { components } = useGanttContext()
+  const Comp = components?.Baseline ?? Baseline
+  return <Comp {...props} />
+}
+
 function SlottedTaskBars(props: TaskBarsProps) {
   const { components } = useGanttContext()
   const Comp = components?.TaskBars ?? TaskBars
@@ -158,5 +166,6 @@ Gantt.TaskList = SlottedTaskList
 Gantt.TimelineHeader = SlottedTimelineHeader
 Gantt.ScrollContainer = SlottedScrollContainer
 Gantt.Grid = SlottedGrid
+Gantt.Baseline = SlottedBaseline
 Gantt.TaskBars = SlottedTaskBars
 Gantt.Dependencies = SlottedDependencies

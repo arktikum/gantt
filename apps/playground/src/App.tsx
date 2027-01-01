@@ -22,6 +22,7 @@ import { type ChangeEvent, useCallback, useEffect, useLayoutEffect, useMemo, use
 
 import { Button } from '@/components/Button/index.ts'
 import { ImportButton } from '@/components/ImportButton/index.ts'
+import { type Baseline, useBaselines } from '@/hooks/useBaselines.ts'
 import { useHistory } from '@/hooks/useHistory.ts'
 import { useHistoryHotkeys } from '@/hooks/useHistoryHotkeys.ts'
 
@@ -97,6 +98,8 @@ export function App() {
   const { undo, redo, reset: resetHistory } = useHistory(gantt)
   useHistoryHotkeys({ undo, redo })
 
+  const baselines = useBaselines(taskStore)
+
   useEffect(() => {
     gantt.setCriticalPathEnabled(criticalPathEnabled)
   }, [gantt, criticalPathEnabled])
@@ -141,6 +144,15 @@ export function App() {
     // clear() emits no removal events, so the recorded actions no longer match the chart
     resetHistory()
   }, [gantt, resetHistory])
+
+  const handleBaselineSave = () => {
+    const name = window.prompt('Name of the baseline', `Baseline ${baselines.baselines.length + 1}`)?.trim()
+    if (name) baselines.save(name)
+  }
+
+  const handleBaselineRemove = ({ id, name }: Baseline) => {
+    if (window.confirm(`Delete the baseline "${name}"? This can't be undone.`)) baselines.remove(id)
+  }
 
   const handleZoomIn = useCallback(() => {
     const config = gantt.getTimelineConfig()
@@ -215,6 +227,7 @@ export function App() {
               <Gantt.TimelineHeader />
               <Gantt.ScrollContainer>
                 <Gantt.Grid />
+                {baselines.shownStore && <Gantt.Baseline taskStore={baselines.shownStore} />}
                 <Gantt.TaskBars />
                 <Gantt.Dependencies />
               </Gantt.ScrollContainer>
@@ -320,6 +333,24 @@ export function App() {
                 <option value="day">Day</option>
               </Select>
             </FloatingToolbarField>
+
+            <FloatingToolbarField label="Baseline:">
+              <Select
+                value={baselines.shown?.id ?? ''}
+                onChange={(e) => baselines.show(e.target.value)}
+                title="Baseline to compare with"
+              >
+                <option value="">Off</option>
+                {baselines.baselines.map(({ id, name, createdAt }) => (
+                  <option
+                    key={id}
+                    value={id}
+                  >
+                    {`${name} (${createdAt.toLocaleDateString()})`}
+                  </option>
+                ))}
+              </Select>
+            </FloatingToolbarField>
           </FloatingToolbarSection>
 
           <FloatingToolbarDivider />
@@ -335,6 +366,8 @@ export function App() {
             <Button onClick={() => setAutoScheduling((prev) => !prev)}>
               {autoScheduling ? 'Auto-scheduling: on' : 'Auto-scheduling: off'}
             </Button>
+            <Button onClick={handleBaselineSave}>Save baseline</Button>
+            {baselines.shown && <Button onClick={() => handleBaselineRemove(baselines.shown!)}>Delete baseline</Button>}
           </FloatingToolbarSection>
         </FloatingToolbar>
       </Body>
