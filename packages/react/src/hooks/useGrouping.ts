@@ -1,10 +1,16 @@
-import type { GanttController, ITaskCategory, Task, TaskStore } from '@arktikum/gantt-core'
+import type { GanttController, ITaskCategory, ITaskProperty, Task, TaskStore } from '@arktikum/gantt-core'
 
 import { createGantt, groupTasks, toDependencyInput } from '@arktikum/gantt-core'
 import { useEffect, useLayoutEffect, useReducer, useState } from 'react'
 
-/** A text property is given by its id, like `property:department` */
+/** A text or an enum property is given by its id, like `property:department` */
 export type TaskGrouping = 'status' | `property:${string}`
+
+export interface UseGroupingOptions {
+  categories?: readonly ITaskCategory[]
+  /** For the order of the groups of an enum property */
+  properties?: readonly ITaskProperty[]
+}
 
 export interface UseGroupingResult {
   controller: GanttController
@@ -12,16 +18,17 @@ export interface UseGroupingResult {
 }
 
 const NO_CATEGORIES: readonly ITaskCategory[] = []
+const NO_PROPERTIES: readonly ITaskProperty[] = []
 
 /**
  * Returns the plan to show: a grouped copy only for viewing, or the given plan if `groupBy` is null.
- * Pass the same `categories` in every render, because the copy is created again for new ones.
+ * Pass the same `categories` and `properties` in every render, because the copy is created again for new ones.
  */
 export function useGrouping(
   controller: GanttController,
   taskStore: TaskStore,
   groupBy: TaskGrouping | null,
-  categories = NO_CATEGORIES
+  { categories = NO_CATEGORIES, properties = NO_PROPERTIES }: UseGroupingOptions = {}
 ): UseGroupingResult {
   const [grouped, setGrouped] = useState<UseGroupingResult | null>(null)
   const [version, update] = useReducer((x: number) => x + 1, 0)
@@ -42,23 +49,23 @@ export function useGrouping(
   // Before the browser paints, so that the user doesn't see the plan without groups in between
   useLayoutEffect(() => {
     if (!groupBy) return
-    const plan = createGroupedPlan(controller, taskStore, (task) => getGroupName(task, groupBy, categories))
+    const groupedStore = groupTasks(
+      taskStore,
+      (task) => getGroupName(task, groupBy, categories),
+      getGroupOrder(groupBy, categories, properties)
+    )
+    const plan = { controller: createViewController(controller, groupedStore), taskStore: groupedStore }
     setGrouped(plan)
     return () => {
       showSameDates(plan.controller, controller)
       setGrouped(null)
     }
-  }, [controller, taskStore, groupBy, categories, version])
+  }, [controller, taskStore, groupBy, categories, properties, version])
 
   return grouped ?? { controller, taskStore }
 }
 
-function createGroupedPlan(
-  source: GanttController,
-  sourceStore: TaskStore,
-  getGroup: (task: Task) => string | undefined
-): UseGroupingResult {
-  const taskStore = groupTasks(sourceStore, getGroup)
+function createViewController(source: GanttController, taskStore: TaskStore): GanttController {
   const controller = createGantt({
     taskStore,
     timeline: source.getTimelineConfig(),
@@ -74,12 +81,26 @@ function createGroupedPlan(
       .map(toDependencyInput)
   )
   controller.setViewport({ ...source.viewport, y: 0 })
-  return { controller, taskStore }
+  return controller
 }
 
 function getGroupName(task: Task, groupBy: TaskGrouping, categories: readonly ITaskCategory[]): string | undefined {
   if (groupBy === 'status') return categories.find(({ id }) => id === task.categoryId)?.title
-  return task.properties?.[groupBy.slice('property:'.length)]?.toString()
+  return task.properties?.[getPropertyId(groupBy)]?.toString()
+}
+
+function getGroupOrder(
+  groupBy: TaskGrouping,
+  categories: readonly ITaskCategory[],
+  properties: readonly ITaskProperty[]
+): readonly string[] | undefined {
+  if (groupBy === 'status') return categories.map(({ title }) => title)
+  const property = properties.find(({ id }) => id === getPropertyId(groupBy))
+  return property?.type === 'enum' ? property.options : undefined
+}
+
+function getPropertyId(groupBy: TaskGrouping): string {
+  return groupBy.slice('property:'.length)
 }
 
 function showSameDates(from: GanttController, to: GanttController): void {

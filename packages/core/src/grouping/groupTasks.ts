@@ -3,14 +3,17 @@ import type { Task } from '@/types/index.ts'
 import { TaskStore } from '@/core/TaskStore.ts'
 import { toTaskInput } from '@/core/toTaskInput.ts'
 
-/** So that "Floor 2" is before "Floor 10" */
-const { compare } = new Intl.Collator(undefined, { numeric: true })
+import { sortNames } from './sortNames.ts'
 
 /**
  * Creates another plan, where the tasks are in groups instead of their summaries.
- * Tasks without a group are at the end.
+ * The groups in `order` come first, then the others by name, and the tasks without a group.
  */
-export function groupTasks(taskStore: TaskStore, getGroup: (task: Task) => string | undefined): TaskStore {
+export function groupTasks(
+  taskStore: TaskStore,
+  getGroup: (task: Task) => string | undefined,
+  order?: readonly string[]
+): TaskStore {
   const groups = new Map<string, Task[]>()
   const ungrouped: Task[] = []
   for (const task of taskStore.getAll()) {
@@ -23,8 +26,8 @@ export function groupTasks(taskStore: TaskStore, getGroup: (task: Task) => strin
   }
 
   const grouped = new TaskStore()
-  for (const [name, tasks] of [...groups].sort(([a], [b]) => compare(a, b))) {
-    addGroup(grouped, `group:${name}`, name, tasks)
+  for (const name of sortNames(groups.keys(), order)) {
+    addGroup(grouped, `group:${name}`, name, groups.get(name)!)
   }
   if (ungrouped.length > 0) addGroup(grouped, 'group', 'No value', ungrouped)
   return grouped

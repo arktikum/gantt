@@ -1,5 +1,9 @@
+import type { FocusEvent } from 'react'
+
 import { Input } from '@arktikum/components-react'
 import { useRef, useState } from 'react'
+
+import { PropertySelect } from '@/components/TaskEditor/PropertySelect.tsx'
 
 import type { CellInput } from './cells.ts'
 
@@ -27,6 +31,7 @@ export function ColumnInput({
   label,
   value,
   step,
+  options,
   isOptional = false,
   isWide = false,
   getError,
@@ -35,6 +40,30 @@ export function ColumnInput({
 }: ColumnInputProps) {
   const isCancelledRef = useRef(false)
   const [hasError, setHasError] = useState(false)
+
+  const handleBlur = ({ target }: FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
+    onEditEnd()
+    const isIgnored = target.value === '' && !isOptional
+    const isChanged = !isIgnored && target.value !== value
+    if (isChanged && target.validity.valid && !isCancelledRef.current) onCommit(target.value)
+  }
+
+  if (options) {
+    return (
+      <div className={styles.select}>
+        <PropertySelect
+          aria-label={label}
+          autoFocus
+          options={options}
+          savedValue={value}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') isCancelledRef.current = true
+          }}
+          onBlur={handleBlur}
+        />
+      </div>
+    )
+  }
 
   return (
     <Input
@@ -60,12 +89,7 @@ export function ColumnInput({
           setHasError(true)
         }
       }}
-      onBlur={({ target }) => {
-        onEditEnd()
-        const isIgnored = target.value === '' && !isOptional
-        const isChanged = !isIgnored && target.value !== value
-        if (isChanged && target.validity.valid && !isCancelledRef.current) onCommit(target.value)
-      }}
+      onBlur={handleBlur}
     />
   )
 }

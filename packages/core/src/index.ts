@@ -29,6 +29,7 @@ export type {
 export type { CategoryId, ITaskCategory } from './types/index.ts'
 
 export type {
+  IEnumProperty,
   INumberProperty,
   ITaskProperty,
   ITaskPropertyValues,
@@ -81,7 +82,7 @@ export { scheduleTasks, startsTooEarly } from './scheduling/index.ts'
 export { getPredecessorsError, getPredecessorsText, setPredecessors } from './predecessors/index.ts'
 export { getPropertyValues, isSum } from './properties/index.ts'
 export { toCsv, toXlsx } from './export/index.ts'
-export { groupTasks } from './grouping/index.ts'
+export { groupTasks, sortNames } from './grouping/index.ts'
 export { bindHistory, bindToHistory } from './history/bindHistory.ts'
 export type { IBoundHistory } from './history/bindHistory.ts'
 export { createHistory } from './history/history.ts'

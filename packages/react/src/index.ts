@@ -148,6 +148,7 @@ export type {
   UseConnectionInteractionResult,
   UseDependencySelectionResult,
   UseDragResult,
+  UseGroupingOptions,
   UseGroupingResult,
   UseSelectionResult,
   UseTaskCreationResult,

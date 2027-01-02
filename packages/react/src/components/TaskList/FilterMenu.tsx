@@ -46,11 +46,11 @@ export function FilterMenu(props: FilterMenuProps) {
 /** Rendered only in the opened menu, because it looks for the values in all tasks */
 function FilterMenuItems({ filter, categories, properties, onChange, groupBy, onGroupByChange }: FilterMenuProps) {
   const { controller, taskStore } = useGanttContext()
-  const textProperties = useMemo(
+  const usedProperties = useMemo(
     () =>
       properties
-        .filter(({ type }) => type === 'text')
-        .map(({ id, name }) => ({ id, name, values: getUsedValues(taskStore, id) }))
+        .filter(({ type }) => type !== 'number')
+        .map((property) => ({ ...property, values: getUsedValues(taskStore, property) }))
         .filter(({ values }) => values.length > 0),
     [properties, taskStore]
   )
@@ -87,7 +87,7 @@ function FilterMenuItems({ filter, categories, properties, onChange, groupBy, on
     onGroupByChange?.(null)
   }
 
-  const hasFields = categories.length + textProperties.length > 0
+  const hasFields = categories.length + usedProperties.length > 0
 
   return (
     <>
@@ -114,7 +114,7 @@ function FilterMenuItems({ filter, categories, properties, onChange, groupBy, on
               )}
             </SubMenu>
           )}
-          {textProperties.map(({ id, name, values }) => (
+          {usedProperties.map(({ id, name, values }) => (
             <SubMenu
               key={id}
               label={name}
@@ -133,7 +133,7 @@ function FilterMenuItems({ filter, categories, properties, onChange, groupBy, on
           >
             {renderGrouping('None', null)}
             {categories.length > 0 && renderGrouping('Status', 'status')}
-            {textProperties.map(({ id, name }) => renderGrouping(name, `property:${id}`))}
+            {usedProperties.map(({ id, name }) => renderGrouping(name, `property:${id}`))}
           </SubMenu>
         </MenuSection>
       )}

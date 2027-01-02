@@ -116,7 +116,7 @@ export function App() {
     return { gantt, taskStore }
   }, [tasks, dependencies, importedBaselines, projectCalendar])
 
-  const shown = useGrouping(gantt, taskStore, groupBy, CATEGORIES)
+  const shown = useGrouping(gantt, taskStore, groupBy, { categories: CATEGORIES, properties })
 
   const { undo, redo, reset: resetHistory } = useHistory(gantt)
   useHistoryHotkeys({ undo, redo })

@@ -3,7 +3,7 @@ import type { KeyboardEvent, MouseEvent } from 'react'
 
 import { useCallback, useState } from 'react'
 
-import { isTextField } from '@/hooks/isTextField.ts'
+import { isFormField } from '@/hooks/isFormField.ts'
 import { useGantt, useTaskStore } from '@/hooks/useGantt.ts'
 
 import type { TaskListColumn } from './columns.ts'
@@ -131,13 +131,13 @@ export function useActiveCell(
   const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.target === e.currentTarget) {
       handleCellKey(e)
-    } else if (isTextField(e.target)) {
+    } else if (isFormField(e.target)) {
       handleInputKey(e)
     }
   }
 
   const handleDoubleClick = (e: MouseEvent<HTMLElement>) => {
-    const isRow = e.target !== e.currentTarget && !isTextField(e.target)
+    const isRow = e.target !== e.currentTarget && !isFormField(e.target)
     if (isRow && !(e.target as Element).closest('button')) startEditing(activeColumn)
   }
 

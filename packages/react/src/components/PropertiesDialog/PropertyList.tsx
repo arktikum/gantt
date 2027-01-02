@@ -54,6 +54,6 @@ export function PropertyList({ properties, onEdit, onDelete }: PropertyListProps
 }
 
 function getDescription(property: ITaskProperty): string {
-  const { kind, hasSum } = toDraft(property)
-  return kind !== 'text' && hasSum ? `${KIND_NAMES[kind]}, sum` : KIND_NAMES[kind]
+  const name = KIND_NAMES[toDraft(property).kind]
+  return property.type === 'number' && property.summary ? `${name}, sum` : name
 }

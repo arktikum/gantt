@@ -3,14 +3,20 @@ import type { ITaskProperty } from '@arktikum/gantt-core'
 import { Button, ChevronIcon, CloseIcon, Dialog, IconButton, PlusIcon } from '@arktikum/components-react'
 import { useState } from 'react'
 
+import { getUsedValues } from '@/components/TaskList/taskFilter.ts'
+import { useTaskStore } from '@/hooks/useGantt.ts'
+
 import type { PropertyDraft } from './propertyDraft.ts'
 
 import styles from './PropertiesDialog.module.css'
-import { NEW_PROPERTY, toDraft, toProperty } from './propertyDraft.ts'
+import { ALL_KINDS, getCompatibleKinds, NEW_PROPERTY, toDraft, toProperty } from './propertyDraft.ts'
 import { PropertyForm } from './PropertyForm.tsx'
 import { PropertyList } from './PropertyList.tsx'
 
-type View = { type: 'list' | 'add' } | { type: 'edit' | 'delete'; property: ITaskProperty }
+type View =
+  | { type: 'list' | 'add' }
+  | { type: 'edit'; property: ITaskProperty; draft: PropertyDraft }
+  | { type: 'delete'; property: ITaskProperty }
 
 const LIST: View = { type: 'list' }
 
@@ -21,8 +27,16 @@ interface PropertiesDialogProps {
 }
 
 export function PropertiesDialog({ properties, onChange, onClose }: PropertiesDialogProps) {
+  const taskStore = useTaskStore()
   const [view, setView] = useState<View>(LIST)
   const showList = () => setView(LIST)
+
+  const showEditForm = (property: ITaskProperty) => {
+    const draft = toDraft(property)
+    // So that the tasks keep their values if the user turns the text into a choice
+    if (property.type === 'text') draft.options = getUsedValues(taskStore, property).join('\n')
+    setView({ type: 'edit', property, draft })
+  }
 
   const handleAdd = (draft: PropertyDraft) => {
     onChange([...properties, toProperty(Date.now().toString(36), draft)])
@@ -81,22 +95,22 @@ export function PropertiesDialog({ properties, onChange, onClose }: PropertiesDi
           {view.type === 'list' && (
             <PropertyList
               properties={properties}
-              onEdit={(property) => setView({ type: 'edit', property })}
+              onEdit={showEditForm}
               onDelete={(property) => setView({ type: 'delete', property })}
             />
           )}
           {view.type === 'add' && (
             <PropertyForm
               initialDraft={NEW_PROPERTY}
-              canChangeKind
+              kinds={ALL_KINDS}
               onSave={handleAdd}
               onCancel={showList}
             />
           )}
           {view.type === 'edit' && (
             <PropertyForm
-              initialDraft={toDraft(view.property)}
-              canChangeKind={false}
+              initialDraft={view.draft}
+              kinds={getCompatibleKinds(view.draft.kind)}
               onSave={(draft) => handleEdit(view.property.id, draft)}
               onCancel={showList}
             />

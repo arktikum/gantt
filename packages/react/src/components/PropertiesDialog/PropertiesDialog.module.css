@@ -74,6 +74,11 @@
   margin: -3px 0;
 }
 
+textarea.options {
+  height: 120px;
+  resize: none;
+}
+
 .form {
   display: flex;
   flex: 1;

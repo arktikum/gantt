@@ -79,7 +79,7 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 - `'numeric'` is like 01/05/2024
 - `'dateTime'` is like 01/05/2024, 02:20 PM. The time is also edited in the list. A whole day is shown without a time
 
-Pass `filter` and `onFilterChange`, and the header gets a menu where the user filters tasks by `categories` and text `properties`, or shows only the ones that are critical, not finished, late or miss their deadline:
+Pass `filter` and `onFilterChange`, and the header gets a menu where the user filters tasks by `categories` and text or enum `properties`, or shows only the ones that are critical, not finished, late or miss their deadline:
 
 ```tsx
 const [filter, setFilter] = useState<TaskFilter>({})
@@ -102,11 +102,11 @@ Tasks are checked when `filter` changes, so an edited task stays visible. Rows c
 
 ### Grouping
 
-`useGrouping` shows the tasks in groups by their status or by a text property, like one group for each department:
+`useGrouping` shows the tasks in groups by their status or by a text or enum property, like one group for each department:
 
 ```tsx
 const [groupBy, setGroupBy] = useState<TaskGrouping | null>(null)
-const shown = useGrouping(gantt, taskStore, groupBy, categories)
+const shown = useGrouping(gantt, taskStore, groupBy, { categories, properties })
 
 <Gantt controller={shown.controller} taskStore={shown.taskStore} editable={groupBy === null}>
   ...
@@ -118,7 +118,7 @@ const shown = useGrouping(gantt, taskStore, groupBy, categories)
   />
 ```
 
-`onGroupByChange` adds "Group by" to the menu of the filter. `'status'` needs `categories`, and a text property is `'property:department'`.
+`onGroupByChange` adds "Group by" to the menu of the filter. `'status'` needs `categories`, and a property is `'property:department'`. The groups are in the order of `categories` or of the `options` of an enum property, and by name for a text property.
 
 The groups are a copy of the plan, and changes in the copy would be lost, so turn editing off as above. The copy is created again when the plan changes. It has no critical path and no slack. Use `shown.controller` for the zoom and other buttons around the chart, and the original `gantt` for saving, export and undo.
 
@@ -130,6 +130,7 @@ Tasks can have their own properties, like a cost or a department. The values are
 const properties: ITaskProperty[] = [
   { id: 'cost', name: 'Cost', type: 'number', currency: 'USD', summary: 'sum' },
   { id: 'department', name: 'Department', type: 'text' },
+  { id: 'trade', name: 'Trade', type: 'enum', options: ['Concrete', 'Electrical', 'Plumbing'] },
 ]
 
 gantt.addTask({ name: 'Pour concrete', properties: { cost: 30000, department: 'Construction' } })
@@ -137,7 +138,7 @@ gantt.addTask({ name: 'Pour concrete', properties: { cost: 30000, department: 'C
 <Gantt.TaskList properties={properties} columns={['start', 'end', 'property:cost']} />
 ```
 
-They appear in the menu of the columns and in the task editor. With `summary: 'sum'`, a summary shows the sum of its subtasks, and its own value can't be edited. Create the array once, outside of the component, because a new one makes the list calculate all sums again.
+They appear in the menu of the columns and in the task editor. An `'enum'` property is chosen from its `options`. A renamed or deleted option stays in the tasks that have it. With `summary: 'sum'`, a summary shows the sum of its subtasks, and its own value can't be edited. Create the array once, outside of the component, because a new one makes the list calculate all sums again.
 
 With `onPropertiesChange`, the user adds, edits and deletes properties too, if the Gantt is `editable`. Keep them in a state then:
 
@@ -150,7 +151,7 @@ With `onPropertiesChange`, the user adds, edits and deletes properties too, if t
 />
 ```
 
-The menu of the columns gets an item that opens the dialog, and a new property gets a column at once. Deleting a property keeps its values in the tasks, and undo doesn't cover changes of properties.
+The menu of the columns gets an item that opens the dialog, and a new property gets a column at once. A text property can be turned into a choice, which starts with the values that the tasks have, and back. Deleting a property keeps its values in the tasks, and undo doesn't cover changes of properties.
 
 ### Editing
 

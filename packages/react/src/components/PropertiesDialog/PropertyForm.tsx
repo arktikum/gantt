@@ -9,6 +9,7 @@ import {
   Select,
   Switcher,
   SwitcherItem,
+  Textarea,
 } from '@arktikum/components-react'
 import { useId, useState } from 'react'
 
@@ -19,13 +20,13 @@ import { KIND_NAMES } from './propertyDraft.ts'
 
 interface PropertyFormProps {
   initialDraft: PropertyDraft
-  /** The saved values don't fit another type */
-  canChangeKind: boolean
+  /** The types to choose from */
+  kinds: readonly PropertyKind[]
   onSave: (draft: PropertyDraft) => void
   onCancel: () => void
 }
 
-export function PropertyForm({ initialDraft, canChangeKind, onSave, onCancel }: PropertyFormProps) {
+export function PropertyForm({ initialDraft, kinds, onSave, onCancel }: PropertyFormProps) {
   const id = useId()
   const [draft, setDraft] = useState(initialDraft)
   const [currencies] = useState(getCurrencies)
@@ -57,7 +58,7 @@ export function PropertyForm({ initialDraft, canChangeKind, onSave, onCancel }: 
           />
         </FormRow>
         <FormRow label="Type">
-          {canChangeKind ? (
+          {kinds.length > 1 ? (
             <Switcher
               className={styles.type}
               aria-label="Type"
@@ -65,12 +66,12 @@ export function PropertyForm({ initialDraft, canChangeKind, onSave, onCancel }: 
               value={draft.kind}
               onValueChange={(kind) => change({ kind: kind as PropertyKind })}
             >
-              {Object.entries(KIND_NAMES).map(([kind, name]) => (
+              {kinds.map((kind) => (
                 <SwitcherItem
                   key={kind}
                   value={kind}
                 >
-                  {name}
+                  {KIND_NAMES[kind]}
                 </SwitcherItem>
               ))}
             </Switcher>
@@ -78,6 +79,21 @@ export function PropertyForm({ initialDraft, canChangeKind, onSave, onCancel }: 
             KIND_NAMES[draft.kind]
           )}
         </FormRow>
+        {draft.kind === 'enum' && (
+          <FormRow
+            label="Options"
+            htmlFor={`${id}-options`}
+          >
+            <Textarea
+              id={`${id}-options`}
+              className={styles.options}
+              required
+              placeholder="One in each line"
+              value={draft.options}
+              onChange={(e) => change({ options: e.target.value })}
+            />
+          </FormRow>
+        )}
         {draft.kind === 'money' && (
           <FormRow
             label="Currency"
@@ -100,7 +116,7 @@ export function PropertyForm({ initialDraft, canChangeKind, onSave, onCancel }: 
             </Select>
           </FormRow>
         )}
-        {draft.kind !== 'text' && (
+        {(draft.kind === 'number' || draft.kind === 'money') && (
           <FormRow label="Groups">
             <Checkbox
               checked={draft.hasSum}

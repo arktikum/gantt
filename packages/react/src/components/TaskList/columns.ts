@@ -90,7 +90,7 @@ export function getColumnConfig(column: TaskListColumn, properties: readonly ITa
   const { name } = property
   switch (kind) {
     case 'property':
-      return { name, title: name, width: property.type === 'text' ? 120 : 104 }
+      return { name, title: name, width: property.type === 'number' ? 104 : 120 }
     case 'baselineProperty':
       return { name, title: `Baseline ${toLowerFirst(name)}`, width: 108 }
     case 'overBudget':

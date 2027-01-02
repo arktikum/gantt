@@ -84,7 +84,7 @@ const grouped = groupTasks(taskStore, (task) => task.properties?.floor?.toString
 const groupedGantt = createGantt({ taskStore: grouped })
 ```
 
-Tasks without a group are at the end, in "No value". Dependencies aren't copied.
+Groups are sorted by name, and tasks without a group are at the end, in "No value". Pass the names as the third argument for another order. Dependencies aren't copied.
 
 ## Deadlines
 

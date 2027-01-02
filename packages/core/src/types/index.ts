@@ -24,6 +24,7 @@ export type { CategoryId, ITaskCategory } from './category.ts'
 
 // Property types
 export type {
+  IEnumProperty,
   INumberProperty,
   ITaskProperty,
   ITaskPropertyValues,

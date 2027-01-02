@@ -41,9 +41,10 @@ export interface CellSource {
 }
 
 export interface CellInput {
-  type: 'date' | 'datetime-local' | 'number' | 'text'
+  type: 'date' | 'datetime-local' | 'number' | 'text' | 'enum'
   value: string
   step?: 'any'
+  options?: readonly string[]
   /** An empty input clears the value, otherwise it's ignored */
   isOptional?: boolean
 }
@@ -67,7 +68,13 @@ export function getCell(column: TaskListColumn, source: CellSource): Cell {
     case 'property':
       return {
         ...getPropertyCell(property, value),
-        input: { type: property.type, value: String(value ?? ''), step: 'any', isOptional: true },
+        input: {
+          type: property.type,
+          value: String(value ?? ''),
+          step: 'any',
+          options: property.type === 'enum' ? property.options : undefined,
+          isOptional: true,
+        },
       }
     case 'baselineProperty':
       return getPropertyCell(property, baselineValue)

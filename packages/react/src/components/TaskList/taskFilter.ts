@@ -1,6 +1,6 @@
-import type { CategoryId, GanttController, ITaskPredicate, TaskStore } from '@arktikum/gantt-core'
+import type { CategoryId, GanttController, ITaskPredicate, ITaskProperty, TaskStore } from '@arktikum/gantt-core'
 
-import { getToday, isLate, missesDeadline } from '@arktikum/gantt-core'
+import { getToday, isLate, missesDeadline, sortNames } from '@arktikum/gantt-core'
 
 /** A task has to match all of the conditions, and any of the values in a list */
 export interface TaskFilter {
@@ -10,7 +10,7 @@ export interface TaskFilter {
   isLate?: boolean
   missesDeadline?: boolean
   categoryIds?: readonly CategoryId[]
-  /** The values of text properties, by the id of the property */
+  /** The values of text and enum properties, by the id of the property */
   properties?: Readonly<Record<string, readonly string[]>>
 }
 
@@ -49,9 +49,10 @@ export function getFilterPredicate(
   return conditions.length > 0 ? (task) => conditions.every((matches) => matches(task)) : null
 }
 
-export function getUsedValues(taskStore: TaskStore, propertyId: string): readonly string[] {
-  const values = taskStore.getAll().map(({ properties }) => String(properties?.[propertyId] ?? ''))
-  return [...new Set(values)].filter(Boolean).sort((a, b) => a.localeCompare(b))
+export function getUsedValues(taskStore: TaskStore, property: ITaskProperty): readonly string[] {
+  const values = new Set(taskStore.getAll().map(({ properties }) => String(properties?.[property.id] ?? '')))
+  values.delete('')
+  return sortNames(values, property.type === 'enum' ? property.options : undefined)
 }
 
 export function toggleValue<T>(values: readonly T[] = [], value: T): readonly T[] {

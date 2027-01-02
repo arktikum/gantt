@@ -1,5 +1,5 @@
 /** A custom property that the app adds to tasks. Its values are in `properties` of the tasks, by the id. */
-export type ITaskProperty = ITextProperty | INumberProperty
+export type ITaskProperty = ITextProperty | INumberProperty | IEnumProperty
 
 interface IPropertyBase {
   readonly id: string
@@ -16,6 +16,12 @@ export interface INumberProperty extends IPropertyBase {
   currency?: string
   /** Summaries show the sum of their subtasks instead of an own value */
   summary?: 'sum'
+}
+
+/** One of the options, which are also the values of the tasks */
+export interface IEnumProperty extends IPropertyBase {
+  readonly type: 'enum'
+  options: readonly string[]
 }
 
 export type TaskPropertyValue = string | number
