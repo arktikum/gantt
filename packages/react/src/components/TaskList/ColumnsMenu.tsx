@@ -41,6 +41,7 @@ export function ColumnsMenu({ columns, properties, hasBaseline, onChange, onProp
   const renderItem = (column: TaskListColumn) => (
     <CheckMenuItem
       key={column}
+      keepOpen
       checked={columns.includes(column)}
       onClick={() => toggle(column)}
     >

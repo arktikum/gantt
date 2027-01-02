@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@arktikum/components-react':
-      specifier: 0.0.20
-      version: 0.0.20
+      specifier: 0.0.21
+      version: 0.0.21
     '@arktikum/components-site':
       specifier: 0.0.11
       version: 0.0.11
@@ -103,7 +103,7 @@ importers:
     dependencies:
       '@arktikum/components-react':
         specifier: 'catalog:'
-        version: 0.0.20(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 0.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@arktikum/components-site':
         specifier: 'catalog:'
         version: 0.0.11(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -158,7 +158,7 @@ importers:
     dependencies:
       '@arktikum/components-react':
         specifier: 'catalog:'
-        version: 0.0.20(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 0.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@arktikum/gantt-core':
         specifier: workspace:*
         version: link:../core
@@ -192,7 +192,7 @@ importers:
     devDependencies:
       '@arktikum/components-react':
         specifier: 'catalog:'
-        version: 0.0.20(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 0.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@arktikum/gantt-core':
         specifier: workspace:*
         version: link:../core
@@ -232,8 +232,8 @@ packages:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
 
-  '@arktikum/components-react@0.0.20':
-    resolution: {integrity: sha512-cF7gx1YeAf/zt056Dfsu0NpBeKMJba765G4/n84dXnbLXuBRyb7PVAtXN12KZO6PwX+uKrwO7XrGQ2xMCjL7pg==}
+  '@arktikum/components-react@0.0.21':
+    resolution: {integrity: sha512-yKtSBSnTBugqZzXUQT9HRCYGoNmQsBKnuvJTTzL/Pp29z5dqiudG7Yz8YU6h5RknUw2+JE+3OBt5EGBaxEMfrA==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -3643,7 +3643,7 @@ snapshots:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  '@arktikum/components-react@0.0.20(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@arktikum/components-react@0.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)

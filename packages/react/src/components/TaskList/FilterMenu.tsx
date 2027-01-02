@@ -1,12 +1,14 @@
 import type { ITaskCategory, ITaskProperty } from '@arktikum/gantt-core'
+import type { Key } from 'react'
 
-import { IconButton, Menu, MenuSection } from '@arktikum/components-react'
+import { CloseIcon, FilterIcon, IconButton, Menu, MenuItem, MenuSection, SubMenu } from '@arktikum/components-react'
+import { useMemo } from 'react'
 
-import { FilterIcon } from '@/components/icons/FilterIcon.tsx'
 import { useGanttContext } from '@/context/index.ts'
 
 import type { TaskFilter } from './taskFilter.ts'
 
+import { CheckMark } from './CheckMark.tsx'
 import { CheckMenuItem } from './CheckMenuItem.tsx'
 import { getUsedValues, toggleValue } from './taskFilter.ts'
 
@@ -26,10 +28,9 @@ export function FilterMenu(props: FilterMenuProps) {
       renderTrigger={(triggerProps) => (
         <IconButton
           title="Filter"
-          checked={controller.isFiltered}
           {...triggerProps}
         >
-          <FilterIcon />
+          <FilterIcon active={controller.isFiltered} />
         </IconButton>
       )}
     >
@@ -41,63 +42,73 @@ export function FilterMenu(props: FilterMenuProps) {
 /** Rendered only in the opened menu, because it looks for the values in all tasks */
 function FilterMenuItems({ filter, categories, properties, onChange }: FilterMenuProps) {
   const { controller, taskStore } = useGanttContext()
-  const textProperties = properties
-    .filter((property) => property.type === 'text')
-    .map(({ id, name }) => ({ id, name, values: getUsedValues(taskStore, id) }))
-    .filter(({ values }) => values.length > 0)
+  const textProperties = useMemo(
+    () =>
+      properties
+        .filter(({ type }) => type === 'text')
+        .map(({ id, name }) => ({ id, name, values: getUsedValues(taskStore, id) }))
+        .filter(({ values }) => values.length > 0),
+    [properties, taskStore]
+  )
+
+  const renderItem = (key: Key, name: string, checked: boolean | undefined, change: TaskFilter) => (
+    <CheckMenuItem
+      key={key}
+      keepOpen
+      checked={checked === true}
+      onClick={() => onChange({ ...filter, ...change })}
+    >
+      {name}
+    </CheckMenuItem>
+  )
+
+  const renderValue = (propertyId: string, value: string) => {
+    const values = filter.properties?.[propertyId]
+    const properties = { ...filter.properties, [propertyId]: toggleValue(values, value) }
+    return renderItem(value, value, values?.includes(value), { properties })
+  }
 
   return (
     <>
       <MenuSection>
-        {controller.isCriticalPathEnabled && (
-          <CheckMenuItem
-            checked={filter.isCritical === true}
-            onClick={() => onChange({ ...filter, isCritical: !filter.isCritical })}
-          >
-            Critical
-          </CheckMenuItem>
-        )}
-        <CheckMenuItem
-          checked={filter.isNotFinished === true}
-          onClick={() => onChange({ ...filter, isNotFinished: !filter.isNotFinished })}
-        >
-          Not finished
-        </CheckMenuItem>
+        {controller.isCriticalPathEnabled &&
+          renderItem('critical', 'Critical', filter.isCritical, { isCritical: !filter.isCritical })}
+        {renderItem('notFinished', 'Not finished', filter.isNotFinished, { isNotFinished: !filter.isNotFinished })}
       </MenuSection>
-      {categories.length > 0 && (
-        <MenuSection title="Status">
-          {categories.map(({ id, title }) => (
-            <CheckMenuItem
-              key={id}
-              checked={filter.categoryIds?.includes(id) === true}
-              onClick={() => onChange({ ...filter, categoryIds: toggleValue(filter.categoryIds, id) })}
+      {categories.length + textProperties.length > 0 && (
+        <MenuSection>
+          {categories.length > 0 && (
+            <SubMenu
+              label="Status"
+              icon={<CheckMark checked={!!filter.categoryIds?.length} />}
             >
-              {title}
-            </CheckMenuItem>
+              {categories.map(({ id, title }) =>
+                renderItem(id, title, filter.categoryIds?.includes(id), {
+                  categoryIds: toggleValue(filter.categoryIds, id),
+                })
+              )}
+            </SubMenu>
+          )}
+          {textProperties.map(({ id, name, values }) => (
+            <SubMenu
+              key={id}
+              label={name}
+              icon={<CheckMark checked={!!filter.properties?.[id]?.length} />}
+            >
+              {values.map((value) => renderValue(id, value))}
+            </SubMenu>
           ))}
         </MenuSection>
       )}
-      {textProperties.map(({ id, name, values }) => (
-        <MenuSection
-          key={id}
-          title={name}
+      <MenuSection>
+        <MenuItem
+          icon={<CloseIcon />}
+          disabled={!controller.isFiltered}
+          onClick={() => onChange({})}
         >
-          {values.map((value) => (
-            <CheckMenuItem
-              key={value}
-              checked={filter.properties?.[id]?.includes(value) === true}
-              onClick={() =>
-                onChange({
-                  ...filter,
-                  properties: { ...filter.properties, [id]: toggleValue(filter.properties?.[id], value) },
-                })
-              }
-            >
-              {value}
-            </CheckMenuItem>
-          ))}
-        </MenuSection>
-      ))}
+          Clear filter
+        </MenuItem>
+      </MenuSection>
     </>
   )
 }

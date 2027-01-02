@@ -2,26 +2,21 @@ import type { ReactNode } from 'react'
 
 import { MenuItem } from '@arktikum/components-react'
 
-import { CheckIcon } from '@/components/icons/CheckIcon.tsx'
-
-import styles from './CheckMenuItem.module.css'
+import { CheckMark } from './CheckMark.tsx'
 
 interface CheckMenuItemProps {
   checked: boolean
+  /** For a menu where the user can check several items */
+  keepOpen?: boolean
   onClick: () => void
   children: ReactNode
 }
 
-export function CheckMenuItem({ checked, onClick, children }: CheckMenuItemProps) {
+export function CheckMenuItem({ checked, keepOpen, onClick, children }: CheckMenuItemProps) {
   return (
     <MenuItem
-      icon={
-        <CheckIcon
-          className={checked ? undefined : styles.hidden}
-          role="img"
-          aria-label="Selected"
-        />
-      }
+      icon={<CheckMark checked={checked} />}
+      keepOpen={keepOpen}
       onClick={onClick}
     >
       {children}
