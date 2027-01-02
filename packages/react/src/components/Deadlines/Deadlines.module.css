@@ -1,0 +1,41 @@
+.deadlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.deadline {
+  --deadline-color: var(--gantt-deadline);
+
+  position: absolute;
+  width: 3px;
+  margin-left: -1px;
+}
+
+.missed {
+  composes: deadline;
+  --deadline-color: var(--gantt-start-warning);
+}
+
+.deadline::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--deadline-color);
+  box-shadow: 0 0 0 1.5px var(--gantt-bg);
+  z-index: var(--gantt-z-task-bars);
+}
+
+:global(.has-selected) .deadline::after {
+  opacity: 0.5;
+}
+
+/* Shows the tooltip. It's under the bars, so that the user can still drag their edges. */
+.deadline::before {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+  pointer-events: auto;
+  z-index: var(--gantt-z-task-bars-background);
+}

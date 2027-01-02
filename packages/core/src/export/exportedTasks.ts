@@ -4,7 +4,7 @@ import type { ITaskProperty, TaskPropertyValue } from '@/types/index.ts'
 
 import { getPredecessorsText } from '@/predecessors/predecessors.ts'
 import { getPropertyValues } from '@/properties/properties.ts'
-import { getLastDay } from '@/utils/date.ts'
+import { getDeadlineDay, getLastDay } from '@/utils/date.ts'
 
 export interface ExportedTask {
   rowNumber: number
@@ -17,6 +17,8 @@ export interface ExportedTask {
   end?: Date
   /** In working days */
   duration?: number
+  /** The last day for the end */
+  deadline?: Date
   progress?: number
   /** Like "3, 5SS+2 days", with the row numbers of the tasks */
   predecessors: string
@@ -42,6 +44,7 @@ export function getExportedTasks(
       start: dates?.startDate,
       end: dates && getLastDay(dates),
       duration: dates && Number(calendar.getDuration(dates).toFixed(2)),
+      deadline: task.deadline && getLastDay(getDeadlineDay(task.deadline)),
       progress: task.type === 'task' ? task.progress : undefined,
       predecessors: getPredecessorsText(controller, taskStore, task.id),
       propertyValues: valuesByProperty.map((values) => values.get(task.id)),

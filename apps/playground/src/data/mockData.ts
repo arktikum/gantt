@@ -234,6 +234,8 @@ export function generateMockData(targetCount: number = 100): GanttData {
             type: 'milestone',
             parentId: phaseId,
             startDate: new Date(currentDate),
+            // The second one is missed
+            deadline: ph === 1 ? new Date(currentDate) : addBusinessDays(currentDate, 3),
           })
 
           // Add dependency from last task to milestone

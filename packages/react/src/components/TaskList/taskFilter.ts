@@ -1,16 +1,23 @@
 import type { CategoryId, GanttController, ITaskPredicate, TaskStore } from '@arktikum/gantt-core'
 
+import { missesDeadline } from '@arktikum/gantt-core'
+
 /** A task has to match all of the conditions, and any of the values in a list */
 export interface TaskFilter {
   isCritical?: boolean
   isNotFinished?: boolean
+  missesDeadline?: boolean
   categoryIds?: readonly CategoryId[]
   /** The values of text properties, by the id of the property */
   properties?: Readonly<Record<string, readonly string[]>>
 }
 
 /** Null if the filter has no conditions */
-export function getFilterPredicate(filter: TaskFilter, controller: GanttController): ITaskPredicate | null {
+export function getFilterPredicate(
+  filter: TaskFilter,
+  controller: GanttController,
+  taskStore: TaskStore
+): ITaskPredicate | null {
   const { isCritical, isNotFinished, categoryIds = [], properties = {} } = filter
   const conditions: ITaskPredicate[] = []
 
@@ -21,6 +28,9 @@ export function getFilterPredicate(filter: TaskFilter, controller: GanttControll
   }
   if (isNotFinished) {
     conditions.push((task) => task.type === 'milestone' || (task.type === 'task' && !task.finished))
+  }
+  if (filter.missesDeadline) {
+    conditions.push((task) => missesDeadline(task, taskStore.getTaskDates(task.id)!))
   }
   if (categoryIds.length > 0) {
     conditions.push(({ categoryId }) => categoryId !== undefined && categoryIds.includes(categoryId))

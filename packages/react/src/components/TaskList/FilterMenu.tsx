@@ -74,6 +74,9 @@ function FilterMenuItems({ filter, categories, properties, onChange }: FilterMen
         {controller.isCriticalPathEnabled &&
           renderItem('critical', 'Critical', filter.isCritical, { isCritical: !filter.isCritical })}
         {renderItem('notFinished', 'Not finished', filter.isNotFinished, { isNotFinished: !filter.isNotFinished })}
+        {renderItem('missesDeadline', 'Missed deadline', filter.missesDeadline, {
+          missesDeadline: !filter.missesDeadline,
+        })}
       </MenuSection>
       {categories.length + textProperties.length > 0 && (
         <MenuSection>

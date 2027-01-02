@@ -234,6 +234,7 @@ describe('TaskStore', () => {
         parentId: null,
         categoryId: 'todo',
         properties: { cost: 5 },
+        deadline: undefined,
       })
     })
 

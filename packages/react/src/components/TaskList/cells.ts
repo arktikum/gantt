@@ -1,6 +1,6 @@
 import type { ITaskComputed, ITaskProperty, Task, TaskPropertyValue } from '@arktikum/gantt-core'
 
-import { toDay } from '@arktikum/gantt-core'
+import { getDeadlineDay, toDay } from '@arktikum/gantt-core'
 
 import type { PropertyValues } from '@/hooks/usePropertyValues.ts'
 
@@ -27,6 +27,7 @@ export interface CellSource {
   task: Task
   dates: ITaskComputed['dates']
   duration: number
+  missesDeadline?: boolean
   slack?: number
   predecessors: string
   baselineDates?: ITaskComputed['dates']
@@ -48,7 +49,7 @@ export interface CellInput {
 export interface Cell {
   text?: string
   title?: string
-  /** Worse than the baseline */
+  /** Worse than the baseline or the deadline */
   isLate?: boolean
   /** For the columns that can be edited */
   input?: CellInput
@@ -74,7 +75,7 @@ export function getCell(column: TaskListColumn, source: CellSource): Cell {
 }
 
 function getBuiltInCell(column: BuiltInColumn, source: CellSource): Cell {
-  const { task, dates, duration, slack, predecessors, baselineDates, delay, dateFormat } = source
+  const { task, dates, duration, missesDeadline, slack, predecessors, baselineDates, delay, dateFormat } = source
   switch (column) {
     case 'start':
       return getDateCell(dates.startDate, dateFormat)
@@ -85,6 +86,11 @@ function getBuiltInCell(column: BuiltInColumn, source: CellSource): Cell {
         text: task.type === 'milestone' ? undefined : DURATION_FORMAT.format(duration),
         input: { type: 'number', value: String(Number(duration.toFixed(2))), step: 'any' },
       }
+    case 'deadline': {
+      if (!task.deadline) return { input: { type: 'date', value: '', isOptional: true } }
+      const cell = getDateCell(getShownEnd(getDeadlineDay(task.deadline)), dateFormat)
+      return { ...cell, input: { ...cell.input, isOptional: true }, isLate: missesDeadline }
+    }
     case 'slack':
       return slack === undefined ? {} : { text: DURATION_FORMAT.format(slack) }
     case 'progress':
@@ -102,7 +108,7 @@ function getBuiltInCell(column: BuiltInColumn, source: CellSource): Cell {
   }
 }
 
-function getDateCell(date: Date, dateFormat: TaskListDateFormat): Cell {
+function getDateCell(date: Date, dateFormat: TaskListDateFormat): Cell & { input: CellInput } {
   return {
     text: formatDate(date, dateFormat),
     title: FULL_DATE_FORMAT.format(date),

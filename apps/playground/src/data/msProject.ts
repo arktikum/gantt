@@ -43,11 +43,11 @@ function getActiveTasks({ tasks }: MsProject): MsProjectTask[] {
 }
 
 function toTaskInput(
-  { uid, parentUid, name, type, start, finish, percentComplete }: MsProjectTask,
+  { uid, parentUid, name, type, start, finish, percentComplete, deadline }: MsProjectTask,
   workingTime: WorkingTime,
   hasChildren: boolean
 ): ITaskInput {
-  const task = { id: uid, parentId: parentUid, name }
+  const task = { id: uid, parentId: parentUid, name, deadline: deadline && workingTime.toDeadline(deadline) }
   if (type === 'summary' && hasChildren) {
     return { ...task, type }
   }

@@ -2,6 +2,7 @@ import type { DependencyGraph } from '@/core/DependencyGraph.ts'
 import type { TaskStore } from '@/core/TaskStore.ts'
 import type { IDependency, TaskId } from '@/types/index.ts'
 
+import { getLatestEnd } from '@/core/deadline.ts'
 import { duration, type ITimeRange } from '@/types/time.ts'
 import { postOrderTraversal } from '@/utils/postOrderTraversal.ts'
 
@@ -14,7 +15,10 @@ interface ILatestRange extends ITimeRange {
   readonly slack: number
 }
 
-/** Calculates how late tasks can be without moving the end of the project. All the dates here are in working time. */
+/**
+ * Calculates how late tasks can be without moving the end of the project or missing a deadline.
+ * All the dates here are in working time, except for the ones from the store.
+ */
 export class ProjectTimeTree {
   private readonly latest = new Map<TaskId, ILatestRange>()
   private readonly order: TaskId[] = []
@@ -62,11 +66,17 @@ export class ProjectTimeTree {
   }
 
   private getLatest(taskId: TaskId, dependencyGraph: DependencyGraph): ILatestRange {
-    const timing = this.calendar.toWorkingTime(this.taskStore.getTaskDates(taskId)!)
+    const dates = this.taskStore.getTaskDates(taskId)!
+    const timing = this.calendar.toWorkingTime(dates)
     const successors = this.getSuccessors(taskId, dependencyGraph)
-    const latestEnd = ConstraintResolver.calculateLatestFinish(successors, this.latest, duration(timing))
+    const linkedEnd = ConstraintResolver.calculateLatestFinish(successors, this.latest, duration(timing))
 
-    let slack = Math.min(latestEnd?.getTime() ?? Infinity, this.projectEnd) - timing.endDate.getTime()
+    let slack = Math.min(linkedEnd?.getTime() ?? Infinity, this.projectEnd) - timing.endDate.getTime()
+    // All subtasks have to meet the deadline of their summary
+    for (const id of [taskId, ...this.taskStore.ancestors(taskId)]) {
+      const latestEnd = getLatestEnd(this.taskStore.get(id)!, dates)
+      if (latestEnd) slack = Math.min(slack, this.calendar.getWorkingLength(dates.endDate, latestEnd))
+    }
     // A summary moves together with its subtasks
     for (const childId of this.taskStore.getChildren(taskId)) {
       slack = Math.min(slack, this.latest.get(childId)?.slack ?? Infinity)

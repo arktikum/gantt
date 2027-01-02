@@ -168,7 +168,12 @@ function removeDependenciesAction(dependencies: readonly IDependency[]): IHistor
 }
 
 function toTaskUpdate(task: Task): ITaskUpdate {
-  return { ...toTaskInput(task), categoryId: task.categoryId ?? null, properties: task.properties ?? null }
+  return {
+    ...toTaskInput(task),
+    categoryId: task.categoryId ?? null,
+    properties: task.properties ?? null,
+    deadline: task.deadline ?? null,
+  }
 }
 
 function toDependencyInput(dependency: IDependency): IDependencyInput {

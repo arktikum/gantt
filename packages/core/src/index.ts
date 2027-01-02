@@ -58,6 +58,7 @@ export {
 
 export { TaskStore } from './core/TaskStore.ts'
 export { toTaskInput } from './core/toTaskInput.ts'
+export { missesDeadline } from './core/deadline.ts'
 export { DependencyGraph } from './core/DependencyGraph.ts'
 
 export { TimelineCalculator } from './calculations/TimelineCalculator.ts'
@@ -83,7 +84,7 @@ export type { IBoundHistory } from './history/bindHistory.ts'
 export { createHistory } from './history/history.ts'
 export type { IHistory, IHistoryAction, IWritableHistory } from './history/history.ts'
 
-export { getLastDay, isToday, toDay } from './utils/date.ts'
+export { getDeadlineDay, getLastDay, isToday, toDay } from './utils/date.ts'
 export { GanttError } from './utils/GanttError.ts'
 export { invariant } from './utils/invariant.ts'
 export { requireNotNull } from './utils/require.ts'

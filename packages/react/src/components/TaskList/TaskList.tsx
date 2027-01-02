@@ -8,6 +8,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 
 import { TaskEditor } from '@/components/TaskEditor/index.ts'
 import { setPropertyValue } from '@/components/TaskEditor/propertyValues.ts'
+import { getNewDeadline } from '@/components/TaskEditor/taskDates.ts'
 import { useGanttContext, useTaskListCollapseContext } from '@/context/index.ts'
 import {
   useAutoScheduling,
@@ -173,8 +174,8 @@ export function TaskList({
   useEffect(() => setCurrentWidth(width), [width])
 
   useEffect(() => {
-    if (filter) controller.setFilter(getFilterPredicate(filter, controller))
-  }, [controller, filter])
+    if (filter) controller.setFilter(getFilterPredicate(filter, controller, taskStore))
+  }, [controller, taskStore, filter])
 
   useScrollSync(content?.parentElement ?? null, { axes: SCROLL_AXES })
 
@@ -291,6 +292,11 @@ export function TaskList({
         return
       }
 
+      if (column === 'deadline') {
+        controller.updateTask(taskId, { deadline: getNewDeadline(value, taskStore.get(taskId)?.deadline) })
+        return
+      }
+
       if (isPropertyColumn(column)) {
         const { property } = parsePropertyColumn(column, properties)
         const values = taskStore.get(taskId)?.properties
@@ -394,6 +400,7 @@ export function TaskList({
       task: row.task,
       dates: row.dates,
       duration: controller.getCalendar().getDuration(row.dates),
+      missesDeadline: row.missesDeadline,
       // It can change for all the rows at once, so they get it only when it's shown
       slack: columns?.includes('slack') ? row.slack : undefined,
       predecessors: showsRowNumbers ? getPredecessorsText(controller, taskStore, row.id) : undefined,

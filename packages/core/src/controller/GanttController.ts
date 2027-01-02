@@ -8,6 +8,7 @@
 import { CriticalPathAnalyzer, type ICriticalPathResult } from '@/calculations/CriticalPathAnalyzer.ts'
 import { TimelineCalculator } from '@/calculations/TimelineCalculator.ts'
 import { WorkingCalendar } from '@/calculations/WorkingCalendar.ts'
+import { missesDeadline } from '@/core/deadline.ts'
 import { DependencyGraph } from '@/core/DependencyGraph.ts'
 import { TaskStore } from '@/core/TaskStore.ts'
 import { EventEmitter } from '@/events/EventEmitter.ts'
@@ -206,6 +207,8 @@ export class GanttController {
       if (previous && current) {
         changes.push({ previous, current })
         for (const changedId of [id, ...this.taskStore.ancestors(id)]) this.criticalPathAnalyzer.clearDates(changedId)
+        // The deadline of a summary also limits its subtasks
+        if (previous.deadline !== current.deadline) this.criticalPathAnalyzer.clear(id)
       }
     }
 
@@ -465,6 +468,7 @@ export class GanttController {
           isCritical: criticalTasks.has(id),
           isRelaxedCritical: this.isRelaxedCritical(id, criticalPath),
           isDelayed: delayedTasks.has(id),
+          missesDeadline: missesDeadline(task, dates),
           slack: slack !== undefined ? slack / MS_PER_DAY : undefined,
           layout: this.layoutEngine.computeTaskLayout(task, rowIndex, dates),
         }

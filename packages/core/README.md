@@ -75,6 +75,16 @@ gantt.setFilter((task) => task.type === 'task' && !task.finished)
 
 Tasks are checked only when you call it, so a task doesn't disappear while the user edits it. The filter only hides rows: dates, sums and the critical path still count all tasks.
 
+## Deadlines
+
+Any task can have a `deadline`. It never moves the task, and `missesDeadline` of a visible task tells if it ends later. Like `endDate`, it's exclusive, so this task has to end on March 1:
+
+```ts
+gantt.updateTask('permit', { deadline: '2024-03-02' })
+```
+
+`null` removes the deadline. In the `project` scope, a deadline limits the slack: a task that can't end later without missing it is critical. The deadline of a summary limits all its subtasks.
+
 ## Critical path
 
 `criticalPath.scope` sets what a critical task delays: the end of the whole `'project'` (by default) or only of its own `'chain'` of linked tasks. `gantt.setCriticalPathScope()` switches it.
@@ -125,7 +135,7 @@ scheduleTasks(gantt, taskStore, ['design']) // the ids of the moved tasks
 
 ## Export
 
-`toXlsx` and `toCsv` turn all tasks into a table with the dates, duration, progress and predecessors:
+`toXlsx` and `toCsv` turn all tasks into a table with the dates, duration, deadline, progress and predecessors:
 
 ```tsx
 const workbook = new Blob([toXlsx(gantt, taskStore)])

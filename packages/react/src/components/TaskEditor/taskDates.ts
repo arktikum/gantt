@@ -1,5 +1,7 @@
 import type { ITaskComputed } from '@arktikum/gantt-core'
 
+import { getDeadlineDay, getLastDay, toDay } from '@arktikum/gantt-core'
+
 import type { TaskDraft } from './taskDraft.ts'
 
 export const MS_PER_DAY = 24 * 60 * 60 * 1000
@@ -27,6 +29,21 @@ export function isMidnight(date: Date): boolean {
 
 export function takesWholeDays({ startDate, endDate }: TaskDates): boolean {
   return isMidnight(startDate) && isMidnight(endDate) && endDate > startDate
+}
+
+/** An empty `value` removes the deadline, otherwise it's like in `getNewDate` */
+export function getNewDeadline(value: string, deadline: Date | undefined): Date | null {
+  if (value === '') return null
+  if (!deadline) return new Date(Date.parse(value) + MS_PER_DAY)
+  return getNewDate(deadline, getLastDay(getDeadlineDay(deadline)), value)
+}
+
+/** `value` is like 2024-01-05, and then the time of the day doesn't change, or like 2024-01-05T14:20 */
+export function getNewDate(date: Date, currentDay: Date, value: string): Date {
+  if (value.includes('T')) return new Date(`${value}Z`)
+
+  const days = (Date.parse(value) - Date.parse(toDay(currentDay))) / MS_PER_DAY
+  return new Date(date.getTime() + days * MS_PER_DAY)
 }
 
 /** The end is also set for a milestone, so that it can be turned into a task */

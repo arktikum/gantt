@@ -42,6 +42,7 @@ import '@/styles/themes/dark.css'
 // Components
 export {
   Baseline,
+  Deadlines,
   ChevronIcon,
   CollapseIcon,
   ConnectionPreviewLine,
@@ -68,6 +69,7 @@ export {
 
 export type {
   BaselineProps,
+  DeadlinesProps,
   ConnectionPreviewLineProps,
   DependenciesProps,
   DependencyLineProps,

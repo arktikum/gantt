@@ -62,6 +62,7 @@ function toMsProjectTask(
     ...dates,
     durationMinutes: dates && workingTime.getDuration(dates),
     constraint: { type: 'ASAP' },
+    deadline: task.deadline && workingTime.toProjectDeadline(task.deadline),
     percentComplete: task.type === 'task' ? task.progress : 0,
     workMinutes: 0,
     priority: 500,

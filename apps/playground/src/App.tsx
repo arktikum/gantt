@@ -269,6 +269,7 @@ export function App() {
                 <Gantt.Grid />
                 {baselines.shownStore && <Gantt.Baseline taskStore={baselines.shownStore} />}
                 <Gantt.TaskBars />
+                <Gantt.Deadlines />
                 <Gantt.Dependencies />
               </Gantt.ScrollContainer>
             </Gantt.Chart>

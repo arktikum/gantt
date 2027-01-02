@@ -2,16 +2,16 @@ import type { ITaskProperty, ITaskUpdate, TaskType, WorkingCalendar } from '@ark
 
 import { getLastDay, isSum, toDay } from '@arktikum/gantt-core'
 
-import { isMidnight, MS_PER_DAY, type TaskDates } from '@/components/TaskEditor/taskDates.ts'
+import { getNewDate, isMidnight, MS_PER_DAY, type TaskDates } from '@/components/TaskEditor/taskDates.ts'
 
 import type { BuiltInColumn, TaskListColumn } from './columns.ts'
 
 import { isPropertyColumn, parsePropertyColumn } from './columns.ts'
 
 const EDITABLE_COLUMNS: Record<TaskType, readonly BuiltInColumn[]> = {
-  task: ['start', 'end', 'duration', 'progress', 'predecessors'],
-  milestone: ['start', 'predecessors'],
-  summary: ['predecessors'],
+  task: ['start', 'end', 'duration', 'deadline', 'progress', 'predecessors'],
+  milestone: ['start', 'deadline', 'predecessors'],
+  summary: ['deadline', 'predecessors'],
 }
 
 export function isColumnEditable(
@@ -38,7 +38,7 @@ export function getShownEnd(dates: TaskDates): Date {
 
 /** `value` is like 2024-01-05 for the dates, and then the time of the day doesn't change, or like 2024-01-05T14:20 */
 export function getColumnUpdate(
-  column: Exclude<BuiltInColumn, 'predecessors'>,
+  column: Exclude<BuiltInColumn, 'deadline' | 'predecessors'>,
   value: string,
   dates: TaskDates,
   calendar: WorkingCalendar
@@ -63,11 +63,4 @@ export function getColumnUpdate(
     case 'delay':
       return {}
   }
-}
-
-function getNewDate(date: Date, currentDay: Date, value: string): Date {
-  if (value.includes('T')) return new Date(`${value}Z`)
-
-  const days = (Date.parse(value) - Date.parse(toDay(currentDay))) / MS_PER_DAY
-  return new Date(date.getTime() + days * MS_PER_DAY)
 }

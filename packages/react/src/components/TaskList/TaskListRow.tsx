@@ -26,6 +26,7 @@ export interface TaskListRowProps extends ColumnEditingProps {
   dates: ITaskComputed['dates']
   /** In working days */
   duration: number
+  missesDeadline?: boolean
   /** In working days, how much later the task can end. Negative if it's already too late. */
   slack?: number
   /** Like "3, 5SS+2 days", with the row numbers of the tasks */
@@ -72,6 +73,7 @@ export const TaskListRow = memo(function TaskListRow({
   task,
   dates,
   duration,
+  missesDeadline,
   slack,
   predecessors = '',
   baselineDates,
@@ -162,6 +164,7 @@ export const TaskListRow = memo(function TaskListRow({
           task={task}
           dates={dates}
           duration={duration}
+          missesDeadline={missesDeadline}
           slack={slack}
           predecessors={predecessors}
           baselineDates={baselineDates}

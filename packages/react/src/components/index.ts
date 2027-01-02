@@ -1,6 +1,9 @@
 export { Baseline } from './Baseline/index.ts'
 export type { BaselineProps } from './Baseline/index.ts'
 
+export { Deadlines } from './Deadlines/index.ts'
+export type { DeadlinesProps } from './Deadlines/index.ts'
+
 export { ConnectionPreviewLine, Dependencies, DependencyLine } from './Dependencies/index.ts'
 export type { ConnectionPreviewLineProps, DependenciesProps, DependencyLineProps } from './Dependencies/index.ts'
 

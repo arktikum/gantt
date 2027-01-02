@@ -15,6 +15,7 @@ const COLUMNS = [
   { title: 'Start', width: 12 },
   { title: 'End', width: 12 },
   { title: 'Duration (days)', width: 16 },
+  { title: 'Deadline', width: 12 },
   { title: 'Progress', width: 10 },
   { title: 'Predecessors', width: 20 },
 ]
@@ -83,6 +84,7 @@ function createRow(task: ExportedTask): string {
     createNumberCell(task.start && toExcelDay(task.start), STYLE.date),
     createNumberCell(task.end && toExcelDay(task.end), STYLE.date),
     createNumberCell(task.duration),
+    createNumberCell(task.deadline && toExcelDay(task.deadline), STYLE.date),
     createNumberCell(task.progress === undefined ? undefined : task.progress / 100, STYLE.percent),
     createTextCell(task.predecessors),
     ...task.propertyValues.map((value, index) =>

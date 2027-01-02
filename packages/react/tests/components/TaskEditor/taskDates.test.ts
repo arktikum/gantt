@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'vitest'
 
-import { applyDraft, takesWholeDays, toLocalDate, toUtcDate } from '@/components/TaskEditor/taskDates.ts'
+import {
+  applyDraft,
+  getNewDeadline,
+  takesWholeDays,
+  toLocalDate,
+  toUtcDate,
+} from '@/components/TaskEditor/taskDates.ts'
 
 describe('toLocalDate', () => {
   test('should keep the day and the time of the chart', () => {
@@ -28,5 +34,24 @@ describe('applyDraft', () => {
       startDate: new Date('2024-02-01'),
       endDate: new Date('2024-02-02'),
     })
+  })
+})
+
+describe('getNewDeadline', () => {
+  const midnight = new Date('2024-03-02T00:00Z')
+  const withTime = new Date('2024-03-01T17:00Z')
+
+  test('should include the entered day', () => {
+    assert.deepEqual(getNewDeadline('2024-03-01', undefined), midnight)
+    assert.deepEqual(getNewDeadline('2024-03-05', midnight), new Date('2024-03-06T00:00Z'))
+  })
+
+  test('should keep the time, or use the entered one', () => {
+    assert.deepEqual(getNewDeadline('2024-03-05', withTime), new Date('2024-03-05T17:00Z'))
+    assert.deepEqual(getNewDeadline('2024-03-05T12:00', withTime), new Date('2024-03-05T12:00Z'))
+  })
+
+  test('should remove the deadline', () => {
+    assert.equal(getNewDeadline('', midnight), null)
   })
 })

@@ -15,6 +15,7 @@ Status: built.
 ## Rules of the `project` mode
 
 - **Slack** is how much later a task can end without moving the end of the project. Critical means that slack isn't above `slackThreshold`.
+- **A deadline limits the slack:** if a task ends on March 1 and its deadline is March 3, its slack is at most 2 days. The deadline of a summary limits all its subtasks. Microsoft Project limits the slack of a task by its deadline too.
 - **Tasks without links** count too: the last task of the project is critical.
 - **The end of the project** is the latest end of the top-level rows. Summaries already know their dates, so there is no loop over all tasks.
 - **A linked summary moves as one block**, like in auto-scheduling. Its slack is the smallest slack of its subtasks.
@@ -43,4 +44,4 @@ In milliseconds (median), before the change and now in the `project` mode:
 
 ## Later
 
-- Links of summaries in the `chain` mode.
+- Links of summaries and deadlines in the `chain` mode.

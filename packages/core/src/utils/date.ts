@@ -23,3 +23,8 @@ export function toDay(date: Date): string {
 export function getLastDay({ startDate, endDate }: ITimeRange): Date {
   return endDate > startDate ? new Date(endDate.getTime() - 1) : endDate
 }
+
+/** A deadline is exclusive like the end of a task, so it's shown and edited like the end of the day before it */
+export function getDeadlineDay(deadline: Date): ITimeRange {
+  return { startDate: new Date(deadline.getTime() - MS_PER_DAY), endDate: deadline }
+}

@@ -9,4 +9,5 @@ export interface TaskDraft {
   progress?: number
   categoryId?: CategoryId | null
   properties?: ITaskPropertyValues
+  deadline?: Date | null
 }

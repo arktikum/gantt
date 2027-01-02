@@ -21,6 +21,7 @@ import { useTaskStore } from '@/hooks/useGantt.ts'
 
 import type { TaskDraft } from './taskDraft.ts'
 
+import { DeadlineRow } from './DeadlineRow.tsx'
 import { setPropertyValue } from './propertyValues.ts'
 import { applyDraft } from './taskDates.ts'
 import { TaskDatesRows } from './TaskDatesRows.tsx'
@@ -139,6 +140,10 @@ export function TaskEditor({ task, categories = [], properties = [], onClose }: 
               onChange={change}
             />
           )}
+          <DeadlineRow
+            savedDeadline={task.deadline}
+            onChange={(deadline) => change({ deadline })}
+          />
           {type === 'task' && (
             <FormRow
               label="Progress"

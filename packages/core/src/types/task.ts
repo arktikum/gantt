@@ -22,6 +22,8 @@ export interface ITaskBase {
   name: string
   categoryId?: CategoryId
   properties?: ITaskPropertyValues
+  /** Exclusive like `endDate`: a task has to end on March 1 if its deadline is March 2 at 00:00 */
+  deadline?: Date
 }
 
 /**
@@ -89,6 +91,7 @@ export interface ITaskComputed {
   readonly isCritical: boolean
   readonly isRelaxedCritical: boolean
   readonly isDelayed: boolean
+  readonly missesDeadline: boolean
   /** In working days. Unknown without the critical path, and for summaries without links. */
   readonly slack?: number
   readonly layout: ITaskLayout
@@ -118,6 +121,7 @@ export interface ITaskInput {
   parentId?: TaskId | null
   categoryId?: CategoryId
   properties?: ITaskPropertyValues
+  deadline?: Date | string | number
 }
 
 export interface ITaskInsertion {
@@ -137,4 +141,5 @@ export type ITaskUpdate = {
   pinned?: boolean
   categoryId?: CategoryId | null // null clears the category
   properties?: ITaskPropertyValues | null // replaces all values, null clears them
+  deadline?: Date | string | number | null // null clears the deadline
 }

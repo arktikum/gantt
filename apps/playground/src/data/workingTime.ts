@@ -1,7 +1,7 @@
 import type { ITaskComputed, ITimelineConfig } from '@arktikum/gantt-core'
 import type { MsProject, MsProjectTask, MsProjectWorkingHours } from '@arktikum/ms-project-file'
 
-import { getLastDay, toDay } from '@arktikum/gantt-core'
+import { getDeadlineDay, getLastDay, toDay } from '@arktikum/gantt-core'
 
 import { HOLIDAYS } from './mockData.ts'
 
@@ -75,6 +75,16 @@ export class WorkingTime {
   toMilestoneDate(dateTime: string | undefined): Date {
     const day = (dateTime ?? new Date().toISOString()).slice(0, 10)
     return dateTime === undefined || dateTime === this.getDayStart(day) ? new Date(day) : toDate(dateTime)
+  }
+
+  /** Exclusive like the end of a task, so the end of a working day is the next midnight */
+  toDeadline(dateTime: string): Date {
+    const day = dateTime.slice(0, 10)
+    return dateTime === this.getDayEnd(day) ? getNextDay(day) : toDate(dateTime)
+  }
+
+  toProjectDeadline(deadline: Date): string {
+    return this.toProjectDates(getDeadlineDay(deadline)).finish
   }
 
   toProjectDates(dates: TaskDates): Required<ProjectDates> {

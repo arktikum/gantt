@@ -6,7 +6,7 @@ import { toDay } from '@/utils/date.ts'
 
 import { getExportedTasks } from './exportedTasks.ts'
 
-const HEADER = ['#', 'Name', 'Level', 'Start', 'End', 'Duration (days)', 'Progress', 'Predecessors']
+const HEADER = ['#', 'Name', 'Level', 'Start', 'End', 'Duration (days)', 'Deadline', 'Progress', 'Predecessors']
 
 /** Without it, Excel doesn't read the text as UTF-8 */
 const BYTE_ORDER_MARK = '\uFEFF'
@@ -24,6 +24,7 @@ export function toCsv(
     task.start && toDay(task.start),
     task.end && toDay(task.end),
     task.duration,
+    task.deadline && toDay(task.deadline),
     task.progress === undefined ? undefined : `${task.progress}%`,
     task.predecessors,
     ...task.propertyValues.map((value) => (typeof value === 'string' ? escapeFormula(value) : value)),

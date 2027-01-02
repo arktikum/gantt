@@ -65,6 +65,35 @@ describe('critical path of the project', () => {
     assert.deepEqual(getSlackInDays(), { before: -2, phase: 0, first: 0, second: 1 })
   })
 
+  test('should not let tasks miss a deadline', () => {
+    addTask('permit', 1, 4)
+    addTask('walls', 4, 8)
+    addTask('roof', 8, 20)
+    addTask('paint', 1, 6)
+    graph.add({ predecessorId: 'permit', successorId: 'walls' })
+    taskStore.update('walls', { deadline: '2024-01-10' })
+    taskStore.update('paint', { deadline: '2024-01-05' })
+
+    assert.deepEqual(getSlackInDays(), { permit: 2, walls: 2, roof: 0, paint: -1 })
+  })
+
+  test('should apply the deadline of a summary to its subtasks', () => {
+    addSummary('phase')
+    addTask('first', 1, 4, 'phase')
+    addTask('second', 1, 6, 'phase')
+    addTask('last', 1, 20)
+    taskStore.update('phase', { deadline: '2024-01-08' })
+
+    assert.deepEqual(getSlackInDays(), { first: 4, second: 2, last: 0 })
+  })
+
+  test('should let a milestone take place until the day of its deadline', () => {
+    taskStore.add({ id: 'permit', name: 'Permit', type: 'milestone', startDate: '2024-01-03', deadline: '2024-01-06' })
+    addTask('last', 1, 20)
+
+    assert.deepEqual(getSlackInDays(), { permit: 2, last: 0 })
+  })
+
   test('should take the smallest slack of subtasks for a summary', () => {
     addTask('before', 1, 3)
     addSummary('phase')

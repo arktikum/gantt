@@ -55,11 +55,11 @@ export function App() {
 
 `<Gantt>` is a context provider; its children are slotted components you arrange however you like. Omit the toolbar, split the task list, insert your own header — the layout is yours.
 
-Slotted components: `Gantt.Toolbar`, `Gantt.Container`, `Gantt.TaskList`, `Gantt.Chart`, `Gantt.TimelineHeader`, `Gantt.ScrollContainer`, `Gantt.Grid`, `Gantt.Baseline`, `Gantt.TaskBars`, `Gantt.Dependencies`.
+Slotted components: `Gantt.Toolbar`, `Gantt.Container`, `Gantt.TaskList`, `Gantt.Chart`, `Gantt.TimelineHeader`, `Gantt.ScrollContainer`, `Gantt.Grid`, `Gantt.Baseline`, `Gantt.TaskBars`, `Gantt.Deadlines`, `Gantt.Dependencies`.
 
 ### Task list columns
 
-The task list shows only the names by default. Pass `columns` to add `'start'`, `'end'`, `'duration'`, `'slack'`, `'progress'` and `'predecessors'` in any order:
+The task list shows only the names by default. Pass `columns` to add `'start'`, `'end'`, `'duration'`, `'deadline'`, `'slack'`, `'progress'` and `'predecessors'` in any order:
 
 ```tsx
 <Gantt.TaskList columns={['start', 'end', 'duration', 'progress']} />
@@ -79,7 +79,7 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 - `'numeric'` is like 01/05/2024
 - `'dateTime'` is like 01/05/2024, 02:20 PM. The time is also edited in the list. A whole day is shown without a time
 
-Pass `filter` and `onFilterChange`, and the header gets a menu where the user filters tasks by `categories`, text `properties`, critical and not finished ones:
+Pass `filter` and `onFilterChange`, and the header gets a menu where the user filters tasks by `categories` and text `properties`, or shows only the ones that are critical, not finished or miss their deadline:
 
 ```tsx
 const [filter, setFilter] = useState<TaskFilter>({})
@@ -91,7 +91,7 @@ Tasks are checked when `filter` changes, so an edited task stays visible. Rows c
 
 `'end'` is the last day of a task: a task until January 6 at 00:00 UTC ends on January 5. `'duration'` is in working days, which `timeline.workingDays` and `timeline.holidays` define. Progress is shown only for normal tasks.
 
-`'slack'` is how many working days later a task can end without moving the end of the project, or of its chain if `criticalPath.scope` is `'chain'`. It's negative if the task is already too late. It's empty while the critical path is disabled, and for groups without links.
+`'slack'` is how many working days later a task can end without moving the end of the project or missing a deadline. If `criticalPath.scope` is `'chain'`, only the end of its chain counts. It's negative if the task is already too late. It's empty while the critical path is disabled, and for groups without links.
 
 `'predecessors'` shows the links to the tasks before, by their row numbers, which also appear at the left side of the list:
 
@@ -167,6 +167,20 @@ With `autoScheduling`, a changed task also moves the tasks after it, but only if
 Tasks with a progress above 0% don't move. The user can also turn on "Keep in place" in the menu of a task, which sets `pinned`. Such a task gets a red outline when it starts too early. Turning `autoScheduling` on doesn't move anything until the next change.
 
 If the links make a circle through a summary, the change itself is saved, but no other tasks move and the user sees an error.
+
+### Deadlines
+
+`Gantt.Deadlines` marks the deadlines of the tasks. Put it after the task bars, so that a missed deadline is above its bar:
+
+```tsx
+<Gantt.ScrollContainer>
+  <Gantt.Grid />
+  <Gantt.TaskBars />
+  <Gantt.Deadlines />
+</Gantt.ScrollContainer>
+```
+
+The user sets a deadline in the task editor or in the `'deadline'` column. It's red when the task ends later.
 
 ### Baseline
 

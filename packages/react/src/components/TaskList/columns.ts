@@ -8,6 +8,7 @@ export type BuiltInColumn =
   | 'start'
   | 'end'
   | 'duration'
+  | 'deadline'
   | 'slack'
   | 'progress'
   | 'predecessors'
@@ -32,6 +33,7 @@ const BUILT_IN_COLUMNS: Record<BuiltInColumn, ColumnConfig> = {
   start: { name: 'Start', title: 'Start', width: 72 },
   end: { name: 'End', title: 'End', width: 72 },
   duration: { name: 'Duration', title: 'Duration', width: 80 },
+  deadline: { name: 'Deadline', title: 'Deadline', width: 80 },
   slack: { name: 'Slack', title: 'Slack', width: 96 },
   progress: { name: 'Progress', title: '%', width: 48 },
   predecessors: { name: 'Predecessors', title: 'Predecessors', width: 104 },
@@ -40,9 +42,17 @@ const BUILT_IN_COLUMNS: Record<BuiltInColumn, ColumnConfig> = {
   delay: { name: 'Delay', title: 'Delay', width: 84 },
 }
 
-const DATE_COLUMNS: readonly TaskListColumn[] = ['start', 'end', 'baselineStart', 'baselineEnd']
+const DATE_COLUMNS: readonly TaskListColumn[] = ['start', 'end', 'deadline', 'baselineStart', 'baselineEnd']
 
-export const PLAN_COLUMNS: readonly TaskListColumn[] = ['start', 'end', 'duration', 'slack', 'progress', 'predecessors']
+export const PLAN_COLUMNS: readonly TaskListColumn[] = [
+  'start',
+  'end',
+  'duration',
+  'deadline',
+  'slack',
+  'progress',
+  'predecessors',
+]
 
 export function getPropertyColumns(properties: readonly ITaskProperty[]): readonly TaskListColumn[] {
   return properties.map(({ id }) => `property:${id}` as const)
