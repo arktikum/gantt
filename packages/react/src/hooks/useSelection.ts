@@ -1,6 +1,6 @@
 import type { TaskId } from '@arktikum/gantt-core'
 
-import { useCallback, useEffect, useReducer } from 'react'
+import { useCallback, useLayoutEffect, useReducer } from 'react'
 
 import { useGantt } from './useGantt.ts'
 
@@ -19,7 +19,8 @@ export function useSelection(): UseSelectionResult {
   const controller = useGantt()
   const [, forceUpdate] = useReducer((x: number) => x + 1, 0)
 
-  useEffect(() => {
+  // Before the effects of other components, because they may change the value
+  useLayoutEffect(() => {
     return controller.on('selection:changed', forceUpdate)
   }, [controller])
 

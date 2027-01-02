@@ -14,6 +14,8 @@ import { CheckMark } from './CheckMark.tsx'
 import { CheckMenuItem } from './CheckMenuItem.tsx'
 import { getUsedValues, toggleValue } from './taskFilter.ts'
 
+const WEEKS = [1, 2, 3] as const
+
 interface FilterMenuProps {
   filter: TaskFilter
   categories: readonly ITaskCategory[]
@@ -66,6 +68,12 @@ function FilterMenuItems({ filter, categories, properties, onChange, groupBy, on
     </CheckMenuItem>
   )
 
+  const renderWeeks = (weeks: number) => {
+    const isChecked = filter.nextWeeks === weeks
+    const name = weeks === 1 ? 'Next 1 week' : `Next ${weeks} weeks`
+    return renderItem(weeks, name, isChecked, { nextWeeks: isChecked ? undefined : weeks })
+  }
+
   const renderValue = (propertyId: string, value: string) => {
     const values = filter.properties?.[propertyId]
     const properties = { ...filter.properties, [propertyId]: toggleValue(values, value) }
@@ -100,31 +108,35 @@ function FilterMenuItems({ filter, categories, properties, onChange, groupBy, on
           missesDeadline: !filter.missesDeadline,
         })}
       </MenuSection>
-      {hasFields && (
-        <MenuSection>
-          {categories.length > 0 && (
-            <SubMenu
-              label="Status"
-              icon={<CheckMark checked={!!filter.categoryIds?.length} />}
-            >
-              {categories.map(({ id, title }) =>
-                renderItem(id, title, filter.categoryIds?.includes(id), {
-                  categoryIds: toggleValue(filter.categoryIds, id),
-                })
-              )}
-            </SubMenu>
-          )}
-          {usedProperties.map(({ id, name, values }) => (
-            <SubMenu
-              key={id}
-              label={name}
-              icon={<CheckMark checked={!!filter.properties?.[id]?.length} />}
-            >
-              {values.map((value) => renderValue(id, value))}
-            </SubMenu>
-          ))}
-        </MenuSection>
-      )}
+      <MenuSection>
+        <SubMenu
+          label="Time"
+          icon={<CheckMark checked={filter.nextWeeks !== undefined} />}
+        >
+          {WEEKS.map(renderWeeks)}
+        </SubMenu>
+        {categories.length > 0 && (
+          <SubMenu
+            label="Status"
+            icon={<CheckMark checked={!!filter.categoryIds?.length} />}
+          >
+            {categories.map(({ id, title }) =>
+              renderItem(id, title, filter.categoryIds?.includes(id), {
+                categoryIds: toggleValue(filter.categoryIds, id),
+              })
+            )}
+          </SubMenu>
+        )}
+        {usedProperties.map(({ id, name, values }) => (
+          <SubMenu
+            key={id}
+            label={name}
+            icon={<CheckMark checked={!!filter.properties?.[id]?.length} />}
+          >
+            {values.map((value) => renderValue(id, value))}
+          </SubMenu>
+        ))}
+      </MenuSection>
       {hasFields && onGroupByChange && (
         <MenuSection>
           <SubMenu

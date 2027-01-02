@@ -33,7 +33,7 @@ Grouped by priority for users of Microsoft Project in general, so it differs fro
 
 | Missing feature                | What it does in Microsoft Project                                  | In Arktikum Gantt now                                                                                         | Survey            |
 | ------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ----------------- |
-| **Filter, sort and group**     | Shows only late tasks, one person's tasks, and so on               | Filters: status, text, critical, not finished, late, missed deadline. No sorting. See [grouping](grouping.md) | –                 |
+| **Filter, sort and group**     | Shows only late tasks, one person's tasks, and so on               | Filters: status, text, critical, not finished, next 1–3 weeks, late, missed deadline. No sorting. See [grouping](grouping.md) | –                 |
 | **Progress tracking**          | Status date, actual dates                                          | % on tasks and summaries, late tasks are red                                                                  | –                 |
 | **Closing gaps**               | Tasks move earlier when the ones before them end earlier           | Auto-scheduling only moves tasks later. See [closing gaps](closing-gaps.md)                                   | –                 |
 | **Constraints**                | "Don't start before 10 March", when the materials arrive           | None. Needed once tasks can move earlier, so build it with closing gaps                                       | –                 |

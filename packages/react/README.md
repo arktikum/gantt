@@ -79,13 +79,15 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 - `'numeric'` is like 01/05/2024
 - `'dateTime'` is like 01/05/2024, 02:20 PM. The time is also edited in the list. A whole day is shown without a time
 
-Pass `filter` and `onFilterChange`, and the header gets a menu where the user filters tasks by `categories` and text or enum `properties`, or shows only the ones that are critical, not finished, late or miss their deadline:
+Pass `filter` and `onFilterChange`, and the header gets a menu where the user filters tasks by `categories` and text or enum `properties`, or shows only the ones that are critical, not finished, in the next 1, 2 or 3 weeks, late or miss their deadline:
 
 ```tsx
 const [filter, setFilter] = useState<TaskFilter>({})
 
 <Gantt.TaskList filter={filter} onFilterChange={setFilter} />
 ```
+
+The next weeks start today and also include earlier tasks that aren't done.
 
 Tasks are checked when `filter` changes, so an edited task stays visible. Rows can't be moved while a filter is on. Set `filter` to `{}` when you load another plan.
 
