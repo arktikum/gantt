@@ -12,10 +12,10 @@ Construction is the priority, but the features are useful for other teams too.
 | 2  | **Baseline** and comparing two versions                             | Proving delays to the owner (89% use baselines, 68% compare versions) | Plan versus reality                |
 | 3  | **Print, PDF and Excel export**                                     | The schedule is often part of the contract                            | Status reports                     |
 | 4  | **Progress tracking**: status date, actual dates, late tasks        | Monthly or weekly updates                                             | Weekly status                      |
-| 5  | **Constraints**                                                     | Contract dates                                                        | Launch dates                       |
-| 6  | **People and crews on tasks**                                       | Crews and subcontractors (74%)                                        | Who does what                      |
-| 7  | **Several calendars**                                               | Different crews and shifts (63%)                                      | Part-time staff, other countries   |
-| 8  | **Costs**                                                           | Budget by task (79%)                                                  | Agencies, some IT                  |
+| 5  | **People and crews on tasks**                                       | Crews and subcontractors (74%)                                        | Who does what                      |
+| 6  | **Several calendars**                                               | Different crews and shifts (63%)                                      | Part-time staff, other countries   |
+| 7  | **Costs**                                                           | Budget by task (79%)                                                  | Agencies, some IT                  |
+| 8  | **Closing gaps** and **constraints**                                | Contract dates                                                        | Launch dates                       |
 
 ## All missing features
 
@@ -33,10 +33,10 @@ Grouped by priority for users of Microsoft Project in general, so it differs fro
 
 | Missing feature                | What it does in Microsoft Project                                  | In Arktikum Gantt now                                                                                         | Survey            |
 | ------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ----------------- |
-| **Deadlines and constraints**  | "Must finish by 1 March", with a warning when it's missed          | Deadlines on tasks, red when missed. They limit the slack. No constraints                                     | –                 |
 | **Filter, sort and group**     | Shows only late tasks, one person's tasks, and so on               | Filters by status, text fields, critical, not finished, missed deadline. No sorting, grouping, other filters  | –                 |
 | **Progress tracking**          | Summary %, status date, actual dates, late tasks                   | Only % on normal tasks. Summaries have none                                                                   | –                 |
 | **Closing gaps**               | Tasks move earlier when the ones before them end earlier           | Auto-scheduling only moves tasks later. See [closing gaps](closing-gaps.md)                                   | –                 |
+| **Constraints**                | "Don't start before 10 March", when the materials arrive           | None. Needed once tasks can move earlier, so build it with closing gaps                                       | –                 |
 | **Notes and custom fields**    | Descriptions, status, department                                   | Texts, numbers and money, which the user adds. No notes, dates and lists of choices                           | 68% (trade codes) |
 | **Costs**                      | Budget by task and resource                                        | A cost for each task, sums, and the difference to the baseline. No rates of people, and no import             | 79%               |
 | **Several calendars**          | Different working days per person or team                          | One for the whole plan                                                                                        | 63%               |
