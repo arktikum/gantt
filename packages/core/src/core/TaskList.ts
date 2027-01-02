@@ -32,7 +32,7 @@ export class TaskList {
   }
 
   addAfter(afterId?: TaskId, ...taskIds: TaskId[]) {
-    const position = afterId ? this._taskIndexes.get(afterId)! : this._tasks.length - 1
+    const position = afterId !== undefined ? this._taskIndexes.get(afterId)! : this._tasks.length - 1
     this.addAt(position + 1, ...taskIds)
   }
 

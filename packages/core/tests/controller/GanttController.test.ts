@@ -90,7 +90,10 @@ describe('GanttController', () => {
       ])
 
       assert.equal(gantt.moveTask('a', null, 'b'), true)
-      assert.deepEqual(gantt.visibleTasks.map((task) => task.id), ['b', 'a', 'c'])
+      assert.deepEqual(
+        gantt.visibleTasks.map((task) => task.id),
+        ['b', 'a', 'c']
+      )
     })
 
     test('should move a task to the start of its siblings', () => {
@@ -101,7 +104,10 @@ describe('GanttController', () => {
       ])
 
       assert.equal(gantt.moveTask('c', null, null), true)
-      assert.deepEqual(gantt.visibleTasks.map((task) => task.id), ['c', 'a', 'b'])
+      assert.deepEqual(
+        gantt.visibleTasks.map((task) => task.id),
+        ['c', 'a', 'b']
+      )
     })
 
     test('should reparent a task', () => {
@@ -113,7 +119,10 @@ describe('GanttController', () => {
 
       assert.equal(gantt.moveTask('a', 'p', null), true)
       assert.equal(gantt.visibleTasks.find((task) => task.id === 'a')?.task.parentId, 'p')
-      assert.deepEqual(gantt.visibleTasks.map((task) => task.id), ['p', 'a', 'b'])
+      assert.deepEqual(
+        gantt.visibleTasks.map((task) => task.id),
+        ['p', 'a', 'b']
+      )
     })
 
     test('should reject moving a task into its own subtree', () => {
@@ -216,10 +225,7 @@ describe('GanttController', () => {
       // The final run into the successor must be horizontal and long enough
       // that the arrowhead does not overlap the corner where the line turns.
       assert.equal(last.y, corner.y, 'final approach should be horizontal')
-      assert.ok(
-        last.x - corner.x >= 14,
-        `final approach should clear the arrowhead, got ${last.x - corner.x}px`
-      )
+      assert.ok(last.x - corner.x >= 14, `final approach should clear the arrowhead, got ${last.x - corner.x}px`)
     })
 
     test('should drop dependencies whose endpoint is collapsed away', () => {
@@ -417,6 +423,20 @@ describe('GanttController', () => {
     assert.equal(visibleTask('next')?.isDelayed, false)
   })
 
+  test('should support a task with id 0', () => {
+    gantt.addTasks([
+      { id: 0, name: 'Group', type: 'summary' },
+      { id: 'other', name: 'Other' },
+    ])
+
+    gantt.addTask({ id: 'child', name: 'Child', parentId: 0 })
+
+    assert.deepEqual(
+      [0, 1, 2].map((row) => gantt.getTaskAtRow(row)?.id),
+      [0, 'child', 'other']
+    )
+  })
+
   describe('dependencies between nested tasks', () => {
     beforeEach(() => {
       gantt.addTasks([
@@ -516,6 +536,47 @@ describe('GanttController', () => {
 
       gantt.setCriticalPathEnabled(true)
       assert.deepEqual(criticalFlags(), [true, true, true])
+    })
+
+    test('should switch between the critical path of the project and of each chain', () => {
+      gantt.addTasks([
+        { id: 'a', name: 'A', startDate: '2024-01-01', endDate: '2024-01-03' },
+        { id: 'b', name: 'B', startDate: '2024-01-03', endDate: '2024-01-05' },
+        { id: 'last', name: 'Last', startDate: '2024-01-08', endDate: '2024-01-12' },
+      ])
+      gantt.addDependency({ predecessorId: 'a', successorId: 'b' })
+      const criticalIds = () => gantt.visibleTasks.filter((it) => it.isCritical).map(({ id }) => id)
+      assert.deepEqual(criticalIds(), ['last'])
+
+      gantt.setCriticalPathScope('chain')
+      assert.deepEqual(criticalIds(), ['a', 'b'])
+    })
+
+    test('should refresh critical path when another task becomes the last one', () => {
+      gantt.addTasks([
+        { id: 'a', name: 'A', startDate: '2024-01-01', endDate: '2024-01-05' },
+        { id: 'b', name: 'B', startDate: '2024-01-01', endDate: '2024-01-04' },
+      ])
+      assert.equal(visibleTask('a')?.isCritical, true)
+
+      gantt.updateTask('b', { endDate: '2024-01-09' })
+
+      assert.equal(visibleTask('a')?.isCritical, false)
+      assert.equal(visibleTask('b')?.isCritical, true)
+    })
+
+    test('should refresh the tasks before a changed one', () => {
+      gantt.addTasks([
+        { id: 'a', name: 'A', startDate: '2024-01-01', endDate: '2024-01-03' },
+        { id: 'b', name: 'B', startDate: '2024-01-03', endDate: '2024-01-05' },
+        { id: 'last', name: 'Last', startDate: '2024-01-01', endDate: '2024-01-10' },
+      ])
+      gantt.addDependency({ predecessorId: 'a', successorId: 'b' })
+      assert.equal(visibleTask('a')?.isCritical, false)
+
+      gantt.updateTask('b', { endDate: '2024-01-10' })
+
+      assert.equal(visibleTask('a')?.isCritical, true)
     })
 
     test('should refresh critical path when holidays change', () => {

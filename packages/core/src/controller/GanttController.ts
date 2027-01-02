@@ -14,6 +14,7 @@ import { EventEmitter } from '@/events/EventEmitter.ts'
 import { LayoutEngine } from '@/layout/LayoutEngine.ts'
 import { VirtualizationController } from '@/layout/VirtualizationController.ts'
 import {
+  CriticalPathScope,
   DEFAULT_CRITICAL_PATH_CONFIG,
   DEFAULT_TIMELINE_CONFIG,
   DEFAULT_VIRTUALIZATION_CONFIG,
@@ -189,7 +190,7 @@ export class GanttController {
       const current = this.taskStore.update(id, update)
       if (previous && current) {
         changes.push({ previous, current })
-        this.invalidateTaskCache(id)
+        for (const changedId of [id, ...this.taskStore.ancestors(id)]) this.criticalPathAnalyzer.clearDates(changedId)
       }
     }
 
@@ -440,6 +441,8 @@ export class GanttController {
   }
 
   private isCriticalTerminalTask(taskId: TaskId, criticalPath: ICriticalPathResult | null): boolean {
+    if (this.criticalPathAnalyzer.getConfig().scope === 'project') return false
+
     const groupId = this.dependencyGraph.getTaskGroupId(taskId) ?? taskId
     const groupCriticalPath = criticalPath?.criticalPathByGroup?.get(groupId) ?? new Set<TaskId>()
     return this.dependencyGraph.getSuccessors(taskId).length === 0 && groupCriticalPath.size === 1
@@ -604,6 +607,15 @@ export class GanttController {
     this.recalculate()
   }
 
+  setCriticalPathScope(scope: CriticalPathScope): void {
+    if (this.criticalPathAnalyzer.getConfig().scope === scope) {
+      return
+    }
+
+    this.criticalPathAnalyzer.updateConfig({ scope })
+    this.recalculate()
+  }
+
   selectTask(taskId: TaskId, multiSelect = false): void {
     this.setDependencySelection(null)
 
@@ -702,7 +714,7 @@ export class GanttController {
 
   getTaskAtRow(rowIndex: number): Task | undefined {
     const taskId = this.taskStore.getAt(rowIndex)
-    return taskId ? this.taskStore.get(taskId) : undefined
+    return taskId !== undefined ? this.taskStore.get(taskId) : undefined
   }
 
   getRowHeight(): number {

@@ -7,12 +7,14 @@
 
 import type { DependencyGraph } from '@/core/DependencyGraph.ts'
 import type { ICriticalPathConfig, TaskId } from '@/types/index.ts'
+import { DEFAULT_CRITICAL_PATH_CONFIG } from '@/types/index.ts'
 
 import { TaskStore } from '@/core'
-import { DEFAULT_CRITICAL_PATH_CONFIG } from '@/types/index.ts'
 import { duration, ITimeRange } from '@/types/time.ts'
+import { postOrderTraversal } from '@/utils/postOrderTraversal.ts'
 
 import { ConstraintResolver } from './ConstraintResolver.ts'
+import { ProjectTimeTree } from './ProjectTimeTree.ts'
 import { WorkingCalendar } from './WorkingCalendar.ts'
 
 export interface ICriticalPathResult {
@@ -42,12 +44,14 @@ export class CriticalPathAnalyzer {
   private readonly taskStore: TaskStore
   private calendar: WorkingCalendar
   private dependencyTimeTree: DependencyTimeTree
+  private projectTimeTree: ProjectTimeTree
 
   /** Every day is a working day by default */
   constructor(taskStore: TaskStore, config: Partial<ICriticalPathConfig> = {}, calendar = EVERY_DAY) {
     this.taskStore = taskStore
     this.calendar = calendar
     this.dependencyTimeTree = new DependencyTimeTree(this.taskStore, this.calendar)
+    this.projectTimeTree = new ProjectTimeTree(this.taskStore, this.calendar)
     this.config = { ...DEFAULT_CRITICAL_PATH_CONFIG, ...config }
   }
 
@@ -64,16 +68,13 @@ export class CriticalPathAnalyzer {
     this.reset()
   }
 
-  analyze(
-    dependencyGraph: DependencyGraph,
-    taskIds: ReadonlySet<TaskId>
-  ): ICriticalPathResult {
+  analyze(dependencyGraph: DependencyGraph, taskIds: ReadonlySet<TaskId>): ICriticalPathResult {
     if (taskIds.size === 0) {
       return this.emptyResult()
     }
 
     const earliest = this.forwardPass(dependencyGraph, taskIds)
-    const latest = this.backwardPass(dependencyGraph, taskIds)
+    const latest = this.backwardPass(dependencyGraph, earliest.keys())
 
     const criticalPath = new Set<TaskId>()
     const criticalPathByGroup = new Map<TaskId, Set<TaskId>>()
@@ -114,10 +115,18 @@ export class CriticalPathAnalyzer {
 
   clear(taskId: TaskId): void {
     this.dependencyTimeTree.clear(taskId)
+    this.projectTimeTree.clear()
+  }
+
+  /** Faster than `clear`, but only for a change of dates, not of links or the hierarchy */
+  clearDates(taskId: TaskId): void {
+    this.dependencyTimeTree.clear(taskId)
+    this.projectTimeTree.clearDates(taskId)
   }
 
   reset(): void {
     this.dependencyTimeTree = new DependencyTimeTree(this.taskStore, this.calendar)
+    this.projectTimeTree = new ProjectTimeTree(this.taskStore, this.calendar)
   }
 
   private toDates(timings: ReadonlyMap<TaskId, ITimeRange>): Map<TaskId, ITimeRange> {
@@ -129,14 +138,11 @@ export class CriticalPathAnalyzer {
    * ES = max(EF of all predecessors + lag)
    * EF = ES + duration
    */
-  private forwardPass(
-    dependencyGraph: DependencyGraph,
-    taskIds: Iterable<TaskId>
-  ): Map<TaskId, ITimeRange> {
+  private forwardPass(dependencyGraph: DependencyGraph, taskIds: Iterable<TaskId>): Map<TaskId, ITimeRange> {
     const earliest = new Map<TaskId, ITimeRange>()
 
     for (const taskId of taskIds) {
-      const time = this.dependencyTimeTree.calculateEarliest(taskId, dependencyGraph)
+      const time = this.dependencyTimeTree.calculateEarliest(taskId, dependencyGraph) ?? this.getUnlinkedTiming(taskId)
       if (time) {
         earliest.set(taskId, time)
       }
@@ -150,20 +156,26 @@ export class CriticalPathAnalyzer {
    * LF = min(LS of all successors - lag)
    * LS = LF - duration
    */
-  private backwardPass(
-    dependencyGraph: DependencyGraph,
-    taskIds: Iterable<TaskId>
-  ): Map<TaskId, ITimeRange> {
+  private backwardPass(dependencyGraph: DependencyGraph, taskIds: Iterable<TaskId>): Map<TaskId, ITimeRange> {
     const latest = new Map<TaskId, ITimeRange>()
 
     for (const taskId of taskIds) {
-      const time = this.dependencyTimeTree.calculateLatest(taskId, dependencyGraph)
+      const time =
+        this.config.scope === 'project'
+          ? this.projectTimeTree.calculateLatest(taskId, dependencyGraph)
+          : this.dependencyTimeTree.calculateLatest(taskId, dependencyGraph)
       if (time) {
         latest.set(taskId, time)
       }
     }
 
     return latest
+  }
+
+  /** Summaries are skipped, because a top one would need all its tasks to be calculated after every change */
+  private getUnlinkedTiming(taskId: TaskId): ITimeRange | null {
+    const isIncluded = this.config.scope === 'project' && this.taskStore.get(taskId)?.type !== 'summary'
+    return isIncluded ? this.dependencyTimeTree.getTiming(taskId) : null
   }
 
   private emptyResult(): ICriticalPathResult {
@@ -316,46 +328,10 @@ class DependencyTimeTree {
     return this._latest.get(groupId)?.get(taskId) ?? null
   }
 
-  private calculateGroupEnd(
-    groupId: TaskId,
-    dependencyGraph: DependencyGraph,
-  ): Date {
+  private calculateGroupEnd(groupId: TaskId, dependencyGraph: DependencyGraph): Date {
     if (!this._groupEnds.has(groupId)) {
       this.doCalculateEarliestAndGroupEnds(groupId, dependencyGraph)
     }
     return this._groupEnds.get(groupId)!
-  }
-}
-
-function postOrderTraversal(
-  rootId: TaskId,
-  shouldVisit: (taskId: TaskId, isVisited: boolean) => boolean,
-  getChildren: (taskId: TaskId) => readonly TaskId[],
-  callback: (taskId: TaskId) => void
-): void {
-  const visited = new Set<TaskId>()
-  const stack: { taskId: TaskId; childIndex: number }[] = []
-
-  stack.push({ taskId: rootId, childIndex: 0 })
-  visited.add(rootId)
-
-  while (stack.length > 0) {
-    const top = stack[stack.length - 1]!
-    const { taskId, childIndex } = top
-    const children = getChildren(taskId)
-
-    if (childIndex < children.length) {
-      const childId = children[childIndex]!
-
-      if (shouldVisit(childId, visited.has(childId))) {
-        stack.push({ taskId: childId, childIndex: 0 })
-        visited.add(childId)
-      }
-
-      top.childIndex++
-    } else {
-      callback(taskId)
-      stack.pop()
-    }
   }
 }

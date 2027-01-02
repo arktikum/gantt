@@ -89,6 +89,15 @@ describe('TaskTree', () => {
     })
   })
 
+  test('should remove a child of a task with id 0', () => {
+    tree.add(summary(0))
+    tree.add(task('a', 0))
+
+    tree.remove('a')
+
+    assert.deepEqual(tree.getChildren(0), [])
+  })
+
   describe('allIds()', () => {
     test('should list a single task', () => {
       tree.add(task('a'))

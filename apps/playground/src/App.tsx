@@ -1,4 +1,4 @@
-import type { ITaskInput, ITaskProperty, ITimelineConfig, TimeScaleUnit } from '@arktikum/gantt-core'
+import type { CriticalPathScope, ITaskInput, ITaskProperty, ITimelineConfig, TimeScaleUnit } from '@arktikum/gantt-core'
 import { createGantt, TaskStore } from '@arktikum/gantt-core'
 
 import { EmptyPlaceholder, IconButton, Select, SidebarIcon, ThemeIcon } from '@arktikum/components-react'
@@ -65,6 +65,7 @@ export function App() {
   const [dateFormat, setDateFormat] = useState<TaskListDateFormat>('short')
   const [sidebarWidth, setSidebarWidth] = useState<number>()
   const [criticalPathEnabled, setCriticalPathEnabled] = useState(true)
+  const [criticalPathScope, setCriticalPathScope] = useState<CriticalPathScope>('project')
   const [autoScheduling, setAutoScheduling] = useState(false)
   const [snapTo, setSnapTo] = useState<ITimelineConfig['snapTo']>()
 
@@ -114,6 +115,10 @@ export function App() {
   useEffect(() => {
     gantt.setCriticalPathEnabled(criticalPathEnabled)
   }, [gantt, criticalPathEnabled])
+
+  useEffect(() => {
+    gantt.setCriticalPathScope(criticalPathScope)
+  }, [gantt, criticalPathScope])
 
   useEffect(() => {
     gantt.setTimelineConfig({ snapTo })
@@ -391,6 +396,9 @@ export function App() {
             <Button onClick={() => gantt.scrollToToday()}>Today</Button>
             <Button onClick={() => setCriticalPathEnabled((prev) => !prev)}>
               {criticalPathEnabled ? 'Hide critical path' : 'Show critical path'}
+            </Button>
+            <Button onClick={() => setCriticalPathScope((prev) => (prev === 'project' ? 'chain' : 'project'))}>
+              {criticalPathScope === 'project' ? 'Critical path: project' : 'Critical path: chains'}
             </Button>
             <Button onClick={() => setAutoScheduling((prev) => !prev)}>
               {autoScheduling ? 'Auto-scheduling: on' : 'Auto-scheduling: off'}

@@ -65,6 +65,10 @@ Dates are read in UTC, so `'2024-01-01'` is the same day in every time zone. Jav
 
 Set `timeline.snapTo` to `'hour'` or `'day'` to make dragged tasks snap to whole UTC hours or days in every time scale. In a custom renderer, pass dragged dates through `gantt.getTimeline().snapDate(date)`.
 
+## Critical path
+
+`criticalPath.scope` sets what a critical task delays: the end of the whole `'project'` (by default) or only of its own `'chain'` of linked tasks. `gantt.setCriticalPathScope()` switches it.
+
 ## Working days
 
 `timeline.workingDays` (Monday to Friday by default) and `timeline.holidays` define the working days. The critical path skips the days off, so a weekend between two tasks isn't slack. `gantt.getCalendar()` counts durations in working days:

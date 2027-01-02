@@ -23,8 +23,12 @@ export interface IFilterConfig {
   readonly predicate: ITaskPredicate
 }
 
+/** Critical tasks move the end of the whole project, or only the end of their own chain of linked tasks */
+export type CriticalPathScope = 'project' | 'chain'
+
 export interface ICriticalPathConfig {
   readonly enabled: boolean
+  readonly scope: CriticalPathScope
   readonly slackThreshold: number
 }
 
@@ -61,6 +65,7 @@ export const DEFAULT_VIRTUALIZATION_CONFIG: IVirtualizationConfig = {
  */
 export const DEFAULT_CRITICAL_PATH_CONFIG: ICriticalPathConfig = {
   enabled: true,
+  scope: 'project',
   slackThreshold: 0,
 }
 

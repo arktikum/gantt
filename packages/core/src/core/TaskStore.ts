@@ -222,6 +222,11 @@ export class TaskStore {
     return this.timings.get(taskId)
   }
 
+  /** From the start of the first task to the end of the last one */
+  getProjectDates(): ITimeRange | null {
+    return this.getUnion(this.tasks.getRoots())
+  }
+
   getParentSummary(taskId: TaskId): TaskId | undefined {
     const parentIds = this.ancestors(taskId)
     for (const parentId of parentIds) {
@@ -346,7 +351,7 @@ export class TaskStore {
         break
       case 'summary': {
         const now = new Date()
-        this.timings.set(id, this.rollupChildDates(id) ?? oldRange ?? { startDate: now, endDate: now })
+        this.timings.set(id, this.getUnion(this.getChildren(id)) ?? oldRange ?? { startDate: now, endDate: now })
         break
       }
     }
@@ -363,12 +368,12 @@ export class TaskStore {
     }
   }
 
-  private rollupChildDates(id: TaskId): ITimeRange | null {
+  private getUnion(ids: readonly TaskId[]): ITimeRange | null {
     let minStart = Infinity
     let maxEnd = -Infinity
 
-    for (const childId of this.getChildren(id)) {
-      const range = this.timings.get(childId)
+    for (const id of ids) {
+      const range = this.timings.get(id)
       if (!range) continue
       minStart = Math.min(minStart, range.startDate.getTime())
       maxEnd = Math.max(maxEnd, range.endDate.getTime())

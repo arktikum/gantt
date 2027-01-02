@@ -51,6 +51,7 @@ export type {
   ITaskPredicate,
   ISortConfig,
   IFilterConfig,
+  CriticalPathScope,
   ICriticalPathConfig,
   IGanttOptions,
 } from './types/index.ts'

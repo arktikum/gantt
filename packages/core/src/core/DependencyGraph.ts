@@ -62,7 +62,7 @@ export class DependencyGraph {
   }
 
   getPredecessors(taskId: TaskId): readonly IDependency[] {
-    return Array.from(this.incoming.get(taskId) ?? [], (id) => this.dependencies.get(id)!)
+    return this.getDependencies(this.incoming.get(taskId))
   }
 
   getPredecessorIds(taskId: TaskId): readonly TaskId[] {
@@ -70,7 +70,7 @@ export class DependencyGraph {
   }
 
   getSuccessors(taskId: TaskId): readonly IDependency[] {
-    return Array.from(this.outgoing.get(taskId) ?? [], (id) => this.dependencies.get(id)!)
+    return this.getDependencies(this.outgoing.get(taskId))
   }
 
   getSuccessorIds(taskId: TaskId): readonly TaskId[] {
@@ -150,6 +150,12 @@ export class DependencyGraph {
     }
 
     return false
+  }
+
+  private getDependencies(ids: ReadonlySet<DependencyId> = new Set()): readonly IDependency[] {
+    const dependencies: IDependency[] = []
+    for (const id of ids) dependencies.push(this.dependencies.get(id)!)
+    return dependencies
   }
 
   private ufEnsure(taskId: TaskId): void {

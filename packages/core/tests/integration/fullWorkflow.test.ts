@@ -7,7 +7,7 @@ import type { ICriticalPathResult } from '@/index.ts'
 import { createGantt, CriticalPathAnalyzer, DependencyGraph, TaskStore } from '@/index.ts'
 
 function computeCriticalPath(taskStore: TaskStore, dependencyGraph: DependencyGraph): ICriticalPathResult {
-  const analyzer = new CriticalPathAnalyzer(taskStore, { enabled: true, slackThreshold: 0 })
+  const analyzer = new CriticalPathAnalyzer(taskStore, { enabled: true, scope: 'chain', slackThreshold: 0 })
   return analyzer.analyze(dependencyGraph, allTaskIds(taskStore))
 }
 
@@ -424,7 +424,7 @@ describe('Integration: Critical Path with Simple FS Chains', () => {
     // Verify late dates equal early dates
     for (const taskId of ['a', 'b', 'c', 'd']) {
       const es: Date | undefined = criticalPath.earliest.get(taskId)?.startDate
-      const ls: Date | undefined= criticalPath.latest.get(taskId)?.startDate
+      const ls: Date | undefined = criticalPath.latest.get(taskId)?.startDate
 
       assert.equal(ls?.getTime(), es?.getTime(), `${taskId} LS should equal ES`)
     }

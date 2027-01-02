@@ -48,6 +48,10 @@ export class TaskTree {
     return this._items.get(taskId)?.children ?? []
   }
 
+  getRoots(): readonly TaskId[] {
+    return this._root.children
+  }
+
   getSiblings(taskId: TaskId): readonly TaskId[] {
     const item = this._items.get(taskId)
     if (!item) return []
@@ -91,8 +95,8 @@ export class TaskTree {
   }
 
   remove(taskId: TaskId): ReadonlyArray<TaskId> {
-    const task = this._items.get(taskId)!
-    const parent = task.parentId ? this._items.get(task.parentId)! : this._root
+    const { task } = this._items.get(taskId)!
+    const parent = this.resolveParent(task)
     const index = parent.children.indexOf(taskId)
     invariant(index != -1, 'Task not found in parent')
 
