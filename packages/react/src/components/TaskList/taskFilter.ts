@@ -1,11 +1,13 @@
 import type { CategoryId, GanttController, ITaskPredicate, TaskStore } from '@arktikum/gantt-core'
 
-import { missesDeadline } from '@arktikum/gantt-core'
+import { getToday, isLate, missesDeadline } from '@arktikum/gantt-core'
 
 /** A task has to match all of the conditions, and any of the values in a list */
 export interface TaskFilter {
   isCritical?: boolean
   isNotFinished?: boolean
+  /** Less is done than planned until today */
+  isLate?: boolean
   missesDeadline?: boolean
   categoryIds?: readonly CategoryId[]
   /** The values of text properties, by the id of the property */
@@ -28,6 +30,11 @@ export function getFilterPredicate(
   }
   if (isNotFinished) {
     conditions.push((task) => task.type === 'milestone' || (task.type === 'task' && !task.finished))
+  }
+  if (filter.isLate) {
+    const calendar = controller.getCalendar()
+    const today = getToday()
+    conditions.push((task) => isLate(task, calendar, today))
   }
   if (filter.missesDeadline) {
     conditions.push((task) => missesDeadline(task, taskStore.getTaskDates(task.id)!))

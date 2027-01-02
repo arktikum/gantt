@@ -37,6 +37,7 @@ function createTask(position: ILabelLayout['position']): ITaskComputed {
     isRelaxedCritical: false,
     isDelayed: false,
     missesDeadline: false,
+    isLate: false,
     layout: {
       taskId: TASK_ID,
       bar: { x: 0, y: 0, width: 200, height: 24, progressWidth: 0 },

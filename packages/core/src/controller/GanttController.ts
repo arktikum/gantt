@@ -6,6 +6,7 @@
  */
 
 import { CriticalPathAnalyzer, type ICriticalPathResult } from '@/calculations/CriticalPathAnalyzer.ts'
+import { isLate } from '@/calculations/isLate.ts'
 import { SummaryProgress } from '@/calculations/SummaryProgress.ts'
 import { TimelineCalculator } from '@/calculations/TimelineCalculator.ts'
 import { WorkingCalendar } from '@/calculations/WorkingCalendar.ts'
@@ -42,7 +43,7 @@ import {
   TimeScaleUnit,
   Unsubscribe,
 } from '@/types/index.ts'
-import { MS_PER_DAY } from '@/utils/date.ts'
+import { getToday, MS_PER_DAY } from '@/utils/date.ts'
 import { invariant } from '@/utils/invariant.ts'
 
 export class GanttController {
@@ -460,6 +461,7 @@ export class GanttController {
     const criticalPath = this.getCriticalPath(taskIds)
     const criticalTasks = criticalPath?.criticalPath ?? new Set()
     const delayedTasks = criticalPath?.delayed ?? new Set()
+    const today = getToday()
     return [...taskIds]
       .filter((id) => this.taskStore.has(id))
       .map((id) => {
@@ -483,6 +485,7 @@ export class GanttController {
           isRelaxedCritical: this.isRelaxedCritical(id, criticalPath),
           isDelayed: delayedTasks.has(id),
           missesDeadline: missesDeadline(task, dates),
+          isLate: isLate(task, this.calendar, today),
           progress,
           slack: slack !== undefined ? slack / MS_PER_DAY : undefined,
           layout: this.layoutEngine.computeTaskLayout(task, rowIndex, dates, progress ?? 0),

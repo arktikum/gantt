@@ -4,9 +4,13 @@ export const MS_PER_HOUR = 60 * 60 * 1000
 export const MS_PER_DAY = 24 * MS_PER_HOUR
 
 /** Timeline dates are UTC days, but today is the day in the user's time zone */
-export function isToday(date: Date): boolean {
+export function getToday(): Date {
   const now = new Date()
-  return sameDay(date, new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())))
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
+}
+
+export function isToday(date: Date): boolean {
+  return sameDay(date, getToday())
 }
 
 /** Compares UTC days, which are always 24 hours long */

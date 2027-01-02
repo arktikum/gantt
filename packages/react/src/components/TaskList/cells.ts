@@ -28,6 +28,7 @@ export interface CellSource {
   dates: ITaskComputed['dates']
   duration: number
   missesDeadline?: boolean
+  isLate?: boolean
   slack?: number
   progress?: number
   predecessors: string
@@ -50,7 +51,7 @@ export interface CellInput {
 export interface Cell {
   text?: string
   title?: string
-  /** Worse than the baseline or the deadline */
+  /** Worse than the plan, the baseline or the deadline */
   isLate?: boolean
   /** For the columns that can be edited */
   input?: CellInput
@@ -76,8 +77,19 @@ export function getCell(column: TaskListColumn, source: CellSource): Cell {
 }
 
 function getBuiltInCell(column: BuiltInColumn, source: CellSource): Cell {
-  const { task, dates, duration, missesDeadline, slack, progress, predecessors, baselineDates, delay, dateFormat } =
-    source
+  const {
+    task,
+    dates,
+    duration,
+    missesDeadline,
+    isLate,
+    slack,
+    progress,
+    predecessors,
+    baselineDates,
+    delay,
+    dateFormat,
+  } = source
   switch (column) {
     case 'start':
       return getDateCell(dates.startDate, dateFormat)
@@ -96,7 +108,9 @@ function getBuiltInCell(column: BuiltInColumn, source: CellSource): Cell {
     case 'slack':
       return slack === undefined ? {} : { text: DURATION_FORMAT.format(slack) }
     case 'progress':
-      return progress === undefined ? {} : { text: `${progress}%`, input: { type: 'number', value: String(progress) } }
+      return progress === undefined
+        ? {}
+        : { text: `${progress}%`, isLate, input: { type: 'number', value: String(progress) } }
     case 'predecessors':
       return { text: predecessors, title: predecessors, input: { type: 'text', value: predecessors, isOptional: true } }
     case 'baselineStart':

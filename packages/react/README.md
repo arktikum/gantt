@@ -79,7 +79,7 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 - `'numeric'` is like 01/05/2024
 - `'dateTime'` is like 01/05/2024, 02:20 PM. The time is also edited in the list. A whole day is shown without a time
 
-Pass `filter` and `onFilterChange`, and the header gets a menu where the user filters tasks by `categories` and text `properties`, or shows only the ones that are critical, not finished or miss their deadline:
+Pass `filter` and `onFilterChange`, and the header gets a menu where the user filters tasks by `categories` and text `properties`, or shows only the ones that are critical, not finished, late or miss their deadline:
 
 ```tsx
 const [filter, setFilter] = useState<TaskFilter>({})
@@ -89,7 +89,7 @@ const [filter, setFilter] = useState<TaskFilter>({})
 
 Tasks are checked when `filter` changes, so an edited task stays visible. Rows can't be moved while a filter is on. Set `filter` to `{}` when you load another plan.
 
-`'end'` is the last day of a task: a task until January 6 at 00:00 UTC ends on January 5. `'duration'` is in working days, which `timeline.workingDays` and `timeline.holidays` define. Progress is shown only for normal tasks.
+`'end'` is the last day of a task: a task until January 6 at 00:00 UTC ends on January 5. `'duration'` is in working days, which `timeline.workingDays` and `timeline.holidays` define. `'progress'` is red for a late task: the work until yesterday isn't done. For example, a task from Monday to Friday is late on Thursday if it's below 60%.
 
 `'slack'` is how many working days later a task can end without moving the end of the project or missing a deadline. If `criticalPath.scope` is `'chain'`, only the end of its chain counts. It's negative if the task is already too late. It's empty while the critical path is disabled, and for groups without links.
 

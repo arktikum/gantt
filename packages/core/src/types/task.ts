@@ -92,6 +92,8 @@ export interface ITaskComputed {
   readonly isRelaxedCritical: boolean
   readonly isDelayed: boolean
   readonly missesDeadline: boolean
+  /** Less is done than planned until today. Only for tasks, not for summaries and milestones. */
+  readonly isLate: boolean
   /** In percents. Unknown for milestones, and for summaries without tasks. */
   readonly progress?: number
   /** In working days. Unknown without the critical path, and for summaries without links. */

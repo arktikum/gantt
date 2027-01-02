@@ -11,7 +11,7 @@ Construction is the priority, but the features are useful for other teams too.
 | 1  | **Custom fields**, with grouping                                    | Trade (68%) and location (84%)                                        | Status, department, client, sprint |
 | 2  | **Baseline** and comparing two versions                             | Proving delays to the owner (89% use baselines, 68% compare versions) | Plan versus reality                |
 | 3  | **Print, PDF and Excel export**                                     | The schedule is often part of the contract                            | Status reports                     |
-| 4  | **Progress tracking**: status date, actual dates, late tasks        | Monthly or weekly updates                                             | Weekly status                      |
+| 4  | **Progress tracking**: status date, actual dates                    | Monthly or weekly updates                                             | Weekly status                      |
 | 5  | **People and crews on tasks**                                       | Crews and subcontractors (74%)                                        | Who does what                      |
 | 6  | **Several calendars**                                               | Different crews and shifts (63%)                                      | Part-time staff, other countries   |
 | 7  | **Costs**                                                           | Budget by task (79%)                                                  | Agencies, some IT                  |
@@ -33,8 +33,8 @@ Grouped by priority for users of Microsoft Project in general, so it differs fro
 
 | Missing feature                | What it does in Microsoft Project                                  | In Arktikum Gantt now                                                                                         | Survey            |
 | ------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ----------------- |
-| **Filter, sort and group**     | Shows only late tasks, one person's tasks, and so on               | Filters by status, text fields, critical, not finished, missed deadline. No sorting, grouping, other filters  | –                 |
-| **Progress tracking**          | Status date, actual dates, late tasks                              | Only % on tasks and summaries                                                                                 | –                 |
+| **Filter, sort and group**     | Shows only late tasks, one person's tasks, and so on               | Filters by status, text fields, critical, not finished, late, missed deadline. No sorting and grouping        | –                 |
+| **Progress tracking**          | Status date, actual dates                                          | % on tasks and summaries, late tasks are red                                                                  | –                 |
 | **Closing gaps**               | Tasks move earlier when the ones before them end earlier           | Auto-scheduling only moves tasks later. See [closing gaps](closing-gaps.md)                                   | –                 |
 | **Constraints**                | "Don't start before 10 March", when the materials arrive           | None. Needed once tasks can move earlier, so build it with closing gaps                                       | –                 |
 | **Notes and custom fields**    | Descriptions, status, department                                   | Texts, numbers and money, which the user adds. No notes, dates and lists of choices                           | 68% (trade codes) |

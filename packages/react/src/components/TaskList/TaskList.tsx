@@ -401,6 +401,7 @@ export function TaskList({
       dates: row.dates,
       duration: controller.getCalendar().getDuration(row.dates),
       missesDeadline: row.missesDeadline,
+      isLate: row.isLate,
       progress: row.progress,
       // It can change for all the rows at once, so they get it only when it's shown
       slack: columns?.includes('slack') ? row.slack : undefined,
