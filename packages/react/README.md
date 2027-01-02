@@ -100,6 +100,28 @@ Tasks are checked when `filter` changes, so an edited task stays visible. Rows c
 - `3SS` starts together with row 3. `FF` and `SF` work too
 - `3FS+2 days` starts 2 days after row 3 ends, and `3FS-1 day` starts 1 day before that. A part of a day needs a dot, like `3FS+1.5 days`
 
+### Grouping
+
+`useGrouping` shows the tasks in groups by their status or by a text property, like one group for each department:
+
+```tsx
+const [groupBy, setGroupBy] = useState<TaskGrouping | null>(null)
+const shown = useGrouping(gantt, taskStore, groupBy, categories)
+
+<Gantt controller={shown.controller} taskStore={shown.taskStore} editable={groupBy === null}>
+  ...
+  <Gantt.TaskList
+    filter={filter}
+    onFilterChange={setFilter}
+    groupBy={groupBy}
+    onGroupByChange={setGroupBy}
+  />
+```
+
+`onGroupByChange` adds "Group by" to the menu of the filter. `'status'` needs `categories`, and a text property is `'property:department'`.
+
+The groups are a copy of the plan, and changes in the copy would be lost, so turn editing off as above. The copy is created again when the plan changes. It has no critical path and no slack. Use `shown.controller` for the zoom and other buttons around the chart, and the original `gantt` for saving, export and undo.
+
 ### Custom properties
 
 Tasks can have their own properties, like a cost or a department. The values are in `properties` of a task:
@@ -132,7 +154,13 @@ The menu of the columns gets an item that opens the dialog, and a new property g
 
 ### Editing
 
-`editable` adds a menu to the header of the task list that creates a task, a milestone or a summary around the selected tasks, and a menu to the rows, where the user opens a task editor below the list, indents, outdents, moves or removes the task with its subtasks. It doesn't affect dragging in the chart:
+`editable` sets what the user can change:
+
+- `'chart'`, the default: everything on the chart, like moving and linking tasks, and dragging rows in the task list
+- `true`: also everything in the task list, with menus and shortcuts
+- `false`: nothing. The user can still select, collapse and filter tasks
+
+`true` adds a menu to the header of the task list that creates a task, a milestone or a summary around the selected tasks, and a menu to the rows, where the user opens a task editor below the list, indents, outdents, moves or removes the task with its subtasks:
 
 ```tsx
 <Gantt controller={gantt} taskStore={taskStore} editable>

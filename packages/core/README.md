@@ -75,6 +75,17 @@ gantt.setFilter((task) => task.type === 'task' && !task.finished)
 
 Tasks are checked only when you call it, so a task doesn't disappear while the user edits it. The filter only hides rows: dates, sums and the critical path still count all tasks.
 
+## Grouping
+
+`groupTasks` creates another plan only for viewing, where the tasks are in groups instead of their summaries. The given plan doesn't change:
+
+```ts
+const grouped = groupTasks(taskStore, (task) => task.properties?.floor?.toString())
+const groupedGantt = createGantt({ taskStore: grouped })
+```
+
+Tasks without a group are at the end, in "No value". Dependencies aren't copied.
+
 ## Deadlines
 
 Any task can have a `deadline`. It never moves the task, and `missesDeadline` of a visible task tells if it ends later. Like `endDate`, it's exclusive, so this task has to end on March 1:

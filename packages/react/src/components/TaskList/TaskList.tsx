@@ -6,6 +6,8 @@ import { CollapseIcon, IconButton, List, ListHeader, ListHeaderColumn, Sidebar }
 import { getPredecessorsError, getPredecessorsText, setPredecessors } from '@arktikum/gantt-core'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
+import type { TaskGrouping } from '@/hooks/index.ts'
+
 import { TaskEditor } from '@/components/TaskEditor/index.ts'
 import { setPropertyValue } from '@/components/TaskEditor/propertyValues.ts'
 import { getNewDeadline } from '@/components/TaskEditor/taskDates.ts'
@@ -87,6 +89,10 @@ export interface TaskListProps {
   filter?: TaskFilter
   /** Adds a menu to the header where the user changes `filter`. */
   onFilterChange?: (filter: TaskFilter) => void
+  /** The chosen grouping in the menu. `useGrouping` groups the tasks. */
+  groupBy?: TaskGrouping | null
+  /** Adds "Group by" to the menu of `onFilterChange`. */
+  onGroupByChange?: (groupBy: TaskGrouping | null) => void
   /** How the date columns look, `'short'` by default. `'dateTime'` also lets the user edit the times. */
   dateFormat?: TaskListDateFormat
   /** Adds a menu to the header where the user chooses `dateFormat`. */
@@ -114,6 +120,8 @@ export function TaskList({
   onColumnsChange,
   filter,
   onFilterChange,
+  groupBy = null,
+  onGroupByChange,
   dateFormat = 'short',
   onDateFormatChange,
   baselineStore,
@@ -128,7 +136,7 @@ export function TaskList({
   collapseIcon,
   emptyPlaceholder,
 }: TaskListProps) {
-  const { controller, taskStore, editable } = useGanttContext()
+  const { controller, taskStore, editable, chartEditable } = useGanttContext()
   const schedule = useAutoScheduling()
   const layout = useLayout()
   const visibleTasks = useVisibleTasks()
@@ -360,6 +368,8 @@ export function TaskList({
           categories={categories ?? NO_CATEGORIES}
           properties={properties}
           onChange={onFilterChange}
+          groupBy={groupBy}
+          onGroupByChange={onGroupByChange}
         />
       )}
       {onDateFormatChange && (
@@ -435,7 +445,7 @@ export function TaskList({
       onColumnChange: handleColumnChange,
       getColumnError,
       onColumnEditEnd: stopEditingColumn,
-      draggable: !controller.isFiltered && editingTaskId !== row.id && !(isActive && isEditingColumn),
+      draggable: chartEditable && !controller.isFiltered && editingTaskId !== row.id && !(isActive && isEditingColumn),
       onDragStart: handleDragStart,
       onDragOver: handleDragOver,
       onDrop: handleDrop,

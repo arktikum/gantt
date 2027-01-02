@@ -49,7 +49,7 @@ export function TaskBars({
   renderSummaryBar,
   renderMilestone,
 }: TaskBarsProps) {
-  const { controller, taskStore, autoScheduling } = useGanttContext()
+  const { controller, taskStore, chartEditable, autoScheduling } = useGanttContext()
   const visibleTasks = useVisibleTasks()
   const layout = useLayout()
   const { selectTask, selectRange, selectedTaskIds, clearSelection } = useSelection()
@@ -81,9 +81,9 @@ export function TaskBars({
   const handleDoubleClick = useCallback(
     (taskId: TaskId) => {
       onTaskDoubleClick?.(taskId)
-      controller.startEditing(taskId)
+      if (chartEditable) controller.startEditing(taskId)
     },
-    [onTaskDoubleClick, controller]
+    [onTaskDoubleClick, controller, chartEditable]
   )
 
   const handleBackgroundClick = useCallback(() => {
@@ -125,6 +125,7 @@ export function TaskBars({
 
   const selectedTask = selectedId !== null ? visibleTasks.find((it) => it.id === selectedId) : undefined
   const showIsland =
+    chartEditable &&
     isIslandOpen &&
     selectedTask != null &&
     selectedTask.task.type === 'task' &&
@@ -137,7 +138,7 @@ export function TaskBars({
         ref={backgroundRef}
         className={styles.taskBarsBackground}
         onClick={handleBackgroundClick}
-        onDoubleClick={handleBackgroundDoubleClick}
+        onDoubleClick={chartEditable ? handleBackgroundDoubleClick : undefined}
       />
       <div
         ref={containerRef}
@@ -160,7 +161,7 @@ export function TaskBars({
               isDragging: isBeingDragged,
               onClick: handleClick,
               onDoubleClick: handleDoubleClick,
-              onDragStart: startDrag,
+              onDragStart: chartEditable ? startDrag : undefined,
               onConnectionDragStart: handleConnectionDragStart,
               isConnectionTarget: isTarget,
               isConnectionDragging,
@@ -209,7 +210,7 @@ export function TaskBars({
             warning,
             onClick: handleClick,
             onDoubleClick: handleDoubleClick,
-            onDragStart: startDrag,
+            onDragStart: chartEditable ? startDrag : undefined,
             isDragging: isBeingDragged,
             onConnectionDragStart: handleConnectionDragStart,
             isConnectionTarget: isTarget,

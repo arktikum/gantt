@@ -50,3 +50,7 @@
   cursor: grabbing;
   opacity: 0.8;
 }
+
+:global(.view-only) .bar {
+  cursor: pointer;
+}

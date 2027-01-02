@@ -37,8 +37,12 @@ import { GanttContainer } from './GanttContainer.tsx'
 export interface GanttProps {
   controller: GanttController
   taskStore: TaskStore
-  /** Shortcuts for the selection, menus in the task list and editing of its cells. Doesn't affect dragging in the chart. */
-  editable?: boolean
+  /**
+   * - `'chart'` (by default): only changes on the chart, and dragging of rows in the task list
+   * - `true`: also shortcuts for the selection, menus in the task list and editing of its cells
+   * - `false`: nothing, the user can only look at the plan
+   */
+  editable?: boolean | 'chart'
   /** Moves the tasks after a changed one if they would start too early. Turning it on doesn't move anything. */
   autoScheduling?: boolean
   children?: ReactNode
@@ -84,14 +88,18 @@ export function Gantt({
 }
 
 function GanttRoot({ className, children }: { className?: string; children?: ReactNode }) {
+  const { chartEditable } = useGanttContext()
   const { selectedTaskIds } = useSelection()
   const { selectedDependencyId } = useDependencySelection()
   const handleKeyDown = useHotkeys()
-  const hasSelected = selectedTaskIds.size > 0 || selectedDependencyId !== null
+  const classNames = ['evg-gantt', styles.gantt]
+  if (selectedTaskIds.size > 0 || selectedDependencyId !== null) classNames.push('has-selected')
+  if (!chartEditable) classNames.push('view-only')
+  if (className) classNames.push(className)
 
   return (
     <div
-      className={`evg-gantt ${styles.gantt} ${hasSelected ? 'has-selected' : ''} ${className ?? ''}`}
+      className={classNames.join(' ')}
       style={CONNECTOR_CSS_VARS}
       tabIndex={-1}
       onKeyDown={handleKeyDown}

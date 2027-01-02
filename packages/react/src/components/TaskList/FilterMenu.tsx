@@ -4,6 +4,8 @@ import type { Key } from 'react'
 import { CloseIcon, FilterIcon, IconButton, Menu, MenuItem, MenuSection, SubMenu } from '@arktikum/components-react'
 import { useMemo } from 'react'
 
+import type { TaskGrouping } from '@/hooks/index.ts'
+
 import { useGanttContext } from '@/context/index.ts'
 
 import type { TaskFilter } from './taskFilter.ts'
@@ -17,6 +19,8 @@ interface FilterMenuProps {
   categories: readonly ITaskCategory[]
   properties: readonly ITaskProperty[]
   onChange: (filter: TaskFilter) => void
+  groupBy: TaskGrouping | null
+  onGroupByChange?: (groupBy: TaskGrouping | null) => void
 }
 
 export function FilterMenu(props: FilterMenuProps) {
@@ -40,7 +44,7 @@ export function FilterMenu(props: FilterMenuProps) {
 }
 
 /** Rendered only in the opened menu, because it looks for the values in all tasks */
-function FilterMenuItems({ filter, categories, properties, onChange }: FilterMenuProps) {
+function FilterMenuItems({ filter, categories, properties, onChange, groupBy, onGroupByChange }: FilterMenuProps) {
   const { controller, taskStore } = useGanttContext()
   const textProperties = useMemo(
     () =>
@@ -68,6 +72,23 @@ function FilterMenuItems({ filter, categories, properties, onChange }: FilterMen
     return renderItem(value, value, values?.includes(value), { properties })
   }
 
+  const renderGrouping = (name: string, value: TaskGrouping | null) => (
+    <CheckMenuItem
+      key={value}
+      checked={groupBy === value}
+      onClick={() => onGroupByChange?.(value)}
+    >
+      {name}
+    </CheckMenuItem>
+  )
+
+  const handleClear = () => {
+    onChange({})
+    onGroupByChange?.(null)
+  }
+
+  const hasFields = categories.length + textProperties.length > 0
+
   return (
     <>
       <MenuSection>
@@ -79,7 +100,7 @@ function FilterMenuItems({ filter, categories, properties, onChange }: FilterMen
           missesDeadline: !filter.missesDeadline,
         })}
       </MenuSection>
-      {categories.length + textProperties.length > 0 && (
+      {hasFields && (
         <MenuSection>
           {categories.length > 0 && (
             <SubMenu
@@ -104,13 +125,25 @@ function FilterMenuItems({ filter, categories, properties, onChange }: FilterMen
           ))}
         </MenuSection>
       )}
+      {hasFields && onGroupByChange && (
+        <MenuSection>
+          <SubMenu
+            label="Group by"
+            icon={<CheckMark checked={groupBy !== null} />}
+          >
+            {renderGrouping('None', null)}
+            {categories.length > 0 && renderGrouping('Status', 'status')}
+            {textProperties.map(({ id, name }) => renderGrouping(name, `property:${id}`))}
+          </SubMenu>
+        </MenuSection>
+      )}
       <MenuSection>
         <MenuItem
           icon={<CloseIcon />}
-          disabled={!controller.isFiltered}
-          onClick={() => onChange({})}
+          disabled={!controller.isFiltered && groupBy === null}
+          onClick={handleClear}
         >
-          Clear filter
+          Clear
         </MenuItem>
       </MenuSection>
     </>

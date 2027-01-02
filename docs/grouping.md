@@ -1,6 +1,6 @@
 # Grouping
 
-Status: design, not implemented.
+Status: steps 1, 2 and 3 are done.
 
 **Priorities: speed and simple code.** The controller and `TaskStore` don't change.
 
@@ -53,18 +53,18 @@ The dates, the progress, the bars and the collapsing of groups work without new 
 ## Code
 
 - **Core:** a function `groupTasks(taskStore, getGroup)`, which returns the new `TaskStore`. `getGroup` returns the name of the group for a task, so grouping by a field and by status work the same way.
-- **React:** a hook `useGrouping(controller, taskStore, groupBy)`, which returns the controller and the store to show. It builds them again when the real plan changes.
+- **React:** a hook `useGrouping(controller, taskStore, groupBy, categories)`, which returns the controller and the store to show. It also copies the links between tasks. It builds them again when the real plan changes.
 - **React:** `groupBy` and `onGroupByChange` of the task list, like `filter` and `onFilterChange`.
-- **React:** a new prop `readOnly` of `<Gantt>`, which turns off all changes. `editable={false}` isn't enough: the user can still move, resize and link bars, add tasks on the chart, use the panel of a selected task and drag rows in the list. It's also the default, so a new meaning would break the apps that don't set it.
+- **React:** `editable={false}` turns off all changes. By default, `editable` is `'chart'`: the user can change tasks on the chart, but not in the list.
 
 ## Speed
 
-A test version groups 10,000 tasks in 11 ms, and 100,000 in 112 ms. It happens once, when the user chooses the field. Then scrolling is the same as in a normal plan.
+Grouping 10,000 tasks takes 13 ms, and 100,000 take 117 ms. It happens once, when the user chooses the field. Then scrolling is the same as in a normal plan.
 
 ## Steps
 
 1. `groupTasks` in core, with tests.
-2. The prop `readOnly`.
+2. `editable={false}`, which turns off all changes.
 3. The hook and the "Group by" menu.
 4. A new field type with a fixed list of choices. Otherwise "Electrical" and "electrical" are two groups.
 

@@ -180,3 +180,11 @@
   height: 14px;
   opacity: 1;
 }
+
+:global(.view-only) .bar {
+  cursor: pointer;
+}
+
+:global(.view-only) .resizeHandle {
+  display: none;
+}

@@ -16,7 +16,14 @@ import {
   type Theme,
   useBrowserTheme,
 } from '@arktikum/components-site'
-import { Gantt, type TaskFilter, type TaskListColumn, type TaskListDateFormat } from '@arktikum/gantt-react'
+import {
+  Gantt,
+  type TaskFilter,
+  type TaskGrouping,
+  type TaskListColumn,
+  type TaskListDateFormat,
+  useGrouping,
+} from '@arktikum/gantt-react'
 import { parseProject } from '@arktikum/ms-project-file'
 import { type ChangeEvent, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
@@ -63,6 +70,7 @@ export function App() {
   const [properties, setProperties] = useState<readonly ITaskProperty[]>(PROPERTIES)
   const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end', 'baselineStart', 'baselineEnd'])
   const [filter, setFilter] = useState<TaskFilter>({})
+  const [groupBy, setGroupBy] = useState<TaskGrouping | null>(null)
   const [dateFormat, setDateFormat] = useState<TaskListDateFormat>('short')
   const [sidebarWidth, setSidebarWidth] = useState<number>()
   const [criticalPathEnabled, setCriticalPathEnabled] = useState(true)
@@ -108,6 +116,8 @@ export function App() {
     return { gantt, taskStore }
   }, [tasks, dependencies, importedBaselines, projectCalendar])
 
+  const shown = useGrouping(gantt, taskStore, groupBy, CATEGORIES)
+
   const { undo, redo, reset: resetHistory } = useHistory(gantt)
   useHistoryHotkeys({ undo, redo })
 
@@ -143,6 +153,7 @@ export function App() {
   const handleSampleSizeChange = useCallback((e: ChangeEvent<HTMLSelectElement>) => {
     setSampleSize(Number(e.target.value))
     setFilter({})
+    setGroupBy(null)
     setImportedProject(null)
     setImportError(null)
   }, [])
@@ -157,6 +168,7 @@ export function App() {
         calendar: project,
       })
       setFilter({})
+      setGroupBy(null)
       setImportError(null)
     } catch (error) {
       setImportError(error instanceof Error ? error.message : String(error))
@@ -166,6 +178,7 @@ export function App() {
   const handleRemoveAll = useCallback(() => {
     gantt.clear()
     setFilter({})
+    setGroupBy(null)
     // clear() emits no removal events, so the recorded actions no longer match the chart
     resetHistory()
   }, [gantt, resetHistory])
@@ -180,20 +193,20 @@ export function App() {
   }
 
   const handleZoomIn = useCallback(() => {
-    const config = gantt.getTimelineConfig()
-    gantt.setZoom(Math.min(config.pixelsPerUnit * 1.5, 200))
-  }, [gantt])
+    const config = shown.controller.getTimelineConfig()
+    shown.controller.setZoom(Math.min(config.pixelsPerUnit * 1.5, 200))
+  }, [shown.controller])
 
   const handleZoomOut = useCallback(() => {
-    const config = gantt.getTimelineConfig()
-    gantt.setZoom(Math.max(config.pixelsPerUnit / 1.5, 5))
-  }, [gantt])
+    const config = shown.controller.getTimelineConfig()
+    shown.controller.setZoom(Math.max(config.pixelsPerUnit / 1.5, 5))
+  }, [shown.controller])
 
   const handleUnitChange = useCallback(
     (e: ChangeEvent<HTMLSelectElement>) => {
-      gantt.setTimeScaleUnit(e.target.value as TimeScaleUnit)
+      shown.controller.setTimeScaleUnit(e.target.value as TimeScaleUnit)
     },
-    [gantt]
+    [shown.controller]
   )
 
   return (
@@ -238,9 +251,9 @@ export function App() {
 
       <Body style={{ padding: '8px' }}>
         <Gantt
-          controller={gantt}
-          taskStore={taskStore}
-          editable
+          controller={shown.controller}
+          taskStore={shown.taskStore}
+          editable={groupBy === null}
           autoScheduling={autoScheduling}
           taskListCollapsible={false}
         >
@@ -254,6 +267,8 @@ export function App() {
                 onColumnsChange={setColumns}
                 filter={filter}
                 onFilterChange={setFilter}
+                groupBy={groupBy}
+                onGroupByChange={setGroupBy}
                 dateFormat={dateFormat}
                 onDateFormatChange={setDateFormat}
                 baselineStore={baselines.shownStore}
@@ -348,7 +363,7 @@ export function App() {
 
             <FloatingToolbarField label="Scale:">
               <Select
-                value={gantt.getTimelineConfig().unit}
+                value={shown.controller.getTimelineConfig().unit}
                 onChange={handleUnitChange}
                 title="Time scale"
               >
@@ -397,10 +412,10 @@ export function App() {
           <FloatingToolbarDivider />
 
           <FloatingToolbarSection>
-            <Button onClick={() => gantt.expandAll()}>Expand all</Button>
-            <Button onClick={() => gantt.collapseAll()}>Collapse all</Button>
+            <Button onClick={() => shown.controller.expandAll()}>Expand all</Button>
+            <Button onClick={() => shown.controller.collapseAll()}>Collapse all</Button>
             <Button onClick={handleRemoveAll}>Remove all</Button>
-            <Button onClick={() => gantt.scrollToToday()}>Today</Button>
+            <Button onClick={() => shown.controller.scrollToToday()}>Today</Button>
             <Button onClick={() => setCriticalPathEnabled((prev) => !prev)}>
               {criticalPathEnabled ? 'Hide critical path' : 'Show critical path'}
             </Button>

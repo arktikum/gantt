@@ -46,3 +46,7 @@
 .right.withBridge::before {
   right: 100%;
 }
+
+:global(.view-only) .dot {
+  display: none;
+}

@@ -21,7 +21,7 @@ export interface MilestoneMarkerProps {
   isDragging: boolean
   onClick: (taskId: TaskId, e: React.MouseEvent) => void
   onDoubleClick: (taskId: TaskId) => void
-  onDragStart: (taskId: TaskId, type: DragType, clientX: number) => void
+  onDragStart?: (taskId: TaskId, type: DragType, clientX: number) => void
   onConnectionDragStart?: (taskId: TaskId, side: ConnectionSide, clientX: number, clientY: number) => void
   isConnectionTarget?: boolean
   isConnectionDragging?: boolean
@@ -54,7 +54,7 @@ export const MilestoneMarker = memo(function MilestoneMarker({
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return
-    onDragStart(task.id, 'move', e.clientX)
+    onDragStart?.(task.id, 'move', e.clientX)
   }
 
   const { handleLeftMouseDown, handleTargetEnter, handleTargetLeave } = useConnectionInteraction({

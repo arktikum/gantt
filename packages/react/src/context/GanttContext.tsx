@@ -10,7 +10,10 @@ import type { GanttComponents } from '@/types/components.ts'
 export interface GanttContextValue {
   controller: GanttController
   taskStore: TaskStore
+  /** Also menus, shortcuts and editing in the task list */
   editable: boolean
+  /** Changes on the chart, and dragging of rows in the task list */
+  chartEditable: boolean
   autoScheduling: boolean
   containerRef: RefObject<HTMLDivElement>
   components?: GanttComponents
@@ -21,7 +24,7 @@ const GanttContext = createContext<GanttContextValue | null>(null)
 export interface GanttProviderProps {
   controller: GanttController
   taskStore: TaskStore
-  editable?: boolean
+  editable?: boolean | 'chart'
   autoScheduling?: boolean
   components?: GanttComponents
   children: ReactNode
@@ -30,7 +33,7 @@ export interface GanttProviderProps {
 export function GanttProvider({
   controller,
   taskStore,
-  editable = false,
+  editable = 'chart',
   autoScheduling = false,
   components,
   children,
@@ -38,7 +41,15 @@ export function GanttProvider({
   const containerRef = useRef<HTMLDivElement>(null)
 
   const value = useMemo(
-    () => ({ controller, taskStore, editable, autoScheduling, containerRef, components }),
+    () => ({
+      controller,
+      taskStore,
+      editable: editable === true,
+      chartEditable: editable !== false,
+      autoScheduling,
+      containerRef,
+      components,
+    }),
     [controller, taskStore, editable, autoScheduling, components]
   )
 

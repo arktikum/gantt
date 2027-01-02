@@ -1,9 +1,9 @@
 import type { GanttController } from '@/controller/GanttController.ts'
-import type { IDependency, IDependencyInput, IGanttEventMap, ITaskChange, ITaskUpdate, Task } from '@/types/index.ts'
+import type { IDependency, IGanttEventMap, ITaskChange, ITaskUpdate, Task } from '@/types/index.ts'
 
+import { toDependencyInput } from '@/core/toDependencyInput.ts'
 import { toTaskInput } from '@/core/toTaskInput.ts'
 import { createHistory, type IHistory, type IHistoryAction, IWritableHistory } from '@/history/history.ts'
-import { MS_PER_DAY } from '@/utils/date.ts'
 
 export interface IBoundHistory extends IHistory {
   dispose(): void
@@ -174,8 +174,4 @@ function toTaskUpdate(task: Task): ITaskUpdate {
     properties: task.properties ?? null,
     deadline: task.deadline ?? null,
   }
-}
-
-function toDependencyInput(dependency: IDependency): IDependencyInput {
-  return { ...dependency, lag: dependency.lag / MS_PER_DAY }
 }
