@@ -5,7 +5,7 @@
  * sorted list — all updated in-place on every add/remove/update.
  */
 
-import type { ITaskInput, ITaskPosition, ITaskUpdate, Task, TaskId, TaskType } from '@/types/index.ts'
+import type { ITaskInput, ITaskPosition, ITaskPredicate, ITaskUpdate, Task, TaskId, TaskType } from '@/types/index.ts'
 
 import { TaskList } from '@/core/TaskList.ts'
 import { TaskTree } from '@/core/TaskTree.ts'
@@ -36,6 +36,10 @@ export class TaskStore {
 
   private timings = new Map<TaskId, ITimeRange>()
   private collapsedIds = new Set<TaskId>()
+  private collapsedIdsBeforeFilter: Set<TaskId> | null = null
+  /** Keeps the removed tasks too, so they are still hidden when the removal is undone */
+  private nonMatchingIds = new Set<TaskId>()
+  private nonMatchingSize = 0
 
   add(input: ITaskInput): Task {
     return this.insertAfter(input)
@@ -47,13 +51,6 @@ export class TaskStore {
     invariant(!this.tasks.has(id), `Task with id "${id}" already exists`)
     const task = this.createTask(id, input)
     return this.insertTaskAfter(task, afterId)
-  }
-
-  insertBefore(input: ITaskInput, beforeId?: TaskId): Task {
-    const id = input.id ?? this.generateId()
-    invariant(!this.tasks.has(id), `Task with id "${id}" already exists`)
-    const task = this.createTask(id, input)
-    return this.insertTaskBefore(task, beforeId)
   }
 
   addMany(inputs: readonly ITaskInput[]): readonly Task[] {
@@ -102,6 +99,7 @@ export class TaskStore {
     for (const removedId of removed) {
       this.timings.delete(removedId)
       this.collapsedIds.delete(removedId)
+      if (!this.matchesFilter(removedId)) this.nonMatchingSize--
     }
 
     const parent = task.parentId !== null ? this.tasks.get(task.parentId) : null
@@ -167,6 +165,9 @@ export class TaskStore {
     this.flatList.clear()
     this.timings.clear()
     this.collapsedIds.clear()
+    this.collapsedIdsBeforeFilter = null
+    this.nonMatchingIds.clear()
+    this.nonMatchingSize = 0
   }
 
   getChildren(taskId: TaskId): readonly TaskId[] {
@@ -266,30 +267,45 @@ export class TaskStore {
 
   expandAll(): void {
     this.collapsedIds.clear()
-    this.flatList.clear()
-    this.flatList.add(...this.tasks.allIds())
+    this.updateVisibleTasks()
   }
 
   collapseAll(): void {
-    const tasks = this.tasks.getAll()
-    for (const task of tasks) {
+    for (const task of this.tasks.getAll()) {
       if (task.type === 'summary') {
         this.collapsedIds.add(task.id)
       }
     }
+    this.updateVisibleTasks()
+  }
 
-    this.flatList.clear()
-    // Tasks come in tree order, so a parent's visibility is settled before its children are visited
-    for (const task of tasks) {
-      const parentId = task.parentId
-      const hidden =
-        parentId !== null &&
-        this.tasks.has(parentId) &&
-        (this.collapsedIds.has(parentId) || !this.flatList.has(parentId))
-      if (!hidden) {
-        this.flatList.add(task.id)
-      }
+  get isFiltered(): boolean {
+    return this.collapsedIdsBeforeFilter !== null
+  }
+
+  get matchingSize(): number {
+    return this.size - this.nonMatchingSize
+  }
+
+  matchesFilter(taskId: TaskId): boolean {
+    return !this.nonMatchingIds.has(taskId)
+  }
+
+  /** Shows only the tasks that match, with their parents, or all tasks again for null */
+  setFilter(predicate: ITaskPredicate | null): void {
+    const nonMatching = predicate ? this.getAll().filter((task) => !predicate(task)) : []
+    this.nonMatchingIds = new Set(nonMatching.map(({ id }) => id))
+    this.nonMatchingSize = nonMatching.length
+
+    if (predicate) {
+      // The matches must be visible, and the user gets the collapsed tasks back after the filter
+      this.collapsedIdsBeforeFilter ??= this.collapsedIds
+      this.collapsedIds = new Set()
+    } else {
+      this.collapsedIds = this.collapsedIdsBeforeFilter ?? this.collapsedIds
+      this.collapsedIdsBeforeFilter = null
     }
+    this.updateVisibleTasks()
   }
 
   isVisible(taskId: TaskId): boolean {
@@ -297,45 +313,41 @@ export class TaskStore {
   }
 
   private insertTaskAfter(task: Task, relativeId?: TaskId | null): Task {
-    const anchor = relativeId === undefined ? this.tasks.add(task) : this.tasks.addAfter(task, relativeId)
-    this.showTask(task, anchor)
+    if (relativeId === undefined) this.tasks.add(task)
+    else this.tasks.addAfter(task, relativeId)
+
+    if (!this.matchesFilter(task.id)) this.nonMatchingSize++
+
+    // The filter hides the parents until one of their subtasks matches
+    for (const id of [...this.ancestors(task.id).toReversed(), task.id]) {
+      if (this.tasks.has(id) && !this.isVisible(id) && !this.isHidden(id)) this.showTask(id)
+    }
     this.updateDates(task)
     return task
   }
 
-  private insertTaskBefore(task: Task, relativeId?: TaskId): Task {
-    const anchor = relativeId === undefined ? this.tasks.add(task) : this.tasks.addBefore(task, relativeId)
-    this.showTask(task, anchor)
-    this.updateDates(task)
-    return task
+  private showTask(taskId: TaskId): void {
+    let index = this.tasks.getIndex(taskId) - 1
+    while (index >= 0 && !this.isVisible(this.tasks.getAt(index)!)) index--
+
+    const previousId = this.tasks.getAt(index)
+    this.flatList.addAt(previousId === undefined ? 0 : this.flatList.getIndex(previousId) + 1, taskId)
   }
 
-  private showTask(task: Task, relativeId: TaskId | null): void {
-    if (this.isHidden(task.id)) {
-      return
-    }
-
-    let anchor = relativeId
-    while (anchor !== null && !this.flatList.has(anchor)) {
-      anchor = this.tasks.get(anchor)?.parentId ?? null
-    }
-
-    if (anchor === null) {
-      // No visible predecessor: insert at the very beginning.
-      this.flatList.addAt(0, task.id)
-    } else {
-      this.flatList.addAfter(anchor, task.id)
+  private updateVisibleTasks(): void {
+    this.flatList.clear()
+    for (const id of this.tasks.allIds()) {
+      if (!this.isHidden(id)) this.flatList.add(id)
     }
   }
 
   private isHidden(taskId: TaskId): boolean {
-    for (const ancestorId of this.ancestors(taskId)) {
-      if (this.collapsedIds.has(ancestorId)) {
-        return true
-      }
-    }
+    return !this.passesFilter(taskId) || this.ancestors(taskId).some((id) => this.collapsedIds.has(id))
+  }
 
-    return false
+  /** A parent passes together with its subtasks */
+  private passesFilter(taskId: TaskId): boolean {
+    return this.matchesFilter(taskId) || this.getChildren(taskId).some((id) => this.passesFilter(id))
   }
 
   private updateDates(task: Task): void {

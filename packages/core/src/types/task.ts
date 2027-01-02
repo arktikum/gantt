@@ -82,8 +82,10 @@ export interface ITaskComputed {
   readonly dates: ITimeRange
   readonly level: number // hierarchy depth (0 = root)
   readonly rowIndex: number // visual row position
-  readonly isVisible: boolean // false if ancestor is collapsed
+  readonly isVisible: boolean // false in a collapsed summary, or if the filter hides it
   readonly isCollapsed: boolean
+  /** False for a summary that is visible only because of its subtasks */
+  readonly matchesFilter: boolean
   readonly isCritical: boolean
   readonly isRelaxedCritical: boolean
   readonly isDelayed: boolean

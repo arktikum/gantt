@@ -46,15 +46,7 @@ export type { IBarLayout, ILabelLayout, ITaskLayout, IPoint, IDependencyPath } f
 
 export type { IGanttEventMap, IRemovedTask, ITaskChange, Unsubscribe, IEventEmitter } from './types/index.ts'
 
-export type {
-  ITaskComparator,
-  ITaskPredicate,
-  ISortConfig,
-  IFilterConfig,
-  CriticalPathScope,
-  ICriticalPathConfig,
-  IGanttOptions,
-} from './types/index.ts'
+export type { ITaskPredicate, CriticalPathScope, ICriticalPathConfig, IGanttOptions } from './types/index.ts'
 
 export {
   DEFAULT_TIMELINE_CONFIG,

@@ -141,6 +141,22 @@ describe('bindHistory()', () => {
     )
   })
 
+  test('should keep tasks hidden by the filter after undoing a removal', () => {
+    taskStore.clear()
+    taskStore.addMany([
+      { id: 'group', name: 'Group', type: 'summary' },
+      { id: 'match', name: 'Match', parentId: 'group' },
+      { id: 'hidden', name: 'Hidden', parentId: 'group' },
+    ])
+    gantt.setFilter(({ id }) => id === 'match')
+
+    assertUndoRedo(() => gantt.removeTask('group'))
+
+    history.back()
+    assert.deepEqual(snapshot().visible, ['group', 'match'])
+    assert.equal(gantt.matchingTaskCount, 1)
+  })
+
   test('should restore a removed subtree with a single event', () => {
     gantt.removeTask('p')
     let count = 0

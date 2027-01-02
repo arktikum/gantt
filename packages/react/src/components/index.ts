@@ -20,7 +20,13 @@ export { getTaskBarStyle, MilestoneMarker, SummaryBar, TaskBar, TaskBars } from 
 export type { MilestoneMarkerProps, SummaryBarProps, TaskBarProps, TaskBarsProps } from './TaskBars/index.ts'
 
 export { TaskList, TaskListRow } from './TaskList/index.ts'
-export type { TaskListColumn, TaskListDateFormat, TaskListProps, TaskListRowProps } from './TaskList/index.ts'
+export type {
+  TaskFilter,
+  TaskListColumn,
+  TaskListDateFormat,
+  TaskListProps,
+  TaskListRowProps,
+} from './TaskList/index.ts'
 
 export { TimelineHeader } from './TimelineHeader/index.ts'
 export type { TimelineHeaderCellProps, TimelineHeaderGroupProps, TimelineHeaderProps } from './TimelineHeader/index.ts'

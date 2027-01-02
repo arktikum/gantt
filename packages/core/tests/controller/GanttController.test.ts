@@ -437,6 +437,23 @@ describe('GanttController', () => {
     )
   })
 
+  test('should filter tasks only once and deselect hidden ones', () => {
+    gantt.addTasks([
+      { id: 'done', name: 'Done', finished: true },
+      { id: 'open', name: 'Open' },
+    ])
+    gantt.selectTask('done')
+
+    gantt.setFilter((task) => task.type === 'task' && !task.finished)
+    gantt.updateTask('open', { finished: true })
+
+    assert.deepEqual(
+      gantt.visibleTasks.map(({ id }) => id),
+      ['open']
+    )
+    assert.equal(gantt.getSelectedTaskIds().size, 0)
+  })
+
   describe('dependencies between nested tasks', () => {
     beforeEach(() => {
       gantt.addTasks([

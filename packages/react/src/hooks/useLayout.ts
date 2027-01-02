@@ -4,6 +4,17 @@ import { useEffect, useReducer } from 'react'
 
 import { useGantt } from './useGantt.ts'
 
+const EVENTS = [
+  'viewport:changed',
+  'collapse:changed',
+  'tasks:added',
+  'tasks:removed',
+  'tasks:updated',
+  'timeline:changed',
+  'tasks:moved',
+  'filter:changed',
+] as const
+
 /**
  * Subscribe to layout/virtualization changes and get the current IVirtualizedResult
  */
@@ -12,22 +23,8 @@ export function useLayout(): IVirtualizedResult {
   const [, forceUpdate] = useReducer((x: number) => x + 1, 0)
 
   useEffect(() => {
-    const unsub1 = controller.on('viewport:changed', forceUpdate)
-    const unsub2 = controller.on('collapse:changed', forceUpdate)
-    const unsub3 = controller.on('tasks:added', forceUpdate)
-    const unsub4 = controller.on('tasks:removed', forceUpdate)
-    const unsub5 = controller.on('tasks:updated', forceUpdate)
-    const unsub6 = controller.on('timeline:changed', forceUpdate)
-    const unsub7 = controller.on('tasks:moved', forceUpdate)
-    return () => {
-      unsub1()
-      unsub2()
-      unsub3()
-      unsub4()
-      unsub5()
-      unsub6()
-      unsub7()
-    }
+    const unsubscribes = EVENTS.map((event) => controller.on(event, forceUpdate))
+    return () => unsubscribes.forEach((unsubscribe) => unsubscribe())
   }, [controller])
 
   return controller.getLayout()

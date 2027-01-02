@@ -50,6 +50,7 @@ export interface IGanttEventMap {
     readonly dependencyIds: readonly DependencyId[]
     readonly dependencies: readonly IDependency[]
   }
+  'filter:changed': {}
   /** Everything changed until `batch:finished` is one step in the history */
   'batch:started': {}
   'batch:finished': {}
@@ -60,14 +61,12 @@ export interface IGanttEventMap {
   'timeline:changed': {
     readonly config: ITimelineConfig
   }
-  'layout:computed': {
-  }
+  'layout:computed': {}
   'collapse:changed': {
     readonly taskId: TaskId
     readonly isCollapsed: boolean
   }
-  'selection:changed': {
-  }
+  'selection:changed': {}
   'dependencySelection:changed': {
     readonly dependencyId: DependencyId | null
   }

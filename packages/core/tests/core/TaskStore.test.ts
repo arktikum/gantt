@@ -404,6 +404,58 @@ describe('TaskStore', () => {
     })
   })
 
+  describe('filter', () => {
+    beforeEach(() => {
+      store.addMany([
+        { id: 'floor1', name: 'Floor 1', type: 'summary' },
+        { id: 'cables1', name: 'Cables', parentId: 'floor1' },
+        { id: 'walls1', name: 'Walls', parentId: 'floor1' },
+        { id: 'floor2', name: 'Floor 2', type: 'summary' },
+        { id: 'walls2', name: 'Walls', parentId: 'floor2' },
+      ])
+    })
+
+    test('should show matches with their parents, also in collapsed summaries', () => {
+      store.setCollapsed('floor1', true)
+
+      store.setFilter(({ id }) => id === 'cables1')
+      assert.deepEqual(visibleTaskIds(store), ['floor1', 'cables1'])
+      assert.equal(store.matchesFilter('floor1'), false)
+      assert.equal(store.matchingSize, 1)
+
+      store.setFilter(null)
+      assert.deepEqual(visibleTaskIds(store), ['floor1', 'floor2', 'walls2'])
+    })
+
+    test('should show new tasks at their place', () => {
+      store.setFilter(({ id }) => id === 'cables1')
+
+      store.add({ id: 'new', name: 'New', parentId: 'floor1' })
+      store.add({ id: 'last', name: 'Last' })
+
+      assert.deepEqual(visibleTaskIds(store), ['floor1', 'cables1', 'new', 'last'])
+    })
+
+    test('should keep tasks hidden after expanding, collapsing and moving', () => {
+      store.setFilter(({ id }) => id === 'cables1')
+
+      store.setCollapsed('floor1', true)
+      store.setCollapsed('floor1', false)
+      store.expandAll()
+      store.moveTask('floor1', null, 'floor2')
+
+      assert.deepEqual(visibleTaskIds(store), ['floor1', 'cables1'])
+    })
+
+    test('should show the hidden parent of a match that is moved into it', () => {
+      store.setFilter(({ id }) => id === 'cables1')
+
+      store.moveTask('cables1', 'floor2', null)
+
+      assert.deepEqual(visibleTaskIds(store), ['floor1', 'floor2', 'cables1'])
+    })
+  })
+
   describe('clear()', () => {
     test('should remove all tasks', () => {
       store.add({ id: 't1', name: 'Task 1', startDate: new Date(), endDate: new Date() })

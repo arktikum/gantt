@@ -28,3 +28,8 @@
   color: var(--ark-text-muted);
   user-select: none;
 }
+
+.notMatching {
+  --ark-text: var(--ark-text-muted);
+  --ark-text-secondary: var(--ark-text-muted);
+}

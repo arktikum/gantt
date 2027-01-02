@@ -65,6 +65,16 @@ Dates are read in UTC, so `'2024-01-01'` is the same day in every time zone. Jav
 
 Set `timeline.snapTo` to `'hour'` or `'day'` to make dragged tasks snap to whole UTC hours or days in every time scale. In a custom renderer, pass dragged dates through `gantt.getTimeline().snapDate(date)`.
 
+## Filter
+
+`gantt.setFilter()` shows only the tasks that match, together with the summaries above them. `null` shows all tasks again:
+
+```ts
+gantt.setFilter((task) => task.type === 'task' && !task.finished)
+```
+
+Tasks are checked only when you call it, so a task doesn't disappear while the user edits it. The filter only hides rows: dates, sums and the critical path still count all tasks.
+
 ## Critical path
 
 `criticalPath.scope` sets what a critical task delays: the end of the whole `'project'` (by default) or only of its own `'chain'` of linked tasks. `gantt.setCriticalPathScope()` switches it.

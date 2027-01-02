@@ -32,6 +32,7 @@ function createTask(position: ILabelLayout['position']): ITaskComputed {
     rowIndex: 0,
     isVisible: true,
     isCollapsed: false,
+    matchesFilter: true,
     isCritical: false,
     isRelaxedCritical: false,
     isDelayed: false,

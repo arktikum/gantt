@@ -29,6 +29,7 @@ import {
   ITaskComputed,
   ITaskInput,
   ITaskInsertion,
+  ITaskPredicate,
   ITaskUpdate,
   ITimelineConfig,
   IViewport,
@@ -123,6 +124,19 @@ export class GanttController {
 
   get taskCount(): number {
     return this.taskStore.size
+  }
+
+  /** Without the summaries that are visible only because of their subtasks */
+  get matchingTaskCount(): number {
+    return this.taskStore.matchingSize
+  }
+
+  get isFiltered(): boolean {
+    return this.taskStore.isFiltered
+  }
+
+  get isCriticalPathEnabled(): boolean {
+    return this.criticalPathAnalyzer.getConfig().enabled
   }
 
   get dependencyCount(): number {
@@ -359,6 +373,21 @@ export class GanttController {
     this.recalculate()
   }
 
+  /**
+   * Shows only the tasks that match, together with the summaries above them, or all tasks for null.
+   * The tasks are checked only once, so they don't disappear while the user edits them.
+   */
+  setFilter(predicate: ITaskPredicate | null): void {
+    if (!predicate && !this.isFiltered) return
+
+    this.taskStore.setFilter(predicate)
+
+    // Otherwise the user could remove selected tasks that are hidden
+    if ([...this._selectedTaskIds].some((id) => !this.taskStore.isVisible(id))) this.clearSelection()
+    this.recalculate()
+    this.events.emit('filter:changed', {})
+  }
+
   setViewport(viewport: Partial<IViewport>): void {
     const prev = this._viewport
     const next = { ...prev, ...viewport }
@@ -421,9 +450,7 @@ export class GanttController {
         const task = this.taskStore.get(id)!
         const dates = this.taskStore.getTaskDates(id)!
         const rowIndex = this.taskStore.getIndex(id)
-        const isCritical = criticalTasks.has(id)
         const slack = criticalPath?.taskSlack.get(id)
-        const isTerminal = isCritical && this.isCriticalTerminalTask(task.id, criticalPath)
 
         return {
           id,
@@ -434,13 +461,19 @@ export class GanttController {
           rowIndex,
           isVisible: this.taskStore.isVisible(id),
           isCollapsed: this.taskStore.isCollapsed(id),
-          isCritical: isCritical,
-          isRelaxedCritical: isCritical && (!isTerminal || this.isLastTaskInProject(task.id)),
+          matchesFilter: this.taskStore.matchesFilter(id),
+          isCritical: criticalTasks.has(id),
+          isRelaxedCritical: this.isRelaxedCritical(id, criticalPath),
           isDelayed: delayedTasks.has(id),
           slack: slack !== undefined ? slack / MS_PER_DAY : undefined,
           layout: this.layoutEngine.computeTaskLayout(task, rowIndex, dates),
         }
       })
+  }
+
+  private isRelaxedCritical(taskId: TaskId, criticalPath: ICriticalPathResult | null): boolean {
+    if (!criticalPath?.criticalPath.has(taskId)) return false
+    return !this.isCriticalTerminalTask(taskId, criticalPath) || this.isLastTaskInProject(taskId)
   }
 
   private isCriticalTerminalTask(taskId: TaskId, criticalPath: ICriticalPathResult | null): boolean {
@@ -599,6 +632,13 @@ export class GanttController {
 
   setTimeScaleUnit(unit: TimeScaleUnit): void {
     this.setTimelineConfig({ unit })
+  }
+
+  /** The tasks with `isRelaxedCritical`, also the ones outside of the viewport */
+  getCriticalTaskIds(): ReadonlySet<TaskId> {
+    const criticalPath = this.getCriticalPath(new Set(this.taskStore.getAll().map(({ id }) => id)))
+    const ids = [...(criticalPath?.criticalPath ?? [])]
+    return new Set(ids.filter((id) => this.isRelaxedCritical(id, criticalPath)))
   }
 
   setCriticalPathEnabled(enabled: boolean): void {

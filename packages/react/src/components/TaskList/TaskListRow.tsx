@@ -49,6 +49,8 @@ export interface TaskListRowProps extends ColumnEditingProps {
   isSelected: boolean
   isEditing: boolean
   isCollapsed: boolean
+  /** A summary that doesn't match is gray, it only shows the place of its subtasks */
+  matchesFilter?: boolean
   hasChildren: boolean
   dropPosition?: ListDropPosition | null
   onClick: (taskId: TaskId, e: React.MouseEvent) => void
@@ -86,6 +88,7 @@ export const TaskListRow = memo(function TaskListRow({
   isSelected,
   isEditing,
   isCollapsed,
+  matchesFilter = true,
   hasChildren,
   dropPosition,
   onClick,
@@ -106,7 +109,7 @@ export const TaskListRow = memo(function TaskListRow({
   onDrop,
   onDragEnd,
 }: TaskListRowProps) {
-  return (
+  const row = (
     <ListItem
       id={task.id}
       level={level}
@@ -176,4 +179,6 @@ export const TaskListRow = memo(function TaskListRow({
       ))}
     </ListItem>
   )
+
+  return matchesFilter ? row : <div className={styles.notMatching}>{row}</div>
 })

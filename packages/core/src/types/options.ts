@@ -6,22 +6,11 @@
 import { DependencyGraph, TaskStore } from '@/core'
 import { MS_PER_DAY } from '@/utils/date.ts'
 
-import type { ITaskComputed } from './task.ts'
+import type { Task } from './task.ts'
 import type { ITimelineConfig } from './timeline.ts'
 import type { IVirtualizationConfig } from './viewport.ts'
 
-export type ITaskComparator = (a: ITaskComputed, b: ITaskComputed) => number
-
-export type ITaskPredicate = (task: ITaskComputed) => boolean
-
-export interface ISortConfig {
-  readonly comparator: ITaskComparator
-  readonly direction: 'asc' | 'desc'
-}
-
-export interface IFilterConfig {
-  readonly predicate: ITaskPredicate
-}
+export type ITaskPredicate = (task: Task) => boolean
 
 /** Critical tasks move the end of the whole project, or only the end of their own chain of linked tasks */
 export type CriticalPathScope = 'project' | 'chain'
@@ -35,8 +24,6 @@ export interface ICriticalPathConfig {
 export interface IGanttOptions {
   readonly timeline?: Partial<ITimelineConfig>
   readonly virtualization?: Partial<IVirtualizationConfig>
-  readonly sorting?: ISortConfig
-  readonly filtering?: IFilterConfig
   readonly criticalPath?: Partial<ICriticalPathConfig>
   readonly taskStore?: TaskStore
   readonly dependencyGraph?: DependencyGraph

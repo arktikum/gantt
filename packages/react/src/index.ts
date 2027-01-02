@@ -85,6 +85,7 @@ export type {
   SummaryBarProps,
   TaskBarProps,
   TaskBarsProps,
+  TaskFilter,
   TaskListColumn,
   TaskListDateFormat,
   TaskListProps,

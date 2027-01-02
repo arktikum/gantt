@@ -16,7 +16,7 @@ import {
   type Theme,
   useBrowserTheme,
 } from '@arktikum/components-site'
-import { Gantt, type TaskListColumn, type TaskListDateFormat } from '@arktikum/gantt-react'
+import { Gantt, type TaskFilter, type TaskListColumn, type TaskListDateFormat } from '@arktikum/gantt-react'
 import { parseProject } from '@arktikum/ms-project-file'
 import { type ChangeEvent, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
@@ -62,6 +62,7 @@ export function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [properties, setProperties] = useState<readonly ITaskProperty[]>(PROPERTIES)
   const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end', 'baselineStart', 'baselineEnd'])
+  const [filter, setFilter] = useState<TaskFilter>({})
   const [dateFormat, setDateFormat] = useState<TaskListDateFormat>('short')
   const [sidebarWidth, setSidebarWidth] = useState<number>()
   const [criticalPathEnabled, setCriticalPathEnabled] = useState(true)
@@ -141,6 +142,7 @@ export function App() {
 
   const handleSampleSizeChange = useCallback((e: ChangeEvent<HTMLSelectElement>) => {
     setSampleSize(Number(e.target.value))
+    setFilter({})
     setImportedProject(null)
     setImportError(null)
   }, [])
@@ -154,6 +156,7 @@ export function App() {
         baselines: toBaselines(project),
         calendar: project,
       })
+      setFilter({})
       setImportError(null)
     } catch (error) {
       setImportError(error instanceof Error ? error.message : String(error))
@@ -162,6 +165,7 @@ export function App() {
 
   const handleRemoveAll = useCallback(() => {
     gantt.clear()
+    setFilter({})
     // clear() emits no removal events, so the recorded actions no longer match the chart
     resetHistory()
   }, [gantt, resetHistory])
@@ -248,6 +252,8 @@ export function App() {
                 onPropertiesChange={setProperties}
                 columns={columns}
                 onColumnsChange={setColumns}
+                filter={filter}
+                onFilterChange={setFilter}
                 dateFormat={dateFormat}
                 onDateFormatChange={setDateFormat}
                 baselineStore={baselines.shownStore}

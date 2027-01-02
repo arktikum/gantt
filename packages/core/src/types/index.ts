@@ -47,15 +47,7 @@ export type { IBarLayout, ILabelLayout, ITaskLayout, IPoint, IDependencyPath } f
 export type { IGanttEventMap, IRemovedTask, ITaskChange, Unsubscribe, IEventEmitter } from './events.ts'
 
 // Options types
-export type {
-  ITaskComparator,
-  ITaskPredicate,
-  ISortConfig,
-  IFilterConfig,
-  CriticalPathScope,
-  ICriticalPathConfig,
-  IGanttOptions,
-} from './options.ts'
+export type { ITaskPredicate, CriticalPathScope, ICriticalPathConfig, IGanttOptions } from './options.ts'
 
 // Default configurations
 export {

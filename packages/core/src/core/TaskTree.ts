@@ -80,18 +80,13 @@ export class TaskTree {
     this._items.get(task.id)!.task = task
   }
 
-  add(task: Task): TaskId | null {
-    return this.addAtPosition(task, this.resolveParent(task).children.length)
+  add(task: Task): void {
+    this.addAtPosition(task, this.resolveParent(task).children.length)
   }
 
-  addAfter(task: Task, afterId: TaskId | null): TaskId | null {
+  addAfter(task: Task, afterId: TaskId | null): void {
     const parent = this.resolveParent(task)
-    return this.addAtPosition(task, afterId === null ? 0 : parent.children.indexOf(afterId) + 1)
-  }
-
-  addBefore(task: Task, beforeId: TaskId): TaskId | null {
-    const parent = this.resolveParent(task)
-    return this.addAtPosition(task, parent.children.indexOf(beforeId))
+    this.addAtPosition(task, afterId === null ? 0 : parent.children.indexOf(afterId) + 1)
   }
 
   remove(taskId: TaskId): ReadonlyArray<TaskId> {
@@ -126,24 +121,20 @@ export class TaskTree {
     return this._items.get(task.parentId) ?? this._root
   }
 
-  private addAtPosition(task: Task, position: number): TaskId | null {
+  private addAtPosition(task: Task, position: number): void {
     const parent = this.resolveParent(task)
     const children = parent.children
 
-    let relativeId: TaskId | null
     let flatIndex: number
 
     if (position > 0) {
       const prevSibling = children[position - 1]!
       const prevSubtree = this.collectSubtree(prevSibling, [])
       const prevEnd = prevSubtree[prevSubtree.length - 1]!
-      relativeId = prevEnd
       flatIndex = this._order.getIndex(prevEnd) + 1
     } else if (parent.id === ROOT_ID) {
-      relativeId = null
       flatIndex = 0
     } else {
-      relativeId = parent.id
       flatIndex = this._order.getIndex(parent.id) + 1
     }
 
@@ -157,8 +148,6 @@ export class TaskTree {
     })
 
     this._order.addAt(flatIndex, task.id)
-
-    return relativeId
   }
 
   private collectSubtree(taskId: TaskId, subtree: Array<TaskId>): ReadonlyArray<TaskId> {

@@ -24,6 +24,7 @@ import { useVisibleTasks } from '@/hooks/useVisibleTasks.ts'
 
 import type { TaskListColumn } from './columns.ts'
 import type { TaskListDateFormat } from './dateFormats.ts'
+import type { TaskFilter } from './taskFilter.ts'
 import type { TaskListRowProps } from './TaskListRow.tsx'
 
 import { AddTaskMenu } from './AddTaskMenu.tsx'
@@ -42,7 +43,10 @@ import {
 import { ColumnsMenu } from './ColumnsMenu.tsx'
 import { getColumnUpdate, getDelay } from './columnValues.ts'
 import { getDroppedTaskPosition, getDropPosition } from './dropPosition.ts'
+import { FilterMenu } from './FilterMenu.tsx'
+import { FilterStatus } from './FilterStatus.tsx'
 import { FormatMenu } from './FormatMenu.tsx'
+import { getFilterPredicate } from './taskFilter.ts'
 import styles from './TaskList.module.css'
 import { TaskListRow } from './TaskListRow.tsx'
 import { useActiveCell } from './useActiveCell.ts'
@@ -56,6 +60,7 @@ const SCROLL_AXES = ['y'] as const
 // The rows are virtualized here, so the list gets them as a single item and just scrolls it natively.
 const LIST_ITEMS = ['rows'] as const
 
+const NO_CATEGORIES: readonly ITaskCategory[] = []
 const NO_PROPERTIES: readonly ITaskProperty[] = []
 
 export interface TaskListProps {
@@ -74,6 +79,13 @@ export interface TaskListProps {
   columns?: readonly TaskListColumn[]
   /** Adds a menu to the header where the user shows and hides `columns`. */
   onColumnsChange?: (columns: TaskListColumn[]) => void
+  /**
+   * Hides the other tasks. They are checked when the filter changes, not when the tasks do,
+   * so pass the same object until the user changes it, and `{}` to show all tasks.
+   */
+  filter?: TaskFilter
+  /** Adds a menu to the header where the user changes `filter`. */
+  onFilterChange?: (filter: TaskFilter) => void
   /** How the date columns look, `'short'` by default. `'dateTime'` also lets the user edit the times. */
   dateFormat?: TaskListDateFormat
   /** Adds a menu to the header where the user chooses `dateFormat`. */
@@ -99,6 +111,8 @@ export function TaskList({
   onPropertiesChange,
   columns: chosenColumns,
   onColumnsChange,
+  filter,
+  onFilterChange,
   dateFormat = 'short',
   onDateFormatChange,
   baselineStore,
@@ -157,6 +171,10 @@ export function TaskList({
   const [dropTarget, setDropTarget] = useState<{ taskId: TaskId; position: ListDropPosition } | null>(null)
 
   useEffect(() => setCurrentWidth(width), [width])
+
+  useEffect(() => {
+    if (filter) controller.setFilter(getFilterPredicate(filter, controller))
+  }, [controller, filter])
 
   useScrollSync(content?.parentElement ?? null, { axes: SCROLL_AXES })
 
@@ -330,6 +348,14 @@ export function TaskList({
 
   const headerActions = (
     <>
+      {filter && onFilterChange && (
+        <FilterMenu
+          filter={filter}
+          categories={categories ?? NO_CATEGORIES}
+          properties={properties}
+          onChange={onFilterChange}
+        />
+      )}
       {onDateFormatChange && (
         <FormatMenu
           dateFormat={dateFormat}
@@ -385,6 +411,7 @@ export function TaskList({
       isSelected: selectedTaskIds.has(row.id),
       isEditing: editingTaskId === row.id,
       isCollapsed: row.isCollapsed,
+      matchesFilter: row.matchesFilter,
       hasChildren: row.children.length > 0,
       dropPosition: dropTarget?.taskId === row.id ? dropTarget.position : null,
       onClick: handleRowClick,
@@ -399,7 +426,7 @@ export function TaskList({
       onColumnChange: handleColumnChange,
       getColumnError,
       onColumnEditEnd: stopEditingColumn,
-      draggable: editingTaskId !== row.id && !(isActive && isEditingColumn),
+      draggable: !controller.isFiltered && editingTaskId !== row.id && !(isActive && isEditingColumn),
       onDragStart: handleDragStart,
       onDragOver: handleDragOver,
       onDrop: handleDrop,
@@ -420,7 +447,9 @@ export function TaskList({
       <List
         header={
           <ListHeader
-            title={title}
+            title={
+              controller.isFiltered && onFilterChange ? <FilterStatus onClear={() => onFilterChange({})} /> : title
+            }
             actions={headerActions}
           >
             {columns?.map((column) => (
