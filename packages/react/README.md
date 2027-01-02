@@ -152,7 +152,7 @@ The name and the columns are also edited in the list itself, by a double click o
 - `Tab` and `Shift+Tab` save the value and edit the next or the previous one in the row
 - `Escape` cancels
 
-A new start moves the task and keeps its working days. A new end changes its duration, and a new duration changes its end. The dates, the duration and the progress of a summary can't be edited, because they come from its subtasks. A milestone has only a start and predecessors.
+A new start moves the task and keeps its working days. A new end changes its duration, and a new duration changes its end. The dates, the duration and the progress of a summary can't be edited, because they come from its subtasks. Long subtasks count more for the progress. A milestone has only a start and predecessors.
 
 Wrong predecessors, like a missing row or tasks that are linked in a circle, aren't saved: the input stays open and shows what is wrong.
 

@@ -41,7 +41,7 @@ export class LayoutEngine {
     this.config = { ...DEFAULT_VIRTUALIZATION_CONFIG, ...config }
   }
 
-  computeTaskLayout(task: Task, rowIndex: number, dates: ITimeRange): ITaskLayout {
+  computeTaskLayout(task: Task, rowIndex: number, dates: ITimeRange, progress: number): ITaskLayout {
     const { rowHeight } = this.config
     const barHeight = rowHeight - BAR_VERTICAL_PADDING * 2
     const y = rowIndex * rowHeight
@@ -49,7 +49,6 @@ export class LayoutEngine {
     const barX = this.timeline.dateToPixel(dates.startDate)
     const barWidth = Math.max(this.timeline.dateToPixel(dates.endDate) - barX, MIN_BAR_WIDTH)
 
-    const progress = task.type == 'task' ? task.progress : 0
     const progressWidth = barWidth * (progress / 100)
 
     const bar: IBarLayout = {

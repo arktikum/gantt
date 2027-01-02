@@ -70,6 +70,10 @@ export const SummaryBar = memo(function SummaryBar({
       onMouseEnter={handleTargetEnter}
       onMouseMove={handleTargetEnter}
     >
+      <div
+        className={styles.progress}
+        style={{ width: task.layout.bar.progressWidth }}
+      />
       <ConnectorDot
         side="left"
         withBridge

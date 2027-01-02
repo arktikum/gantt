@@ -92,6 +92,8 @@ export interface ITaskComputed {
   readonly isRelaxedCritical: boolean
   readonly isDelayed: boolean
   readonly missesDeadline: boolean
+  /** In percents. Unknown for milestones, and for summaries without tasks. */
+  readonly progress?: number
   /** In working days. Unknown without the critical path, and for summaries without links. */
   readonly slack?: number
   readonly layout: ITaskLayout

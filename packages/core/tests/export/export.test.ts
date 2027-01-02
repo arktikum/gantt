@@ -36,7 +36,7 @@ describe('export', () => {
     assert.deepEqual(toCsv(gantt, taskStore).split('\r\n'), [
       '\uFEFF#,Name,Level,Start,End,Duration (days),Deadline,Progress,Predecessors',
       '1,Launch,1,2024-01-12,2024-01-12,0,,,',
-      '2,"Walls, ""north"" & <south>",1,2024-01-05,2024-01-09,3,,,',
+      '2,"Walls, ""north"" & <south>",1,2024-01-05,2024-01-09,3,,33%,',
       "3,'=1+1,2,2024-01-05,2024-01-08,2,2024-01-11,50%,",
       '4,Dämmung,2,2024-01-09,2024-01-09,1,,0%,3',
     ])
@@ -57,7 +57,7 @@ describe('export', () => {
       const rows = toCsv(gantt, taskStore, properties).split('\r\n')
       assert.ok(rows[0]!.endsWith(',Predecessors,Cost,Trade'))
       assert.ok(rows[1]!.endsWith(',,,'))
-      assert.ok(rows[2]!.endsWith(',,120.5,'))
+      assert.ok(rows[2]!.endsWith(',33%,,120.5,'))
       assert.ok(rows[3]!.endsWith(",,100.5,'=Walls"))
     })
 

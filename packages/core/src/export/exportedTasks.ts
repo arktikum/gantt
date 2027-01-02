@@ -45,7 +45,7 @@ export function getExportedTasks(
       end: dates && getLastDay(dates),
       duration: dates && Number(calendar.getDuration(dates).toFixed(2)),
       deadline: task.deadline && getLastDay(getDeadlineDay(task.deadline)),
-      progress: task.type === 'task' ? task.progress : undefined,
+      progress: controller.getProgress(task.id),
       predecessors: getPredecessorsText(controller, taskStore, task.id),
       propertyValues: valuesByProperty.map((values) => values.get(task.id)),
     }

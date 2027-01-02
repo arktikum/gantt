@@ -17,7 +17,9 @@ export function toMsProject(
   title: string
 ): MsProject {
   const workingTime = new WorkingTime({ calendar, minutesPerDay })
-  const tasks = taskStore.getAll().map((task) => toMsProjectTask(task, taskStore, baselineStores, workingTime))
+  const tasks = taskStore
+    .getAll()
+    .map((task) => toMsProjectTask(task, controller, taskStore, baselineStores, workingTime))
 
   return {
     title,
@@ -42,6 +44,7 @@ export function toMsProject(
 
 function toMsProjectTask(
   task: Task,
+  controller: GanttController,
   taskStore: TaskStore,
   baselineStores: readonly TaskStore[],
   workingTime: WorkingTime
@@ -63,7 +66,7 @@ function toMsProjectTask(
     durationMinutes: dates && workingTime.getDuration(dates),
     constraint: { type: 'ASAP' },
     deadline: task.deadline && workingTime.toProjectDeadline(task.deadline),
-    percentComplete: task.type === 'task' ? task.progress : 0,
+    percentComplete: controller.getProgress(task.id) ?? 0,
     workMinutes: 0,
     priority: 500,
     assignments: [],

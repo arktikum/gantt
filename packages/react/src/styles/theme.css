@@ -14,6 +14,7 @@
   --gantt-bar-progress: #7c3aed;
   --gantt-bar-progress-muted: rgb(228 228 228 / 0.87);
   --gantt-bar-summary: #9ca3af;
+  --gantt-bar-summary-progress: #6b7280;
   --gantt-bar-milestone: #f59e0b;
   --gantt-bar-critical: #ef4444;
   --gantt-bar-critical-muted: rgb(228 228 228 / 0.87);

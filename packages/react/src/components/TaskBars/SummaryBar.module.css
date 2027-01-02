@@ -31,6 +31,16 @@
   background: var(--gantt-bar-bg-muted);
 }
 
+.progress {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gantt-bar-summary-progress);
+}
+
+:global(.has-selected) .summaryBar:not(.selected) .progress {
+  background: var(--gantt-bar-progress-muted);
+}
+
 /* Extends the clickable area, since the bar itself is too thin to hit comfortably. */
 .summaryBar::before {
   content: '';

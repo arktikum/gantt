@@ -6,6 +6,7 @@
  */
 
 import { CriticalPathAnalyzer, type ICriticalPathResult } from '@/calculations/CriticalPathAnalyzer.ts'
+import { SummaryProgress } from '@/calculations/SummaryProgress.ts'
 import { TimelineCalculator } from '@/calculations/TimelineCalculator.ts'
 import { WorkingCalendar } from '@/calculations/WorkingCalendar.ts'
 import { missesDeadline } from '@/core/deadline.ts'
@@ -51,6 +52,7 @@ export class GanttController {
   private readonly timeline: TimelineCalculator
   private calendar: WorkingCalendar
   private criticalPathAnalyzer: CriticalPathAnalyzer
+  private summaryProgress: SummaryProgress
 
   private layoutEngine: LayoutEngine
   private virtualization: VirtualizationController
@@ -90,6 +92,7 @@ export class GanttController {
       },
       this.calendar
     )
+    this.summaryProgress = new SummaryProgress(this.taskStore, this.calendar)
 
     const virtConfig: IVirtualizationConfig = {
       ...DEFAULT_VIRTUALIZATION_CONFIG,
@@ -206,9 +209,16 @@ export class GanttController {
       const current = this.taskStore.update(id, update)
       if (previous && current) {
         changes.push({ previous, current })
-        for (const changedId of [id, ...this.taskStore.ancestors(id)]) this.criticalPathAnalyzer.clearDates(changedId)
+        this.summaryProgress.clear(id)
+
+        for (const changedId of [id, ...this.taskStore.ancestors(id)]) {
+          this.criticalPathAnalyzer.clearDates(changedId)
+        }
+
         // The deadline of a summary also limits its subtasks
-        if (previous.deadline !== current.deadline) this.criticalPathAnalyzer.clear(id)
+        if (previous.deadline !== current.deadline) {
+          this.criticalPathAnalyzer.clear(id)
+        }
       }
     }
 
@@ -227,6 +237,9 @@ export class GanttController {
     // Ancestors and positions must be resolved while the removed tasks are still in the store
     const ancestorIds = ids.flatMap((id) => this.taskStore.ancestors(id))
     const removedTasks = this.collectRemovedTasks(ids)
+    for (const id of ids) {
+      this.summaryProgress.clear(id)
+    }
     const removed = this.taskStore.removeMany(ids)
     const removedDependencies: IDependency[] = []
 
@@ -454,6 +467,7 @@ export class GanttController {
         const dates = this.taskStore.getTaskDates(id)!
         const rowIndex = this.taskStore.getIndex(id)
         const slack = criticalPath?.taskSlack.get(id)
+        const progress = this.getProgress(id)
 
         return {
           id,
@@ -469,8 +483,9 @@ export class GanttController {
           isRelaxedCritical: this.isRelaxedCritical(id, criticalPath),
           isDelayed: delayedTasks.has(id),
           missesDeadline: missesDeadline(task, dates),
+          progress,
           slack: slack !== undefined ? slack / MS_PER_DAY : undefined,
-          layout: this.layoutEngine.computeTaskLayout(task, rowIndex, dates),
+          layout: this.layoutEngine.computeTaskLayout(task, rowIndex, dates, progress ?? 0),
         }
       })
   }
@@ -585,6 +600,13 @@ export class GanttController {
     return this.timeline
   }
 
+  /** In percents. Unknown for milestones, and for summaries without tasks. */
+  getProgress(taskId: TaskId): number | undefined {
+    const task = this.taskStore.get(taskId)
+    if (task?.type === 'task') return task.progress
+    return task?.type === 'summary' ? this.summaryProgress.get(taskId) : undefined
+  }
+
   getCalendar(): WorkingCalendar {
     return this.calendar
   }
@@ -599,6 +621,7 @@ export class GanttController {
     if (updates.workingDays || updates.holidays || updates.workingHours) {
       this.calendar = new WorkingCalendar(this.timeline.config)
       this.criticalPathAnalyzer.setCalendar(this.calendar)
+      this.summaryProgress = new SummaryProgress(this.taskStore, this.calendar)
     }
 
     this.recalculate()
@@ -784,6 +807,7 @@ export class GanttController {
     this.taskStore.clear()
     this.dependencyGraph.clear()
     this.criticalPathAnalyzer.reset()
+    this.summaryProgress = new SummaryProgress(this.taskStore, this.calendar)
     this.clearSelection()
     this.clearDependencySelection()
     this.recalculate()
@@ -816,6 +840,7 @@ export class GanttController {
   }
 
   private invalidateTaskCache(taskId: TaskId): void {
+    this.summaryProgress.clear(taskId)
     for (const id of [taskId, ...this.taskStore.ancestors(taskId)]) {
       this.criticalPathAnalyzer.clear(id)
     }
