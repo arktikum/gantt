@@ -552,6 +552,16 @@ describe('GanttController', () => {
       assert.deepEqual(criticalIds(), ['a', 'b'])
     })
 
+    test('should return slack in working days', () => {
+      gantt.addTasks([
+        { id: 'friday', name: 'Until Friday', startDate: '2024-01-01', endDate: '2024-01-06' },
+        { id: 'tuesday', name: 'Until Tuesday', startDate: '2024-01-01', endDate: '2024-01-10' },
+      ])
+
+      assert.equal(visibleTask('friday')?.slack, 2)
+      assert.equal(visibleTask('tuesday')?.slack, 0)
+    })
+
     test('should refresh critical path when another task becomes the last one', () => {
       gantt.addTasks([
         { id: 'a', name: 'A', startDate: '2024-01-01', endDate: '2024-01-05' },

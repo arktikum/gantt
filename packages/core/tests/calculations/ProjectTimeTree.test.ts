@@ -55,6 +55,16 @@ describe('critical path of the project', () => {
     assert.deepEqual(getSlackInDays(), { planning: 0, plan: 2, approve: 0, design: 0, sketch: 0, review: 2 })
   })
 
+  test('should return negative slack for a task that overlaps the next one', () => {
+    addTask('before', 1, 6)
+    addSummary('phase')
+    addTask('first', 4, 8, 'phase')
+    addTask('second', 4, 7, 'phase')
+    graph.add({ predecessorId: 'before', successorId: 'phase' })
+
+    assert.deepEqual(getSlackInDays(), { before: -2, phase: 0, first: 0, second: 1 })
+  })
+
   test('should take the smallest slack of subtasks for a summary', () => {
     addTask('before', 1, 3)
     addSummary('phase')

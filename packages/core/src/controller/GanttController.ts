@@ -39,6 +39,7 @@ import {
   TimeScaleUnit,
   Unsubscribe,
 } from '@/types/index.ts'
+import { MS_PER_DAY } from '@/utils/date.ts'
 import { invariant } from '@/utils/invariant.ts'
 
 export class GanttController {
@@ -421,6 +422,7 @@ export class GanttController {
         const dates = this.taskStore.getTaskDates(id)!
         const rowIndex = this.taskStore.getIndex(id)
         const isCritical = criticalTasks.has(id)
+        const slack = criticalPath?.taskSlack.get(id)
         const isTerminal = isCritical && this.isCriticalTerminalTask(task.id, criticalPath)
 
         return {
@@ -435,6 +437,7 @@ export class GanttController {
           isCritical: isCritical,
           isRelaxedCritical: isCritical && (!isTerminal || this.isLastTaskInProject(task.id)),
           isDelayed: delayedTasks.has(id),
+          slack: slack !== undefined ? slack / MS_PER_DAY : undefined,
           layout: this.layoutEngine.computeTaskLayout(task, rowIndex, dates),
         }
       })

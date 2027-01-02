@@ -87,6 +87,8 @@ export interface ITaskComputed {
   readonly isCritical: boolean
   readonly isRelaxedCritical: boolean
   readonly isDelayed: boolean
+  /** In working days. Unknown without the critical path, and for summaries without links. */
+  readonly slack?: number
   readonly layout: ITaskLayout
 }
 

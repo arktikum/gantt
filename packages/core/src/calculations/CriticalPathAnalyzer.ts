@@ -87,8 +87,9 @@ export class CriticalPathAnalyzer {
 
       if (es && ls) {
         const groupId = dependencyGraph.getTaskGroupId(taskId) ?? taskId
-        const slack = ls.getTime() - es.getTime()
         const taskStart = this.dependencyTimeTree.getTiming(taskId).startDate
+        const slackStart = this.config.scope === 'project' ? taskStart : es
+        const slack = ls.getTime() - slackStart.getTime()
 
         taskSlack.set(taskId, slack)
 

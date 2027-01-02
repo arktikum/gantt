@@ -12,7 +12,13 @@ import { getShownEnd } from './columnValues.ts'
 import { formatDate, showsTime } from './dateFormats.ts'
 import { formatChange, formatNumber } from './numberFormats.ts'
 
-const DURATION_OPTIONS = { style: 'unit', unit: 'day', unitDisplay: 'long', maximumFractionDigits: 2 } as const
+const DURATION_OPTIONS = {
+  style: 'unit',
+  unit: 'day',
+  unitDisplay: 'long',
+  maximumFractionDigits: 2,
+  signDisplay: 'negative',
+} as const
 const DURATION_FORMAT = new Intl.NumberFormat(undefined, DURATION_OPTIONS)
 const DELAY_FORMAT = new Intl.NumberFormat(undefined, { ...DURATION_OPTIONS, signDisplay: 'exceptZero' })
 const FULL_DATE_FORMAT = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
@@ -21,6 +27,7 @@ export interface CellSource {
   task: Task
   dates: ITaskComputed['dates']
   duration: number
+  slack?: number
   predecessors: string
   baselineDates?: ITaskComputed['dates']
   delay?: number
@@ -67,7 +74,7 @@ export function getCell(column: TaskListColumn, source: CellSource): Cell {
 }
 
 function getBuiltInCell(column: BuiltInColumn, source: CellSource): Cell {
-  const { task, dates, duration, predecessors, baselineDates, delay, dateFormat } = source
+  const { task, dates, duration, slack, predecessors, baselineDates, delay, dateFormat } = source
   switch (column) {
     case 'start':
       return getDateCell(dates.startDate, dateFormat)
@@ -78,6 +85,8 @@ function getBuiltInCell(column: BuiltInColumn, source: CellSource): Cell {
         text: task.type === 'milestone' ? undefined : DURATION_FORMAT.format(duration),
         input: { type: 'number', value: String(Number(duration.toFixed(2))), step: 'any' },
       }
+    case 'slack':
+      return slack === undefined ? {} : { text: DURATION_FORMAT.format(slack) }
     case 'progress':
       return task.type === 'task'
         ? { text: `${task.progress}%`, input: { type: 'number', value: String(task.progress) } }

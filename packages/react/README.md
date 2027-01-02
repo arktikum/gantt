@@ -59,7 +59,7 @@ Slotted components: `Gantt.Toolbar`, `Gantt.Container`, `Gantt.TaskList`, `Gantt
 
 ### Task list columns
 
-The task list shows only the names by default. Pass `columns` to add `'start'`, `'end'`, `'duration'`, `'progress'` and `'predecessors'` in any order:
+The task list shows only the names by default. Pass `columns` to add `'start'`, `'end'`, `'duration'`, `'slack'`, `'progress'` and `'predecessors'` in any order:
 
 ```tsx
 <Gantt.TaskList columns={['start', 'end', 'duration', 'progress']} />
@@ -80,6 +80,8 @@ const [columns, setColumns] = useState<TaskListColumn[]>(['start', 'end'])
 - `'dateTime'` is like 01/05/2024, 02:20 PM. The time is also edited in the list. A whole day is shown without a time
 
 `'end'` is the last day of a task: a task until January 6 at 00:00 UTC ends on January 5. `'duration'` is in working days, which `timeline.workingDays` and `timeline.holidays` define. Progress is shown only for normal tasks.
+
+`'slack'` is how many working days later a task can end without moving the end of the project, or of its chain if `criticalPath.scope` is `'chain'`. It's negative if the task is already too late. It's empty while the critical path is disabled, and for groups without links.
 
 `'predecessors'` shows the links to the tasks before, by their row numbers, which also appear at the left side of the list:
 

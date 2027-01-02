@@ -57,6 +57,7 @@ export function getColumnUpdate(
     }
     case 'progress':
       return { progress: Number(value) }
+    case 'slack':
     case 'baselineStart':
     case 'baselineEnd':
     case 'delay':

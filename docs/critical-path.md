@@ -21,6 +21,10 @@ Status: built.
 - **Subtasks get the links of their summary:** if "Planning" is linked to "Design", the last task of "Planning" can be critical. Only FS and FF links are passed down, because SS and SF are about the start of the whole summary.
 - **Summaries without links aren't marked.** Otherwise one visible top summary would need all its tasks on every move of the mouse.
 
+## Slack column
+
+The task list has a "Slack" column, hidden by default. It shows how many working days later a task can end, and a negative number if the task is already too late. In the `chain` mode, the slack is within the chain of the task. The column is empty while the critical path is hidden, and for summaries without links.
+
 ## Speed
 
 Results are kept until something changes, so scrolling doesn't calculate them again. Moving a task can't change the tasks after it, so only the task itself and the ones calculated after it are dropped (`ProjectTimeTree.clearDates`). Changes of links and groups drop everything.
@@ -39,5 +43,4 @@ In milliseconds (median), before the change and now in the `project` mode:
 
 ## Later
 
-- A "Slack" column in the task list.
 - Links of summaries in the `chain` mode.
