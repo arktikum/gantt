@@ -12,7 +12,7 @@ Construction is the priority, but the features are useful for other teams too.
 | 2  | **Baseline** and comparing two versions                             | Proving delays to the owner (89% use baselines, 68% compare versions) | Plan versus reality                |
 | 3  | **Print, PDF and Excel export**                                     | The schedule is often part of the contract                            | Status reports                     |
 | 4  | **Progress tracking**: status date, actual dates, late tasks        | Monthly or weekly updates                                             | Weekly status                      |
-| 5  | **Deadlines, constraints**                                          | Contract dates, slack                                                 | Launch dates                       |
+| 5  | **Deadlines, constraints**                                          | Contract dates                                                        | Launch dates                       |
 | 6  | **People and crews on tasks**                                       | Crews and subcontractors (74%)                                        | Who does what                      |
 | 7  | **Several calendars**                                               | Different crews and shifts (63%)                                      | Part-time staff, other countries   |
 | 8  | **Costs**                                                           | Budget by task (79%)                                                  | Agencies, some IT                  |
@@ -35,7 +35,6 @@ Grouped by priority for users of Microsoft Project in general, so it differs fro
 | ------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ----------------- |
 | **Deadlines and constraints**  | "Must finish by 1 March", with a warning when it's missed          | None                                                                                                          | –                 |
 | **Filter, sort and group**     | Shows only late tasks, one person's tasks, and so on               | `sorting` and `filtering` options exist but do nothing                                                        | –                 |
-| **Project-wide critical path** | Shows what delays the final date, and how much slack each task has | For the whole project or for each linked chain. Slack is a column. See [critical path](critical-path.md)      | –                 |
 | **Progress tracking**          | Summary %, status date, actual dates, late tasks                   | Only % on normal tasks. Summaries have none                                                                   | –                 |
 | **Closing gaps**               | Tasks move earlier when the ones before them end earlier           | Auto-scheduling only moves tasks later. See [closing gaps](closing-gaps.md)                                   | –                 |
 | **Notes and custom fields**    | Descriptions, status, department                                   | Texts, numbers and money, which the user adds. No notes, dates and lists of choices                           | 68% (trade codes) |
