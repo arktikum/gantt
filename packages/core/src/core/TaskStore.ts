@@ -357,7 +357,8 @@ export class TaskStore {
     return this.matchesFilter(taskId) || this.getChildren(taskId).some((id) => this.passesFilter(id))
   }
 
-  private updateDates(task: Task): void {
+  /** `grownChildId` is the only subtask that changed, if it's new or got longer. Then the other ones don't matter. */
+  private updateDates(task: Task, grownChildId?: TaskId): void {
     const id = task.id
     const oldRange = this.timings.get(id)
 
@@ -370,19 +371,23 @@ export class TaskStore {
         break
       case 'summary': {
         const now = new Date()
-        this.timings.set(id, this.getUnion(this.getChildren(id)) ?? oldRange ?? { startDate: now, endDate: now })
+        const ids = grownChildId === undefined ? this.getChildren(id) : [id, grownChildId]
+        this.timings.set(id, this.getUnion(ids) ?? oldRange ?? { startDate: now, endDate: now })
         break
       }
     }
-    const newRange = this.timings.get(id)
+    const newRange = this.timings.get(id)!
 
     if (
-      newRange?.startDate.getTime() !== oldRange?.startDate.getTime() ||
-      newRange?.endDate.getTime() !== oldRange?.endDate.getTime()
+      newRange.startDate.getTime() !== oldRange?.startDate.getTime() ||
+      newRange.endDate.getTime() !== oldRange?.endDate.getTime()
     ) {
       const parent = task.parentId != null ? this.tasks.get(task.parentId) : null
       if (parent) {
-        this.updateDates(parent)
+        const hasGrown = !oldRange || (newRange.startDate <= oldRange.startDate && newRange.endDate >= oldRange.endDate)
+        // An empty summary has dates too, but they don't come from subtasks
+        const isOnlyChild = this.getChildren(parent.id).length === 1
+        this.updateDates(parent, hasGrown && !isOnlyChild ? id : undefined)
       }
     }
   }
