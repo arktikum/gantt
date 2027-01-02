@@ -30,6 +30,7 @@ import { type ChangeEvent, useCallback, useEffect, useLayoutEffect, useMemo, use
 import { Button } from '@/components/Button/index.ts'
 import { ExportButton } from '@/components/ExportButton/index.ts'
 import { ImportButton } from '@/components/ImportButton/index.ts'
+import { PrintButton } from '@/components/PrintButton/index.ts'
 import { type Baseline, useBaselines } from '@/hooks/useBaselines.ts'
 import { useHistory } from '@/hooks/useHistory.ts'
 import { useHistoryHotkeys } from '@/hooks/useHistoryHotkeys.ts'
@@ -209,6 +210,17 @@ export function App() {
     [shown.controller]
   )
 
+  const fileName = importedProject?.fileName.replace(/\.\w+$/, '') ?? 'Gantt'
+  const chartLayers = (
+    <>
+      <Gantt.Grid />
+      {baselines.shownStore && <Gantt.Baseline taskStore={baselines.shownStore} />}
+      <Gantt.TaskBars />
+      <Gantt.Deadlines />
+      <Gantt.Dependencies />
+    </>
+  )
+
   return (
     <Layout>
       <Favicon />
@@ -235,7 +247,23 @@ export function App() {
                 baselineStores={baselines.stores}
                 projectCalendar={projectCalendar}
                 properties={properties}
-                fileName={importedProject?.fileName.replace(/\.\w+$/, '') ?? 'Gantt'}
+                fileName={fileName}
+              />
+              <PrintButton
+                controller={shown.controller}
+                taskStore={shown.taskStore}
+                options={{
+                  title: fileName,
+                  taskList: {
+                    categories: CATEGORIES,
+                    properties,
+                    columns,
+                    dateFormat,
+                    baselineStore: baselines.shownStore,
+                  },
+                  layers: chartLayers,
+                  criticalPathScope,
+                }}
               />
               <IconButton
                 onClick={toggleTheme}
@@ -280,13 +308,7 @@ export function App() {
             )}
             <Gantt.Chart>
               <Gantt.TimelineHeader />
-              <Gantt.ScrollContainer>
-                <Gantt.Grid />
-                {baselines.shownStore && <Gantt.Baseline taskStore={baselines.shownStore} />}
-                <Gantt.TaskBars />
-                <Gantt.Deadlines />
-                <Gantt.Dependencies />
-              </Gantt.ScrollContainer>
+              <Gantt.ScrollContainer>{chartLayers}</Gantt.ScrollContainer>
             </Gantt.Chart>
           </Gantt.Container>
         </Gantt>

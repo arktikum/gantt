@@ -242,6 +242,16 @@ Custom properties with a `currency` get two more columns: `'baselineProperty:cos
 
 The tasks are found by id, so the ids have to stay the same. The timeline has to include the saved dates.
 
+### Print and PDF
+
+`printGantt` opens the print window of the browser, where the user can also save a PDF. It prints the visible tasks, so collapsed groups and the filter have an effect:
+
+```tsx
+await printGantt(gantt, taskStore, { title: 'Office building', paper: 'A3', taskList: { categories, columns } })
+```
+
+The columns of the timeline are chosen so that all dates fit the page. Pass the same `taskList` props as on the screen, and `layers` if the chart has more than the grid, the bars and the links. `countPrintPages(gantt, taskStore, { paper, orientation })` returns the number of pages.
+
 ### Custom chart layers
 
 Content inside `Gantt.ScrollContainer` scrolls natively. Position elements in chart coordinates and subtract `useContentOffset()`, which is only non-zero along an axis too long for native scrolling, where the content is pinned to the viewport:

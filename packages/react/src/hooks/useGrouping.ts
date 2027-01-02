@@ -1,7 +1,9 @@
 import type { GanttController, ITaskCategory, ITaskProperty, Task, TaskStore } from '@arktikum/gantt-core'
 
-import { createGantt, groupTasks, toDependencyInput } from '@arktikum/gantt-core'
+import { createGantt, groupTasks } from '@arktikum/gantt-core'
 import { useEffect, useLayoutEffect, useReducer, useState } from 'react'
+
+import { getDependencyInputs } from '@/getDependencyInputs.ts'
 
 /** A text or an enum property is given by its id, like `property:department` */
 export type TaskGrouping = 'status' | `property:${string}`
@@ -73,13 +75,7 @@ function createViewController(source: GanttController, taskStore: TaskStore): Ga
     // The links of the summaries are missing here, so it could be wrong
     criticalPath: { enabled: false },
   })
-  controller.addDependencies(
-    taskStore
-      .getAll()
-      .flatMap(({ id }) => source.getPredecessors(id))
-      .filter(({ predecessorId }) => taskStore.get(predecessorId))
-      .map(toDependencyInput)
-  )
+  controller.addDependencies(getDependencyInputs(source, taskStore))
   controller.setViewport({ ...source.viewport, y: 0 })
   return controller
 }

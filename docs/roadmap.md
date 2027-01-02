@@ -2,20 +2,19 @@
 
 What Arktikum Gantt doesn't support yet compared to Microsoft Project.
 
+Done: [baseline](baseline.md), filters and [grouping](grouping.md), custom properties, costs, deadlines, [critical path](critical-path.md), Excel and CSV export, [print and PDF](print.md).
+
 ## Recommended order
 
 Construction is the priority, but the features are useful for other teams too.
 
-| #  | Feature                                                             | Why for construction                                                  | Why for everyone else              |
-| -- | ------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------- |
-| 1  | **Custom fields**, with grouping                                    | Trade (68%) and location (84%)                                        | Status, department, client, sprint |
-| 2  | **Baseline** and comparing two versions                             | Proving delays to the owner (89% use baselines, 68% compare versions) | Plan versus reality                |
-| 3  | **Print, PDF and Excel export**                                     | The schedule is often part of the contract                            | Status reports                     |
-| 4  | **Progress tracking**: status date, actual dates                    | Monthly or weekly updates                                             | Weekly status                      |
-| 5  | **People and crews on tasks**                                       | Crews and subcontractors (74%)                                        | Who does what                      |
-| 6  | **Several calendars**                                               | Different crews and shifts (63%)                                      | Part-time staff, other countries   |
-| 7  | **Costs**                                                           | Budget by task (79%)                                                  | Agencies, some IT                  |
-| 8  | **Closing gaps** and **constraints**                                | Contract dates                                                        | Launch dates                       |
+| #  | Feature                              | Why for construction                       | Why for everyone else            |
+| -- | ------------------------------------ | ------------------------------------------ | -------------------------------- |
+| 1  | **Comparing two versions**           | Proving delays to the owner (68%)          | What changed since last week     |
+| 2  | **Progress tracking**                | Monthly or weekly updates                  | Weekly status                    |
+| 3  | **People and crews on tasks**        | Crews and subcontractors (74%)             | Who does what                    |
+| 4  | **Several calendars**                | Different crews and shifts (63%)           | Part-time staff, other countries |
+| 5  | **Closing gaps** and **constraints** | Contract dates                             | Launch dates                     |
 
 ## All missing features
 
@@ -23,29 +22,25 @@ Grouped by priority for users of Microsoft Project in general, so it differs fro
 
 ### High: people expect these on day one
 
-| Missing feature                 | What it does in Microsoft Project                                    | In Arktikum Gantt now                                                                                  | Survey             |
-| ------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------ |
-| **Baseline**                    | Saves the original plan and shows the delay against it               | Gray bars and the delay. No comparing of two versions. See [baseline](baseline.md)                     | 89%                |
-| **People on tasks**             | Shows who does what, on the bars and in a column                     | None                                                                                                   | 74%                |
-| **Print, PDF and Excel export** | Shares the plan with people who don't have the tool                  | Exports the tasks to Excel and CSV. No print and PDF                                                   | 63% (spreadsheets) |
+| Missing feature     | What it does in Microsoft Project                                              | In Arktikum Gantt now | Survey |
+| ------------------- | ------------------------------------------------------------------------------ | --------------------- | ------ |
+| **People on tasks** | Shows who does what, on the bars and in a column. Their rates give the costs   | None                  | 74%    |
 
 ### Medium: regular use in serious plans
 
-| Missing feature                | What it does in Microsoft Project                                  | In Arktikum Gantt now                                                                                         | Survey            |
-| ------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ----------------- |
-| **Filter, sort and group**     | Shows only late tasks, one person's tasks, and so on               | Filters: status, text, critical, not finished, next 1–3 weeks, late, missed deadline. No sorting. See [grouping](grouping.md) | –                 |
-| **Progress tracking**          | Status date, actual dates                                          | % on tasks and summaries, late tasks are red                                                                  | –                 |
-| **Closing gaps**               | Tasks move earlier when the ones before them end earlier           | Auto-scheduling only moves tasks later. See [closing gaps](closing-gaps.md)                                   | –                 |
-| **Constraints**                | "Don't start before 10 March", when the materials arrive           | None. Needed once tasks can move earlier, so build it with closing gaps                                       | –                 |
-| **Notes and custom fields**    | Descriptions, status, department                                   | Texts, numbers, money and lists of options, which the user adds. No notes and dates                           | 68% (trade codes) |
-| **Costs**                      | Budget by task and resource                                        | A cost for each task, sums, and the difference to the baseline. No rates of people, and no import             | 79%               |
-| **Several calendars**          | Different working days per person or team                          | One for the whole plan                                                                                        | 63%               |
-| **Templates**                  | Start from a typical plan. Belongs in the app, not the library     | None                                                                                                          | 79%               |
+| Missing feature                  | What it does in Microsoft Project                                                              | In Arktikum Gantt now                                                       | Survey |
+| -------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------ |
+| **Comparing two versions**       | Shows what was added, removed and moved                                                        | Only the delay against a baseline. See [design](comparing-versions.md)      | 68%    |
+| **Progress tracking**            | Status date, actual dates                                                                      | % on tasks and summaries, late tasks are red                                | –      |
+| **Closing gaps and constraints** | Tasks move earlier when the ones before them end earlier, but not before a date like 10 March  | Auto-scheduling only moves tasks later. See [closing gaps](closing-gaps.md) | –      |
+| **Several calendars**            | Different working days per person or team                                                      | One for the whole plan                                                      | 63%    |
+| **Templates**                    | Start from a typical plan. Belongs in the app, not the library                                 | None                                                                        | 79%    |
 
 ### Low: specialists, or rarely used
 
 | Missing feature                               | What it does in Microsoft Project                         | Survey      |
 | --------------------------------------------- | --------------------------------------------------------- | ----------- |
+| **Sorting, notes, date properties**           | Small things left from the finished features              | –           |
 | **Automatic resource leveling**               | Moves tasks so nobody is overloaded                       | 26%, rarely |
 | **Resources shared across projects**          | Plans one team over many projects                         | 42%, rarely |
 | **Workload view**                             | Shows who is overloaded. Medium once people are supported | –           |

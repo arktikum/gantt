@@ -105,6 +105,16 @@ export function hasRowNumbers(columns: readonly TaskListColumn[] = []): boolean 
   return columns.includes('predecessors')
 }
 
+export function getShownColumns(
+  columns: readonly TaskListColumn[] | undefined,
+  properties: readonly ITaskProperty[],
+  hasBaseline: boolean
+): readonly TaskListColumn[] | undefined {
+  const baselineColumns = hasBaseline ? getBaselineColumns(properties) : []
+  const available = new Set([...PLAN_COLUMNS, ...getPropertyColumns(properties), ...baselineColumns])
+  return columns?.filter((it) => available.has(it))
+}
+
 /** The width in the config is for the title, and a date can need more */
 export function getColumnWidth(
   column: TaskListColumn,

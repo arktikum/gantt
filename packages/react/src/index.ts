@@ -157,3 +157,7 @@ export type {
   UseTaskListCollapseResult,
   UseViewportResult,
 } from '@/hooks/index.ts'
+
+// Print
+export { countPrintPages, printGantt } from '@/print/index.ts'
+export type { PrintOptions, PrintPageOptions, PrintPaper } from '@/print/index.ts'

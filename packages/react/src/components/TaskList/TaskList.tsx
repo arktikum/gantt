@@ -32,15 +32,13 @@ import type { TaskListRowProps } from './TaskListRow.tsx'
 
 import { AddTaskMenu } from './AddTaskMenu.tsx'
 import {
-  getBaselineColumns,
   getColumnConfig,
   getColumnsWidth,
   getColumnWidth,
-  getPropertyColumns,
+  getShownColumns,
   hasRowNumbers,
   isPropertyColumn,
   parsePropertyColumn,
-  PLAN_COLUMNS,
   ROW_NUMBERS_WIDTH,
 } from './columns.ts'
 import { ColumnsMenu } from './ColumnsMenu.tsx'
@@ -147,11 +145,10 @@ export function TaskList({
   const { editingTaskId, commitEdit, stopEditing } = useTaskEditing()
   const { createTaskAtToday } = useTaskCreation()
   const hasBaseline = baselineStore !== undefined
-  const columns = useMemo(() => {
-    const baselineColumns = hasBaseline ? getBaselineColumns(properties) : []
-    const available = new Set([...PLAN_COLUMNS, ...getPropertyColumns(properties), ...baselineColumns])
-    return chosenColumns?.filter((it) => available.has(it))
-  }, [chosenColumns, properties, hasBaseline])
+  const columns = useMemo(
+    () => getShownColumns(chosenColumns, properties, hasBaseline),
+    [chosenColumns, properties, hasBaseline]
+  )
   const propertyValues = usePropertyValues(properties)
   const baselinePropertyValues = useMemo(
     () => baselineStore && getAllPropertyValues(baselineStore, properties),
